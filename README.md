@@ -27,3 +27,6 @@ Design by Emily.
   button size and opacity settings for phone and iPad.
 
 Play on itch.io: https://emilycartoons.itch.io/axiom-break
+
+Share: 📤 Share button makes a picture/GIF to copy/save/share. Fire Chest bonus, 10 trophies, Universe Black Hole.
+Play: https://emilycartoons.itch.io/axiom-break · https://gamejolt.com/games/axiom-break/1131580
