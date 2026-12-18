@@ -787,6 +787,23 @@ button.sel:not(.card)::before{content:"✓ "}
 #between:has(.result-art.champion) #buildBtns button{min-height:38px}
 #between:has(.result-art.champion) #nextBtn,#between:has(.result-art.champion) #quitBtn{min-height:48px;padding:9px 18px}
 }
+
+/* ===== 📤 Share: a picture (or animated GIF) of your win to post ===== */
+.share-btn{background:linear-gradient(180deg,#ffb03a,#ff7a3d);border-color:#ffd84d;color:#3a1c00;box-shadow:0 4px 0 #a84e00}
+.share-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a84e00}
+#shareSheet .sheet-box{width:min(720px,100%)}
+.share-intro{margin:2px 0 10px;font-size:15.5px;line-height:1.45;color:#e6e1ff}
+.share-preview{max-width:640px;margin:0 auto}
+.share-preview img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;border:3px solid #ffd84d;border-radius:16px;background:#0b1026;box-shadow:0 12px 30px rgba(0,0,0,.6),0 0 26px rgba(255,176,58,.35)}
+.share-making{margin:8px 0 0;color:#ffe9a8;font-weight:800}
+.share-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:640px;margin:14px auto 0}
+.share-actions button{margin:0;min-height:54px;font-size:16.5px;border-radius:14px;padding:10px 8px}
+.share-actions .share-primary{grid-column:1/-1;font-size:20px;background:linear-gradient(180deg,#9b4dff,#7b2ff7);border-color:#ffd84d;box-shadow:0 5px 0 #4a1a99}
+.share-actions .share-primary:active{transform:translateY(3px);box-shadow:0 2px 0 #4a1a99}
+.share-actions button:disabled{opacity:.45}
+#shareStatus{min-height:24px;margin:10px auto 0;max-width:640px;font-size:15.5px;font-weight:800;color:#7ee787;line-height:1.4}
+.share-words{max-width:640px;margin:8px auto 2px;padding:11px 14px;background:#0c0c1c;border:2px solid #3a3370;border-radius:12px;color:#d8d2ff;font-size:14.5px;line-height:1.55;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){.share-actions{gap:8px}.share-actions button{font-size:15px;min-height:52px}.share-actions .share-primary{font-size:18px}}
 </style></head><body class="loading">
 <div id="loader" role="status" aria-label="Loading Axiom Break">
 <div class="stars" aria-hidden="true"></div>
@@ -884,6 +901,7 @@ setTimeout(finish,9000); /* failsafe: never hold the player hostage */
 <button id="openSettings" class="quiet" aria-haspopup="dialog">⚙️ Controller settings</button>
 <button id="openTrophies" class="quiet" aria-haspopup="dialog">🏆 Trophies</button>
 <button id="openHowto" class="quiet" aria-haspopup="dialog">❓ How to play</button>
+<button id="openShareTitle" class="quiet share-btn" aria-haspopup="dialog">📤 Share</button>
 </nav>
 </div>
 <div id="trophySheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="trophySheetTitle"><div class="sheet-box">
@@ -1038,7 +1056,23 @@ setTimeout(finish,9000); /* failsafe: never hold the player hostage */
 <p><button id="closeSettings" style="font-size:20px;background:#7b2ff7">✓ Done</button></p>
 </div></div>
 
-<section id="between" class="hidden"><div class="panel"><div id="resultArt"></div><h1 id="betweenTitle" style="font-size:44px"></h1><div id="starAward" aria-hidden="true"></div><div id="chestAward" aria-live="polite"></div><p id="betweenText"></p><div id="buildBtns"></div><button id="nextBtn" style="font-size:22px">Continue ▶</button><button id="quitBtn">Title</button></div></section>
+
+<div id="shareSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="shareSheetTitle"><div class="sheet-box">
+<div class="sheet-head"><h2 id="shareSheetTitle">📤 Share Axiom Break</h2><button class="sheet-close" data-close-sheet="shareSheet">✕ Close</button></div>
+<div class="sheet-body">
+<p class="share-intro">Here is your picture — tap <b>Share</b> to post it, or copy / save it (the GIF is animated!). You can also long-press the picture to copy it.</p>
+<div class="share-preview"><img id="shareImg" alt="Your Axiom Break share picture"><p class="share-making" id="shareMaking">Making your picture… ⭐</p></div>
+<div class="share-actions">
+<button id="shareNow" class="share-primary">📤 Share…</button>
+<button id="shareCopyImg">🖼️ Copy picture</button>
+<button id="shareSave">⬇️ Save picture</button>
+<button id="shareGif">🎞️ Save GIF</button>
+<button id="shareCopyText">📝 Copy words</button>
+</div>
+<p id="shareStatus" aria-live="polite"></p>
+<p class="share-words" id="shareWords"></p>
+</div></div></div>
+<section id="between" class="hidden"><div class="panel"><div id="resultArt"></div><h1 id="betweenTitle" style="font-size:44px"></h1><div id="starAward" aria-hidden="true"></div><div id="chestAward" aria-live="polite"></div><p id="betweenText"></p><div id="buildBtns"></div><button id="nextBtn" style="font-size:22px">Continue ▶</button><button id="shareResult" class="share-btn" aria-haspopup="dialog">📤 Share</button><button id="quitBtn">Title</button></div></section>
 </div>
 <script>
 const BASE=[["axiom","Axiom","Void","♀",9,9,6,"#a06bff","Nullis"],["umbra","Umbra","Sun","♂",8,6,8,"#ffb03a","Solace"],["zenith","Zenith","Moon","♀",7,9,9,"#9fd8ff","Lunaris"],["arid","Arid","Ocean","♀",7,7,7,"#3fd0c9","Maris"],["stillpoint","Stillpoint","Storm","♂",8,9,5,"#c9d6ff","Tempest"],["apogee","Apogee","Earth","♀",9,7,4,"#7ee787","Terran"],["stasis","Stasis","Time","♂",8,7,9,"#ffd84d","Aeon"]];
@@ -1552,7 +1586,7 @@ let award=null;
 if(won&&last){ultimateStar=run.mine.map(f=>f.name).join(" & ");
 if(!run.trophyAward)run.trophyAward=awardModeTrophy(run.mode||mode,ultimateStar,run.difficulty||difficulty,run.mine.map(f=>f.id));
 award=run.trophyAward;saveStar()}
-show("between");renderResultArt(won,won&&last,note);renderStarAward(pendingPoints,won&&last,award);renderChest(note&&note.includes("Fire Chest")?lastChest:null);if(!note||!note.includes("Fire Chest"))lastChest=null;
+show("between");renderResultArt(won,won&&last,note);setShareResult(won,last,note,award);renderStarAward(pendingPoints,won&&last,award);renderChest(note&&note.includes("Fire Chest")?lastChest:null);if(!note||!note.includes("Fire Chest"))lastChest=null;
 $("betweenTitle").textContent=!won?"Defeated":last?(award&&award.completedNow?"🕳️ UNIVERSE BLACK HOLE TROPHY!":
 award&&!award.isNew?`🏆 ${(run.mode||mode)=="team"?"TEAM":"SOLO"} ${(award.difficulty||"").toUpperCase()} TROPHY WON AGAIN!`:
 `🏆 ${(run.mode||mode)=="team"?"TEAM":"SOLO"} ${award?(award.difficulty||"").toUpperCase()+" ":""}TROPHY COLLECTED!`):"Victory!";
@@ -1821,6 +1855,7 @@ if(!$("settings").classList.contains("hidden")){
 if(e.code=="Escape")closeSettingsPanel();
 else if(e.code=="Enter"&&e.target.tagName!="BUTTON")closeSettingsPanel();
 return}
+if(document.querySelector(".sheet:not(.hidden)"))return; /* a sheet is open: its buttons confirm themselves */
 let sec=visibleSection();
 if(e.code=="Enter"&&!e.repeat){
 if(sec=="select"&&!$("startRun").disabled&&e.target.classList&&e.target.classList.contains("card")&&e.target.classList.contains("sel")){
@@ -1911,11 +1946,281 @@ pressable($("block"),()=>hold.block=true,()=>hold.block=false);
 ["pauseBtn","restartBtn","settingsBtn"].forEach(id=>{let b=$(id);
 b.addEventListener("pointerdown",()=>{b.classList.add("pressed");buzz()});
 ["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,()=>b.classList.remove("pressed")))});
+
+/* ===== 📤 Sharing: paint a 1200x630 picture of the moment (title, win,
+   trophy, bonus or defeat) on a canvas, then share / copy / save it —
+   plus an animated GIF of the fighters bouncing under twinkling stars.
+   The words always carry the itch link so friends can play too. */
+const SHARE_URL="https://emilycartoons.itch.io/axiom-break";
+let shareCtx=null,shareBlob=null,shareReady=null,shareGifBlob=null,shareToken=0;
+const shareStars=Array.from({length:110},(_,i)=>{let x=Math.sin(i*127.1)*43758.5,y=Math.sin(i*311.7)*12543.8;
+return{x:(x-Math.floor(x))*1200,y:(y-Math.floor(y))*470,r:1.4+(i%4)*.9,ph:i*1.37}});
+function shareNames(list){return list.map(f=>f.name).join(" & ")}
+function setShareResult(won,last,note,award){
+let ar=arena||ARENAS[run.step%5],opp=run.opponents?run.opponents[run.step]:null;
+let mine=run.mine,names=shareNames(mine),md=(run.mode||mode)=="team"?"Team":"Solo",df=run.difficulty||difficulty;
+let kind=won&&last?"champion":note?"bonus":won?"victory":"defeat";
+shareCtx={kind,arena:ar,mine,opp:note?null:opp,
+headline:kind=="champion"?(award&&award.completedNow?"🕳️ BLACK HOLE TROPHY!":"🏆 CHAMPION!")
+:kind=="bonus"?"⭐ BONUS CLEAR!":kind=="victory"?"★ VICTORY! ★":"DEFEATED",
+sub:kind=="champion"?`${names} — ${md} Champion · ${df}${award?` · ${award.count} of 10 trophies`:""}`
+:kind=="bonus"?`${names} · bonus clear in the ${ar[0]} · ${df}`
+:kind=="victory"?`${names} beat${mine.length>1?"":"s"} ${opp?opp.name:"their rival"} · ${ar[0]} · ${md} · ${df}`
+:`${names} fell${opp?" to "+opp.name:""} · ${ar[0]} · ${md} · ${df}`,
+text:(kind=="champion"?`🏆 CHAMPION! ${names} won ${md} Champion on ${df} in Axiom Break${award?` — ${award.count} of 10 trophies collected`:""}! Battle in the axiom arena to rule over the stars ⭐`
+:kind=="bonus"?`⭐ Bonus clear! ${names} gathered the starlight in the ${ar[0]} in Axiom Break (${md} · ${df})!`
+:kind=="victory"?`⭐ Victory! ${names} beat ${opp?opp.name:"their rival"} in the ${ar[0]} in Axiom Break (${md} · ${df})!`
+:`🌙 ${names} fell${opp?" to "+opp.name:""} in the ${ar[0]} in Axiom Break — rest among the stars, then try again. Can you do better?`)
++`\nPlay free: ${SHARE_URL}\n#AxiomBreak #IndieGame`,
+file:"axiom-break-"+kind+".png"};
+$("shareResult").textContent=kind=="champion"?"📤 Share your trophy!":kind=="defeat"?"📤 Share":"📤 Share your win!"}
+function setShareTitle(){
+shareCtx={kind:"title",arena:ARENAS[0],mine:FIGHTERS.filter(f=>!f.corrupt),opp:null,
+headline:"AXIOM BREAK",sub:"Battle in the axiom arena to rule over the stars.",
+text:`⭐ Battle in the axiom arena to rule over the stars in Axiom Break — a free fighting game by Emily Cartoons! Pick your fighter, climb the ladder and chase all 10 trophies 🏆\nPlay free: ${SHARE_URL}\n#AxiomBreak #IndieGame`,
+file:"axiom-break.png"}}
+function loadShareImg(src){return new Promise(res=>{let im=new Image();
+im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src})}
+async function shareImages(c){
+let jobs=[loadShareImg("assets/"+c.arena[1]+".webp")];
+c.mine.forEach(f=>jobs.push(loadShareImg("assets/"+f.id+(c.kind=="title"?"-idle":c.kind=="defeat"?"-knockdown":"-victory")+".webp")));
+if(c.opp)jobs.push(loadShareImg("assets/"+c.opp.id+(c.kind=="defeat"?"-victory":"-knockdown")+".webp"));
+let all=await Promise.all(jobs);
+return{bg:all[0],mine:all.slice(1,1+c.mine.length),opp:c.opp?all[all.length-1]:null}}
+function shareFitFont(g,text,weight,size,maxW){let s=size;
+g.font=weight+" "+s+"px Arial, sans-serif";
+while(g.measureText(text).width>maxW&&s>24){s-=4;g.font=weight+" "+s+"px Arial, sans-serif"}
+return s}
+function drawShareFighter(g,im,f,cx,ground,h,bob,dim){
+if(!im)return;let w=im.naturalWidth*h/im.naturalHeight;
+g.save();if(dim)g.globalAlpha=.88;
+g.fillStyle="rgba(0,0,0,.45)";g.beginPath();g.ellipse(cx,ground+8,Math.max(46,w*.34),13,0,0,7);g.fill();
+g.shadowColor=f.color;g.shadowBlur=30;
+g.drawImage(im,cx-w/2,ground-h+bob,w,h);g.restore()}
+function drawShareCard(g,c,imgs,t){
+let W=1200,H=630;
+g.fillStyle="#0b1026";g.fillRect(0,0,W,H);
+if(imgs.bg){let sc=Math.max(W/imgs.bg.naturalWidth,H/imgs.bg.naturalHeight),
+sw=W/sc,sh=H/sc;
+g.drawImage(imgs.bg,(imgs.bg.naturalWidth-sw)/2,(imgs.bg.naturalHeight-sh)*.32,sw,sh,0,0,W,H)}
+let shade=g.createLinearGradient(0,0,0,H);
+shade.addColorStop(0,"rgba(7,8,24,.78)");shade.addColorStop(.42,"rgba(7,8,24,.18)");
+shade.addColorStop(.78,"rgba(7,8,24,.30)");shade.addColorStop(1,"rgba(7,8,24,.88)");
+g.fillStyle=shade;g.fillRect(0,0,W,H);
+shareStars.forEach(st=>{g.save();g.globalAlpha=.35+.65*Math.abs(Math.sin(t*6.28+st.ph));
+g.fillStyle="#ffeeb0";g.shadowColor="#ffb03a";g.shadowBlur=8;
+g.beginPath();g.arc(st.x,st.y,st.r,0,7);g.fill();g.restore()});
+g.textAlign="center";g.textBaseline="middle";
+let bounce=Math.sin(t*6.28);
+if(c.kind=="title"){
+g.fillStyle="#ffd84d";g.font="900 30px Arial, sans-serif";
+g.fillText("★ A FREE FIGHTING GAME ★",W/2,58);
+g.save();g.shadowColor="#8b5cff";g.shadowBlur=34;g.fillStyle="#fff";
+shareFitFont(g,c.headline,"900",118,1100);g.fillText(c.headline,W/2,140);g.restore();
+g.fillStyle="#e6dcff";shareFitFont(g,c.sub,"700",36,1080);g.fillText(c.sub,W/2,218);
+c.mine.forEach((f,i)=>{let cx=118+i*161;
+drawShareFighter(g,imgs.mine[i],f,cx,566,300,Math.sin(t*6.28+i*1.05)*11,false)});
+}else{
+g.fillStyle="#ffd84d";g.font="900 34px Arial, sans-serif";
+g.fillText("★ AXIOM BREAK ★",W/2,52);
+g.save();g.shadowColor=c.kind=="defeat"?"#7e93c9":"#ffb03a";g.shadowBlur=30;
+g.fillStyle=c.kind=="defeat"?"#c9d6ff":"#ffd84d";
+shareFitFont(g,c.headline,"900",96,1100);
+g.lineWidth=8;g.strokeStyle="rgba(20,10,40,.85)";
+g.strokeText(c.headline,W/2,132);g.fillText(c.headline,W/2,132);g.restore();
+g.fillStyle="#fff";shareFitFont(g,c.sub,"800",37,1100);g.fillText(c.sub,W/2,206);
+let ground=566;
+if(c.kind=="defeat"){/* fallen fighters rest side by side, not bouncing */
+c.mine.forEach((f,i)=>drawShareFighter(g,imgs.mine[i],f,
+c.mine.length>1?315+i*255:430,c.mine.length>1?500+i*66:ground,238,0,false));
+}else if(c.mine.length>1){
+drawShareFighter(g,imgs.mine[0],c.mine[0],300,ground,338,bounce*13,false);
+drawShareFighter(g,imgs.mine[1],c.mine[1],565,ground,338,Math.sin(t*6.28+1.6)*13,false);
+}else drawShareFighter(g,imgs.mine[0],c.mine[0],c.opp?430:600,ground,352,bounce*14,false);
+if(c.opp)drawShareFighter(g,imgs.opp,c.opp,905,ground,c.kind=="defeat"?338:196,
+c.kind=="defeat"?Math.sin(t*6.28+.8)*12:0,c.kind!="defeat");
+if(c.kind=="champion"){g.save();g.font="62px Arial";
+g.translate(c.mine.length>1?432:430,ground-(c.mine.length>1?292:322)+bounce*14);g.rotate(bounce*.14);
+g.fillText("👑",0,0);g.restore()}}
+g.fillStyle="rgba(10,9,32,.92)";g.fillRect(0,H-58,W,58);
+g.fillStyle="#ffd84d";g.font="900 29px Arial, sans-serif";g.textAlign="left";
+g.fillText("▶ Play free: emilycartoons.itch.io/axiom-break",34,H-28);
+g.textAlign="right";g.fillStyle="#cdbfff";g.font="800 27px Arial, sans-serif";
+g.fillText("#AxiomBreak",W-34,H-28);
+g.strokeStyle=c.kind=="defeat"?"#7e93c9":"#ffd84d";g.lineWidth=7;
+g.beginPath();
+if(g.roundRect)g.roundRect(7,7,W-14,H-14,26);else g.rect(7,7,W-14,H-14);
+g.stroke()}
+function canvasBlob(cv,type){return new Promise(res=>{try{cv.toBlob(b=>res(b),type)}catch(e){res(null)}})}
+async function makeSharePicture(c){
+let imgs=await shareImages(c),cv=document.createElement("canvas");
+cv.width=1200;cv.height=630;
+drawShareCard(cv.getContext("2d"),c,imgs,.22);
+return{blob:await canvasBlob(cv,"image/png"),imgs}}
+/* Animated GIF: 12 frames of the same card, fighters bouncing and stars
+   twinkling. Palette is picked from the picture itself (median cut),
+   then plain GIF89a + LZW — no library needed. */
+function gifPalette(data,w,h){
+let px=[];
+for(let i=0;i<w*h;i+=3){let o=i*4;px.push([data[o],data[o+1],data[o+2]])}
+let boxes=[px];
+while(boxes.length<256){
+let bi=-1,br=-1,bch=0;
+boxes.forEach((b,i)=>{if(b.length<2)return;
+for(let ch=0;ch<3;ch++){let mn=255,mx=0;
+for(let j=0;j<b.length;j++){let v=b[j][ch];if(v<mn)mn=v;if(v>mx)mx=v}
+let score=(mx-mn)*Math.sqrt(b.length);
+if(score>br){br=score;bi=i;bch=ch}}});
+if(bi<0)break;
+let box=boxes.splice(bi,1)[0].sort((a,b)=>a[bch]-b[bch]);
+let mid=box.length>>1;boxes.push(box.slice(0,mid),box.slice(mid))}
+let pal=boxes.map(b=>{let r=0,g=0,bl=0;
+b.forEach(c=>{r+=c[0];g+=c[1];bl+=c[2]});
+return[Math.round(r/b.length),Math.round(g/b.length),Math.round(bl/b.length)]});
+while(pal.length<256)pal.push([0,0,0]);
+return pal}
+function gifIndices(data,w,h,pal){
+let cache=new Map(),out=new Uint8Array(w*h);
+for(let i=0;i<w*h;i++){let o=i*4,r=data[o],g=data[o+1],b=data[o+2];
+let key=((r>>3)<<10)|((g>>3)<<5)|(b>>3),idx=cache.get(key);
+if(idx===undefined){let qr=(r&248)|4,qg=(g&248)|4,qb=(b&248)|4,bd=1e12;idx=0;
+for(let j=0;j<256;j++){let dr=qr-pal[j][0],dg=qg-pal[j][1],db=qb-pal[j][2],
+d=dr*dr+dg*dg+db*db;if(d<bd){bd=d;idx=j}}
+cache.set(key,idx)}
+out[i]=idx}
+return out}
+function encodeGif(frames,w,h,pal,delay){
+let bytes=[];let pushStr=s=>{for(let i=0;i<s.length;i++)bytes.push(s.charCodeAt(i))};
+pushStr("GIF89a");bytes.push(w&255,w>>8,h&255,h>>8,0xF7,0,0);
+pal.forEach(c=>bytes.push(c[0],c[1],c[2]));
+bytes.push(0x21,0xFF,11);pushStr("NETSCAPE2.0");bytes.push(3,1,0,0,0);
+frames.forEach(px=>{
+bytes.push(0x21,0xF9,4,0,delay&255,delay>>8,0,0);
+bytes.push(0x2C,0,0,0,0,w&255,w>>8,h&255,h>>8,0,8);
+let out=[],cur=0,curBits=0,codeSize=9,next=258,dict=new Map();
+let emit=code=>{cur|=code<<curBits;curBits+=codeSize;
+while(curBits>=8){out.push(cur&255);cur>>=8;curBits-=8}};
+emit(256);let prefix=px[0];
+for(let i=1;i<px.length;i++){let k=px[i],key=(prefix<<8)|k;
+if(dict.has(key))prefix=dict.get(key);
+else{emit(prefix);
+if(next<4096){dict.set(key,next++);
+if(next-1>=(1<<codeSize)&&codeSize<12)codeSize++}
+else{emit(256);dict=new Map();next=258;codeSize=9}
+prefix=k}}
+emit(prefix);emit(257);
+if(curBits>0)out.push(cur&255);
+for(let i=0;i<out.length;i+=255){let chunk=out.slice(i,i+255);
+bytes.push(chunk.length);chunk.forEach(b=>bytes.push(b))}
+bytes.push(0)});
+bytes.push(0x3B);
+return new Blob([new Uint8Array(bytes)],{type:"image/gif"})}
+async function makeShareGif(c,imgs,onFrame){
+let w=600,h=315,cv=document.createElement("canvas");cv.width=w;cv.height=h;
+let g=cv.getContext("2d"),frames=[],pal=null,N=12;
+for(let i=0;i<N;i++){
+g.save();g.scale(.5,.5);drawShareCard(g,c,imgs,i/N);g.restore();
+let data=g.getImageData(0,0,w,h).data;
+if(!pal)pal=gifPalette(data,w,h);
+frames.push(gifIndices(data,w,h,pal));
+if(onFrame)onFrame(i+1,N);
+await new Promise(r=>setTimeout(r,0))}
+return encodeGif(frames,w,h,pal,11)}
+function shareStatus(msg,ok){let el=$("shareStatus");el.textContent=msg||"";
+el.style.color=ok===false?"#ffb0b0":"#7ee787"}
+function shareBusy(busy){["shareNow","shareCopyImg","shareSave","shareGif"]
+.forEach(id=>$(id).disabled=busy)}
+let shareImgs=null;
+function openShare(opener){
+if(!shareCtx)setShareTitle();
+let c=shareCtx,token=++shareToken;
+shareBlob=null;shareGifBlob=null;shareImgs=null;
+$("shareWords").textContent=c.text;
+$("shareImg").removeAttribute("src");
+$("shareImg").alt="Axiom Break share picture: "+c.headline+" — "+c.sub;
+$("shareMaking").textContent="Making your picture… ⭐";
+$("shareMaking").style.display="";
+shareStatus("");shareBusy(true);
+openSheet("shareSheet",opener);
+shareReady=makeSharePicture(c).then(r=>{
+if(token!==shareToken)return null;
+shareImgs=r.imgs;shareBlob=r.blob;
+if(r.blob){$("shareImg").src=URL.createObjectURL(r.blob);
+$("shareMaking").style.display="none";shareBusy(false)}
+else{$("shareMaking").textContent="The picture could not be made here — you can still copy the words below.";
+shareBusy(false);$("shareCopyImg").disabled=true;$("shareSave").disabled=true;$("shareGif").disabled=true}
+return r.blob}).catch(()=>{if(token===shareToken){
+$("shareMaking").textContent="The picture could not be made here — you can still copy the words below.";
+shareBusy(false)}return null});
+track("axiom-share-open-"+c.kind)}
+async function copyShareWords(){
+try{await navigator.clipboard.writeText(shareCtx.text);return true}
+catch(e){let ta=document.createElement("textarea");ta.value=shareCtx.text;
+ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);
+ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(e2){}
+ta.remove();return ok}}
+function downloadBlob(blob,name){let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);a.download=name;
+document.body.appendChild(a);a.click();a.remove();
+setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+$("openShareTitle").onclick=e=>{setShareTitle();openShare(e.currentTarget)};
+$("shareResult").onclick=e=>openShare(e.currentTarget);
+$("shareNow").onclick=async()=>{
+let blob=shareBlob||await shareReady,c=shareCtx;
+try{
+if(blob&&navigator.canShare){
+let file=new File([blob],c.file,{type:"image/png"});
+let payload={files:[file],title:"Axiom Break",text:c.text,url:SHARE_URL};
+if(navigator.canShare(payload)){await navigator.share(payload);
+shareStatus("Shared! ⭐");track("axiom-share-"+c.kind);return}
+let filesOnly={files:[file],title:"Axiom Break"};
+if(navigator.canShare(filesOnly)){await navigator.share(filesOnly);
+shareStatus("Shared! The words are below if you want them too. ⭐");
+track("axiom-share-"+c.kind);return}}
+if(navigator.share){await navigator.share({title:"Axiom Break",text:c.text,url:SHARE_URL});
+shareStatus("Shared! ⭐");track("axiom-share-"+c.kind);return}
+let ok=await copyShareWords();
+shareStatus(ok?"Sharing is not available here, so the words are copied — save the picture and paste both into your post."
+:"Sharing is not available here — save the picture and copy the words below.",ok);
+}catch(e){if(e&&e.name=="AbortError")shareStatus("");
+else{let ok=await copyShareWords();
+shareStatus(ok?"That share did not go through, so the words are copied instead — save the picture and paste both into your post."
+:"That share did not go through — save the picture and copy the words below.",ok)}}};
+$("shareCopyImg").onclick=async()=>{
+let blob=shareBlob||await shareReady;
+if(!blob){shareStatus("The picture is not ready yet — try Save picture.",false);return}
+try{await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);
+shareStatus("Picture copied! Paste it into your post 🖼️");track("axiom-share-copy-"+shareCtx.kind)}
+catch(e){shareStatus("Copying pictures is not allowed here — long-press the picture to copy it, or tap Save picture.",false)}};
+$("shareSave").onclick=async()=>{
+let blob=shareBlob||await shareReady;
+if(!blob){shareStatus("The picture is not ready yet.",false);return}
+downloadBlob(blob,shareCtx.file);
+shareStatus("Picture saved! Post it anywhere 🖼️");track("axiom-share-save-"+shareCtx.kind)};
+$("shareGif").onclick=async()=>{
+let c=shareCtx,token=shareToken;
+if(!shareGifBlob){
+shareBusy(true);shareStatus("Making your animated GIF… 🎞️");
+try{let imgs=shareImgs||(await shareReady,shareImgs);
+shareGifBlob=await makeShareGif(c,imgs,(n,total)=>{
+if(token===shareToken)shareStatus("Making your animated GIF… "+n+" of "+total+" frames 🎞️")})}
+catch(e){shareGifBlob=null}
+shareBusy(false);
+if(token!==shareToken)return;
+if(!shareGifBlob){shareStatus("The GIF could not be made here — the picture still works.",false);return}
+$("shareImg").src=URL.createObjectURL(shareGifBlob)}
+downloadBlob(shareGifBlob,c.file.replace(/\.png$/,".gif"));
+shareStatus("GIF saved! It is showing above — long-press it to copy it too 🎞️");
+track("axiom-share-gif-"+c.kind)};
+$("shareCopyText").onclick=async()=>{
+let ok=await copyShareWords();
+shareStatus(ok?"Words copied! Paste them with your picture 📝"
+:"Copying is not allowed here — press and hold the words below to copy them.",ok)};
 window.__axiom={FIGHTERS,SEQ,KEYMAP,get run(){return run},get P(){return P},get E(){return E},get bonus(){return bonus},startRun,attack,tag,between,
 pressAttack,releaseAttack,tapDirection,get boost(){return boost},get dashing(){return dashing},get floaters(){return floaters},
 get starAnims(){return starAnims},get rings(){return rings},flyStarToPlayer,renderStarAward,renderResultArt,bonusAttack,
 get controls(){return ctl},applyControls,get starBank(){return starBank},get starTotal(){return starTotal},get ultimateStar(){return ultimateStar},earnPoints,spendPoint,
 get trophies(){return trophies},trophySVG,awardModeTrophy,renderTrophies,TROPHIES,
 trophyRecord,modeTrophyCount,trophyCount,remainingTrophies,track,
-setPicks(a,m){mode=m||mode;picks=a},setDifficulty(d){difficulty=d}};
+setPicks(a,m){mode=m||mode;picks=a},setDifficulty(d){difficulty=d},openShare,setShareTitle,setShareResult,encodeGif,gifPalette,gifIndices,makeShareGif,drawShareCard,get shareCtx(){return shareCtx}};
 </script></body></html>
