@@ -804,6 +804,52 @@ button.sel:not(.card)::before{content:"✓ "}
 #shareStatus{min-height:24px;margin:10px auto 0;max-width:640px;font-size:15.5px;font-weight:800;color:#7ee787;line-height:1.4}
 .share-words{max-width:640px;margin:8px auto 2px;padding:11px 14px;background:#0c0c1c;border:2px solid #3a3370;border-radius:12px;color:#d8d2ff;font-size:14.5px;line-height:1.55;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:600px){.share-actions{gap:8px}.share-actions button{font-size:15px;min-height:52px}.share-actions .share-primary{font-size:18px}}
+
+/* ===== Review fixes: calmer title, Quick Fight first, bigger phone arena,
+   no keyboard hints on touch, stats that wrap instead of clipping ===== */
+.game-banner .lineup img{height:min(clamp(64px,13vw,120px),11dvh)}
+#quickFight{display:block;width:min(680px,100%);margin:2px auto 10px;padding:16px 14px 13px;font-size:clamp(25px,6vw,32px);line-height:1.1;color:#3a1c00;background:linear-gradient(180deg,#ffe98a,#ffb03a);border:3px solid #fff3b0;border-radius:18px;box-shadow:0 6px 0 #a84e00,0 12px 26px rgba(0,0,0,.45)}
+#quickFight:active{transform:translateY(4px);box-shadow:0 2px 0 #a84e00}
+#quickFight small{display:block;margin-top:4px;font-size:14.5px;font-weight:800;color:#6b3a00}
+.play-options #toSelect{width:min(680px,100%);margin:0 auto 14px;padding:12px 10px;font-size:19px;min-height:52px;background:#211d45;border-color:#9b86ff;box-shadow:none}
+.play-options #toSelect:active{transform:none;box-shadow:none}
+.play-options .mode .mode-trophy,.play-options .mode small[data-mode-trophy-status]{display:none}
+.play-options .mode{padding:11px 8px 10px}
+.play-options #diffs{margin-top:10px}
+.play-options #diffs button small.diff-trophy{font-size:10.5px;white-space:normal;line-height:1.2}
+.title-nav button{min-height:44px;font-size:14px}
+/* Outline star = trophy to win, never a padlock */
+.cab-lock{color:#ffd84d;font-size:23px;line-height:1;text-shadow:0 0 10px rgba(255,176,58,.8)}
+.cab-card.locked .trophy-svg{filter:grayscale(.35) brightness(.82);opacity:.85}
+.mode .mode-trophy.locked .trophy-svg{filter:grayscale(.35) brightness(.85);opacity:.85}
+#grid .card .small{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+#grid .card b{overflow-wrap:anywhere;max-width:100%}
+#grid .card .stat-line{display:block;white-space:normal}
+#hud>div{min-width:0}
+#pName,#eName{overflow-wrap:anywhere;line-height:1.2}
+#pMeter,#stageInfo{overflow-wrap:anywhere;line-height:1.3}
+#hint{max-width:680px;margin-left:auto;margin-right:auto;text-wrap:balance}
+body.touch .diamond button small,body.touch .pad-mid button small{display:none}
+body.touch #settings .keysline{display:none}
+@media(max-width:640px) and (orientation:portrait){
+#game canvas{width:100vw;max-width:none;margin-left:calc(50% - 50vw);aspect-ratio:29/20;height:auto;object-fit:cover;border-left:0;border-right:0;border-radius:0}
+#msg{min-height:26px;font-size:21px}
+#hud{gap:6px}#timer{font-size:25px;padding:1px 10px}
+.bar{height:17px}
+#pMeter,#stageInfo{font-size:11.5px}
+#hint{font-size:13.5px;min-height:20px;margin-top:6px}
+#controls{margin-top:4px}
+#grid .card .small{font-size:10.5px;line-height:1.3}
+#grid .card b{font-size:13px}
+}
+@media(max-width:600px){
+.play-options .mode{padding-left:26px;padding-right:26px}
+.mode-name{font-size:15px;white-space:nowrap}
+#quickFight{padding:14px 10px 11px}
+.play-options #toSelect{font-size:17px;min-height:50px;margin-bottom:11px}
+.title-nav{flex-wrap:wrap}
+.title-nav button{flex:1 1 42%}
+}
 </style></head><body class="loading">
 <div id="loader" role="status" aria-label="Loading Axiom Break">
 <div class="stars" aria-hidden="true"></div>
@@ -889,13 +935,14 @@ setTimeout(finish,9000); /* failsafe: never hold the player hostage */
 </div>
 </header>
 <div class="panel play-options">
+<button id="quickFight" aria-label="Quick Fight: start straight away with a random fighter">▶ Quick Fight<small id="quickSub">Random fighter · Solo · Chill</small></button>
+<button id="toSelect">Choose Your Fighter</button>
 <div class="mode-row" role="group" aria-label="Game mode">
 <button data-mode="solo" class="mode sel" aria-pressed="true"><span class="mode-trophy" data-mode-trophy="solo" aria-hidden="true"></span><span class="mode-text"><span class="mode-name">Solo Champion</span><small>Just you — one fighter</small><small data-mode-trophy-status="solo"></small></span></button>
 <button data-mode="team" class="mode" aria-pressed="false"><span class="mode-trophy" data-mode-trophy="team" aria-hidden="true"></span><span class="mode-text"><span class="mode-name">Team Champion</span><small>2 fighters · swap with TAG</small><small data-mode-trophy-status="team"></small></span></button>
 </div>
 <div id="diffs" role="group" aria-label="Difficulty"></div>
-<p class="small" id="diffNote">Medium — a fair fight.</p>
-<button id="toSelect">▶ &nbsp;Choose Your Fighter</button>
+<p class="small" id="diffNote">Chill — slow, gentle rivals. Relax and learn.</p>
 <div class="starbank" id="starBank" aria-live="polite"></div>
 <nav class="title-nav" aria-label="More">
 <button id="openSettings" class="quiet" aria-haspopup="dialog">⚙️ Controller settings</button>
@@ -1080,7 +1127,7 @@ const FIGHTERS=[];BASE.forEach(b=>{FIGHTERS.push({id:b[0],name:b[1],power:b[2],s
 FIGHTERS.push({id:"corrupted-"+b[0],name:b[8],power:b[2],sex:b[3],fight:b[4]+1,range:b[5],speed:b[6]-1,color:"#ff3b57",corrupt:true});});
 const ARENAS=[["Void Rooftop","arena-void-rooftop"],["Eclipse Desert","arena-eclipse-desert"],["Moon Temple","arena-moon-temple"],["Drowned City","arena-drowned-city"],["Clock Tower","arena-clock-tower"]];
 const DIFF={Chill:{ai:.3,dmg:.45,react:1150},Easy:{ai:.48,dmg:.62,react:880},Medium:{ai:.68,dmg:.82,react:660},Hard:{ai:.9,dmg:1,react:470},Expert:{ai:1.15,dmg:1.22,react:320}};
-let mode="solo",difficulty="Medium",picks=[],build=JSON.parse(localStorage.getItem("axiomBreakBuild")||"{}");
+let mode="solo",difficulty="Chill",picks=[],build=JSON.parse(localStorage.getItem("axiomBreakBuild")||"{}");
 /* ⭐ Star Points: earned points are banked + saved the moment they are won,
    so they are still there next time you play. Beating the final fight wins
    the Ultimate STAR of the Universe, saved on this device too. */
@@ -1195,23 +1242,23 @@ el.innerHTML=trophySVG(k);el.classList.toggle("locked",modeTrophyCount(k)==0)});
 document.querySelectorAll("[data-mode-trophy-status]").forEach(el=>{let k=el.dataset.modeTrophyStatus;
 el.textContent=`🏆 ${modeTrophyCount(k)} of 5 trophies collected`});
 document.querySelectorAll("[data-diff-trophy]").forEach(el=>{let d=el.dataset.diffTrophy;
-el.textContent=trophyRecord(mode,d)?"🏆 won":"🔒 not yet"});
+el.textContent=trophyRecord(mode,d)?"★ won":"☆ trophy"});
 if(!cab)return;
-let n=trophyCount(),bh=trophies.blackhole;
+let n=trophyCount(),bh=trophies.blackhole;let tn=document.getElementById("openTrophies");if(tn)tn.textContent=`🏆 Trophies ${n}/10`;
 let legacyNotes=["solo","team"].filter(k=>trophies.legacy[k]).map(k=>
 `<p class="cab-legacy">⭐ Earlier ${k=="solo"?"Solo":"Team"} win kept in your record: <b>${trophies.legacy[k].by}</b> (that win was before difficulty trophies, so it doesn't fill a difficulty slot).</p>`).join("");
 cab.innerHTML=`<h2>🏆 Trophy Cabinet — ${n} of 10 trophies collected${bh?" · 🕳️ Black Hole won!":""}</h2>`+
 `<p class="cab-sub">Every mode and every difficulty has its own trophy: 5 Solo + 5 Team, like Mario Kart cups. Collect <b>all 10</b> to win the Universe Black Hole Trophy!</p>`+
 ["solo","team"].map(k=>`<div class="cab-mode"><h3><span>${TROPHIES[k].icon} ${TROPHIES[k].modeName}</span><span>${modeTrophyCount(k)} of 5</span></h3>`+
 `<div class="cab-row">`+TROPHY_DIFFS.map(d=>{let t=trophyRecord(k,d);
-return `<div class="cab-card${t?" owned":" locked"}" title="${trophyName(k,d)}${t?" — collected by "+t.by:" — not won yet"}">`+
-(t?`<span class="cab-check" aria-hidden="true">✓</span>`:`<span class="cab-lock" aria-hidden="true">🔒</span>`)+
+return `<div class="cab-card${t?" owned":" locked"}" title="${trophyName(k,d)}${t?" — collected by "+t.by:" — trophy to win"}">`+
+(t?`<span class="cab-check" aria-hidden="true">✓</span>`:`<span class="cab-lock" aria-hidden="true">☆</span>`)+
 trophySVG(k)+`<div class="cab-name">${d}</div>`+
 (t?winnerSprites(t):"")+
-`<div class="cab-who">${t?`<b>${t.by}</b>`:"Not won yet"}</div></div>`}).join("")+`</div></div>`).join("")+
+`<div class="cab-who">${t?`<b>${t.by}</b>`:"☆ Trophy to win"}</div></div>`}).join("")+`</div></div>`).join("")+
 legacyNotes+
 `<div class="cab-card grand cab-grand${bh?" owned":" locked"}">`+
-(bh?`<span class="cab-check" aria-hidden="true">✓</span>`:`<span class="cab-lock" aria-hidden="true">🔒</span>`)+
+(bh?`<span class="cab-check" aria-hidden="true">✓</span>`:`<span class="cab-lock" aria-hidden="true">☆</span>`)+
 trophySVG("blackhole")+
 `<div><div class="cab-name">🕳️ Universe Black Hole Trophy</div>`+
 (bh?winnerSprites(bh):"")+
@@ -1253,7 +1300,7 @@ if(ultimateStar)localStorage.setItem("axiomBreakUltimateStar",ultimateStar)}catc
 updateStarBank()}
 function starLine(){
 return `<span style="white-space:nowrap">⭐ Saved Star Points: <b>${starBank}</b></span> &nbsp;·&nbsp; <span style="white-space:nowrap">Earned all together: <b>${starTotal}</b></span>`}
-function updateStarBank(){["starBank","starBankSelect"].forEach(id=>{let el=document.getElementById(id);if(el)el.innerHTML=starLine()});renderTrophies()}
+function updateStarBank(){["starBank","starBankSelect"].forEach(id=>{let el=document.getElementById(id);if(el){el.innerHTML=starLine();el.style.display=(starBank||starTotal)?"":"none"}});renderTrophies()}
 function earnPoints(n){if(n>0){starBank+=n;starTotal+=n;saveStar()}else updateStarBank()}
 function spendPoint(f,k){if(starBank<1)return false;starBank--;build[f.id]=build[f.id]||{};
 build[f.id][k]=(build[f.id][k]||0)+1;
@@ -1267,12 +1314,27 @@ if(navigator.webdriver)return;let i=new Image();
 i.src="https://emilycartoons.goatcounter.com/count?p="+encodeURIComponent(name)+"&e=true&rnd="+Date.now()}catch(e){}}
 track("axiom-view");
 const $=id=>document.getElementById(id),cv=$("cv"),ctx=cv.getContext("2d");
+/* Touch players never see keyboard hints; pressing a key brings them back */
+function isTouch(){return document.body.classList.contains("touch")}
+if(window.matchMedia&&matchMedia("(pointer:coarse)").matches)document.body.classList.add("touch");
+addEventListener("pointerdown",e=>{if(e.pointerType=="touch"||e.pointerType=="pen")document.body.classList.add("touch")},true);
+addEventListener("keydown",()=>document.body.classList.remove("touch"),true);
+/* Teach one thing at a time: one short tip, then the next, then quiet */
+let hintTimer=null;
+function teachTips(list){clearInterval(hintTimer);let i=0,el=$("hint");
+el.textContent=list[0]||"";
+if(list.length<2)return;
+hintTimer=setInterval(()=>{i++;if(i>=list.length){clearInterval(hintTimer);el.textContent="";return}
+el.textContent=list[i]},7000)}
 function stats(f){let b=build[f.id]||{};return{fight:f.fight+(b.fight||0),range:f.range+(b.range||0),speed:f.speed+(b.speed||0),bonus:(b.fight||0)+(b.range||0)+(b.speed||0)}}
 const DIFFNOTE={Chill:"Chill — slow, gentle rivals. Relax and learn.",Easy:"Easy — rivals go easy on you.",Medium:"Medium — a fair fight.",Hard:"Hard — fast rivals who hit harder.",Expert:"Expert — the real challenge. Good luck!"};
 function updateDiffNote(){let t=trophyRecord(mode,difficulty);
 $("diffNote").textContent=DIFFNOTE[difficulty]+(t?
-` 🏆 ${mode=="solo"?"Solo":"Team"} ${difficulty} trophy won by ${t.by}.`:
-` 🔒 ${mode=="solo"?"Solo":"Team"} ${difficulty} trophy not won yet.`)}
+` ★ ${mode=="solo"?"Solo":"Team"} ${difficulty} trophy won by ${t.by}.`:
+` ☆ ${mode=="solo"?"Solo":"Team"} ${difficulty} trophy to win.`);
+let q=$("quickSub");if(q)q.textContent=(mode=="team"?"2 random fighters · Team · ":"Random fighter · Solo · ")+difficulty}
+/* First-timers start on Chill; players with saved progress keep Medium */
+if(starTotal||trophyCount()||Object.keys(build).length)difficulty="Medium";
 Object.keys(DIFF).forEach(d=>{let b=document.createElement("button");b.dataset.diff=d;
 b.innerHTML=`${d}<small class="diff-trophy" data-diff-trophy="${d}"></small>`;
 b.setAttribute("aria-pressed",d==difficulty);if(d==difficulty)b.className="sel";
@@ -1283,13 +1345,15 @@ document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{mode=b.dataset.mode
 document.querySelectorAll(".mode").forEach(x=>{x.classList.toggle("sel",x==b);x.setAttribute("aria-pressed",x==b)});
 updateDiffNote();renderTrophies()});
 $("toSelect").onclick=()=>{show("select");renderGrid()};
+$("quickFight").onclick=()=>{let pool=shuffled(FIGHTERS.slice());
+picks=pool.slice(0,mode=="team"?2:1).map(f=>f.id);startRun()};
 $("backTitle").onclick=()=>show("title");
 function show(id){["title","select","game","between"].forEach(s=>$(s).classList.toggle("hidden",s!=id));updateStarBank();if(id=="title")updateDiffNote();
 /* every screen starts at its top — keeping the last screen's scroll
    position cropped the top of the next one out of the view */
 window.scrollTo(0,0)}
 function renderGrid(){picks=[];$("grid").innerHTML="";$("pickInfo").textContent=mode=="team"?"Tap TWO fighter cards — you can swap between them with TAG.":"Tap ONE fighter card for the ladder.";
-FIGHTERS.forEach(f=>{let s=stats(f),d=document.createElement("button");d.className="card";d.innerHTML=`<img src="assets/${f.id}-idle.webp" alt=""><b style="color:${f.color}">${f.name}</b><span class="small">${f.sex} · ${f.power}<br>Fight ${s.fight} · Range ${s.range}<br>Speed ${s.speed}${s.bonus?` · Built +${s.bonus}`:""}</span>`;
+FIGHTERS.forEach(f=>{let s=stats(f),d=document.createElement("button");d.className="card";d.innerHTML=`<img src="assets/${f.id}-idle.webp" alt=""><b style="color:${f.color}">${f.name}</b><span class="small"><span class="stat-line">${f.sex} · ${f.power}</span><span class="stat-line">Fight ${s.fight} · Range ${s.range}</span><span class="stat-line">Speed ${s.speed}${s.bonus?` · Built +${s.bonus}`:""}</span></span>`;
 d.onclick=()=>{let need=mode=="team"?2:1;if(picks.includes(f.id))picks=picks.filter(x=>x!=f.id);else{if(picks.length>=need)picks.shift();picks.push(f.id)}document.querySelectorAll(".card").forEach((c,i)=>c.classList.toggle("sel",picks.includes(FIGHTERS[i].id)));$("startRun").disabled=picks.length!=need;$("pickInfo").textContent=picks.length<need?`Picked ${picks.length} of ${need} — tap ${need-picks.length} more`:"Ready! Press Start Champion Run below ↓";renderSpendSelect()};$("grid").appendChild(d)});$("startRun").disabled=true;renderSpendSelect()}
 function renderSpendSelect(){let box=$("spendSelect");if(!box)return;
 let chosen=picks.map(id=>FIGHTERS.find(f=>f.id==id));
@@ -1342,11 +1406,25 @@ function startFight(last){bonus=null;over=false;fightT=99;proj=[];arena=ARENAS[r
 teamP=run.mine.map((f,i)=>makeFighter(f,220,false));teamE=[makeFighter(run.opponents[run.step],740,true)];
 if(mode=="team"){let pool=FIGHTERS.filter(f=>f.id!=teamE[0].f.id);teamE.push(makeFighter(pool[Math.floor(Math.random()*pool.length)],740,true))}
 P=teamP[0];E=teamE[0];resetBoost();$("controls").classList.remove("bonus");$("tag").classList.toggle("hidden",mode!="team");
-$("hint").textContent="Arrows move, Space/▲ jump. F/; punch · D/L kick · hold S/K block · A/J special at meter 50. Press buttons together for combos — jump+kick, ▼+kick sweep, punch+kick power strike! Double-tap ◀ or ▶ to dash (boost refills)."+(mode=="team"?" Shift / TAG swaps your fighter — strike right after tagging for a Tag Strike.":"");
+let T=isTouch(),step=run.step;
+teachTips(step==0?(T?["Move with ◀ ▶ — tap PUNCH when you are close!","Hold BLOCK when your rival attacks.","Try KICK too — you have got this! ⭐"]
+:["◀ ▶ move — press F or ; to punch when close!","Hold S or K to block.","Try D or L to kick — you have got this! ⭐"])
+:step==1?(T?["Jump with ▲, then tap KICK in the air!","Hold BLOCK, then tap PUNCH for a counter."]
+:["Jump (Space), then kick in the air!","Hold block, then punch for a counter strike."])
+:step==3?(T?["When SPECIAL lights up, tap it for a blast! ⭐","Double-tap ◀ or ▶ to dash."]
+:["Special ready at meter 50 — A or J for a blast! ⭐","Double-tap ◀ or ▶ to dash (boost refills)."])
+:step==4?(T?["PUNCH + KICK together = Power Strike!","▼ + KICK sweeps low."]
+:["Punch + Kick together = Power Strike!","▼ + Kick sweeps low."])
+:(mode=="team"?(T?["TAG swaps your fighter — strike right after!","When SPECIAL lights up, tap it! ⭐"]
+:["Shift tags your fighter in — strike right after!","Special ready at meter 50 — A or J! ⭐"])
+:(T?["When SPECIAL lights up, tap it! ⭐","Hold BLOCK, then tap PUNCH for a counter."]
+:["Special ready at meter 50 — A or J! ⭐","Hold block, then punch for a counter."])));
 $("msg").textContent=(last?"LAST FIGHT — ":"")+"FIGHT! "+arena[0];loop()}
 function startBonus(kind){P=makeFighter(run.mine[0],480,false);E=null;bonus={kind,t:20,score:0,items:[],spawn:0};arena=ARENAS[run.step%5];resetBoost();
 $("controls").classList.add("bonus");$("tag").classList.add("hidden");
-$("hint").textContent="🎯 Goal: score 7+ to clear the bonus and win a ⭐ star or a 🔥 Fire Chest with a random power boost (12+ wins both)! "+(kind=="bonus1"?"Punch or kick the crystal sprite targets! Move under one — its ring turns gold and it goes “!” when you are close enough — then PUNCH (F or ;) or KICK (D or L) to shatter it and its star flies to you. Jump+kick and punch+kick together work too! Double-tap ◀ or ▶ to dash between targets. BLOCK and SPECIAL rest this round.":"Move with the arrow keys to catch ★ stars — each star you catch spins over and lands on you! Double-tap ◀ or ▶ to dash fast while your boost lasts, so you can reach more stars! Dodge the red ◆ shards!");
+teachTips(kind=="bonus1"
+?["🎯 Score 7+ to clear the bonus!","Move under a crystal, then "+(isTouch()?"tap PUNCH or KICK!":"punch (F / ;) or kick (D / L)!")]
+:["🎯 Score 7+ to clear the bonus!","Catch the ★ stars — dodge the red ◆ shards!"]);
 $("msg").textContent=kind=="bonus1"?"BONUS: Shatter the Axioms!":"BONUS: Gravity Drop!";loop()}
 function loop(){cancelAnimationFrame(raf);lastT=performance.now();raf=requestAnimationFrame(tick)}
 function tick(t){let dt=Math.min(.033,(t-lastT)/1000);lastT=t;if(!paused){animT+=dt;bonus?updateBonus(dt):updateFight(dt);
@@ -1539,7 +1617,7 @@ else burst(it.x,492,"#ff3b57",7,"shard");return false}
 return true});
 $("timer").textContent=Math.max(0,Math.ceil(bonus.t));$("pName").textContent=P.f.name;$("eName").textContent=bonus.kind=="bonus1"?"Shatter the Axioms":"Gravity Drop";
 $("pHp").style.width="100%";$("eHp").style.width=Math.max(0,bonus.t/20*100)+"%";$("stageInfo").textContent="Score "+bonus.score+" / Goal 7";
-if(bonus.score>=7&&!bonus.goalHit){bonus.goalHit=true;addFloater("🎯 GOAL CLEAR! ⭐ or 🔥 Fire Chest!",480,118,"#ffe98a",34);burst(P.x,P.y-260,"#ffd84d",22,"star")}$("pMeter").textContent="Arrows move · double-tap ◀▶ dash · F/; punch · D/L kick";
+if(bonus.score>=7&&!bonus.goalHit){bonus.goalHit=true;addFloater("🎯 GOAL CLEAR! ⭐ or 🔥 Fire Chest!",480,118,"#ffe98a",34);burst(P.x,P.y-260,"#ffd84d",22,"star")}$("pMeter").textContent=bonus.kind=="bonus1"?"Punch or kick the crystals!":"Catch ★ · dodge ◆";
 /* let the last caught stars finish flying onto the player first */
 if(bonus.t<=0&&!bonus.done&&!(starAnims.length&&bonus.t>-1.15)){bonus.done=true;
 let pts=bonus.score>=12?3:bonus.score>=7?2:bonus.score>=3?1:0,note="Bonus score "+bonus.score;
@@ -1573,10 +1651,10 @@ addFloater(type=="kick"?"KICK!":"PUNCH!",P.x,P.y-330,"#cdbfff",24);
 if(type=="power")addFloater("POWER STRIKE!",P.x,P.y-368,"#ffd84d",26)}}
 function updateHud(){$("timer").textContent=Math.ceil(fightT);$("pName").textContent=P.f.name+(mode=="team"?" ("+teamP.filter(x=>!x.dead).length+" left)":"");
 $("eName").textContent=E.f.name;$("pHp").style.width=P.hp+"%";$("eHp").style.width=E.hp+"%";
-$("pMeter").textContent=P.meter>=50?"✨ SPECIAL ready — press A or J !":"Special meter "+Math.floor(P.meter)+" / 50 to unlock SPECIAL (A or J)";
+$("pMeter").textContent=P.meter>=50?("✨ SPECIAL ready!"+(isTouch()?"":" Press A or J")):"Special "+Math.floor(P.meter)+" / 50";
 $("special").classList.toggle("notready",P.meter<50);updateBoost();$("stageInfo").textContent=`${arena[0]} · Step ${run.step+1}/7 · ${difficulty}`}
 let pendingPoints=0,lastChest=null;
-function between(won,points,note){cancelAnimationFrame(raf);
+function between(won,points,note){cancelAnimationFrame(raf);clearInterval(hintTimer);
 let last=run.step==6;
 /* bank the points straight away (once per step) so they survive losing,
    quitting or closing the game — they are there next time you play */
@@ -1802,7 +1880,14 @@ else{ctx.shadowColor="#ff3b57";ctx.shadowBlur=20;ctx.fillStyle="#ff3b57";
 ctx.font="50px Arial";ctx.fillText("◆",0,2);ctx.shadowBlur=0;ctx.fillStyle="#5c0a18";
 ctx.font="22px Arial";ctx.fillText("◆",0,2)}
 ctx.restore()}
+let camDx=0;
 function draw(){ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+/* Portrait phones show a taller crop of the arena; slide the scene so
+   the fighters stay in view instead of cropping whoever is at an edge */
+let camTarget=0;
+if(P&&window.matchMedia&&matchMedia("(max-width:640px) and (orientation:portrait)").matches){
+let mid=bonus||!E?P.x:(P.x+E.x)/2;camTarget=Math.max(-88,Math.min(88,480-mid))}
+camDx+=(camTarget-camDx)*.08;if(Math.abs(camDx)>.1)ctx.translate(camDx,0);
 let bg=img("assets/"+arena[1]+".webp");
 if(bg.complete&&bg.naturalWidth){/* cover-fit the arena: crop, never stretch */
 let sc=Math.max(960/bg.naturalWidth,540/bg.naturalHeight),sw=960/sc,sh=540/sc;
@@ -1811,7 +1896,7 @@ else{ctx.fillStyle="#181838";ctx.fillRect(0,0,960,540)}
 ctx.fillStyle="#0003";ctx.fillRect(0,430,960,110);
 if(bonus){bonus.items.forEach(it=>it.type=="mono"?drawTarget(it):drawFalling(it));drawFighter(P)}
 else{drawFighter(E);drawFighter(P);proj.forEach(p=>{ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=25;ctx.beginPath();ctx.arc(p.x,p.y,24,0,7);ctx.fill();ctx.shadowBlur=0});
-if(over){ctx.font="900 110px Arial";ctx.textAlign="center";ctx.fillStyle="#ff2438";ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.strokeText("K.O.",480,270);ctx.fillText("K.O.",480,270)}}
+if(over){ctx.font="900 110px Arial";ctx.textAlign="center";ctx.fillStyle="#ff2438";ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.strokeText("K.O.",480-camDx,270);ctx.fillText("K.O.",480-camDx,270)}}
 /* expanding rings where a star lands / a target shatters */
 rings.forEach(r=>{let u=r.t/.55;ctx.save();ctx.globalAlpha=Math.max(0,1-u);
 ctx.strokeStyle=r.color;ctx.lineWidth=6*(1-u)+1;ctx.shadowColor=r.color;ctx.shadowBlur=14;
@@ -1862,7 +1947,7 @@ if(sec=="select"&&!$("startRun").disabled&&e.target.classList&&e.target.classLis
 e.preventDefault();$("startRun").click();return} /* picked already: Enter starts */
 if(e.target.tagName=="BUTTON"&&sec!="game")return; /* focused button confirms itself */
 e.preventDefault();
-if(sec=="title")$("toSelect").click();
+if(sec=="title")$("quickFight").click();
 else if(sec=="select"){if(!$("startRun").disabled)$("startRun").click();
 else{let c=document.querySelector(".card");if(c)c.focus()}}
 else if(sec=="between")$("nextBtn").click();
