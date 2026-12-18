@@ -186,6 +186,7 @@ button:disabled{opacity:.4;cursor:default;box-shadow:none}
 #hint{max-width:960px;margin:8px auto 0;font-size:15px;color:#ffe9a8;min-height:22px}
 .diamond button{font-size:calc(var(--btn)*.20);letter-spacing:.3px}
 .diamond button small{font-size:calc(var(--btn)*.155);font-weight:700;opacity:.9}
+#special{font-size:calc(var(--btn)*.165);letter-spacing:0}
 #special.notready{filter:grayscale(.75) brightness(.65)}
 #controls.bonus #block,#controls.bonus #special{opacity:.3}
 .pad-mid button{transform:none;font-size:14px;padding:8px 16px;white-space:nowrap}
@@ -1005,9 +1006,9 @@ setTimeout(finish,9000); /* failsafe: never hold the player hostage */
 <button id="restartBtn" aria-label="Restart this fight">↻ Restart</button>
 <button id="settingsBtn" aria-haspopup="dialog" aria-label="Controller settings">⚙️ Settings</button></div>
 <div class="pad-side"><button id="tag" class="hidden" aria-label="Tag: swap fighter, Shift key">👥 TAG — swap fighter</button><div class="diamond" aria-label="Action buttons">
-<span class="blank"></span><button id="special" class="notready" aria-label="Special blast, needs meter 50, A or J key">✨<small>SPECIAL</small></button><span class="blank"></span>
-<button id="block" aria-label="Block, hold to guard, S or K key">BLOCK<small>hold</small></button><span class="blank"></span><button id="kick" aria-label="Kick, strong, D or L key">KICK<small>strong</small></button>
-<span class="blank"></span><button id="punch" aria-label="Punch, quick, F or semicolon key">PUNCH<small>quick</small></button><span class="blank"></span>
+<span class="blank"></span><button id="special" class="notready" aria-label="Special blast, needs meter 50, A or J key">SPECIAL<small>(A / J)</small></button><span class="blank"></span>
+<button id="block" aria-label="Block, hold to guard, S or K key">BLOCK<small>(S / K)</small></button><span class="blank"></span><button id="kick" aria-label="Kick, D or L key">KICK<small>(D / L)</small></button>
+<span class="blank"></span><button id="punch" aria-label="Punch, F or semicolon key">PUNCH<small>(F / ;)</small></button><span class="blank"></span>
 </div><div class="pad-label">FIGHT</div></div>
 </div></section>
 
