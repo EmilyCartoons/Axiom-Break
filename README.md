@@ -1,0 +1,29 @@
+# AXIOM BREAK
+
+Battle in the axiom arena to rule over the stars.
+
+A 1v1 space fighting game. 14 dynamic space battle fighters, 5 arenas,
+Solo Champion and Team Champion, Chill / Easy / Medium / Hard / Expert.
+
+Design by Emily.
+
+## Modes
+- Solo Champion: one fighter climbs the ladder — Fight, Fight, Bonus,
+  Fight, Fight, Bonus, Last Fight.
+- Team Champion: pick two fighters and tag between them.
+- Bonus rounds: Shatter the Axioms and Gravity Drop.
+- Star Points are saved every time you play. Spend them on Fight / Range /
+  Speed to build your fighter toward Ultimate STAR of the Universe.
+- Trophies: win a full Solo run for the Solo Star Trophy, a full Team run
+  for the Team Trophy, and collect both for the Universe Black Hole Trophy.
+
+## Controls
+- Arrows: move / jump / crouch. Space also jumps. Shift tags. Enter confirms.
+- Left hand: A Special, S Block (hold), D Kick, F Punch.
+- Right hand: J Special, K Block (hold), L Kick, ; Punch.
+- Press buttons together for combos (jump kick, Power Strike, counters…).
+- Double-tap ◀◀ or ▶▶ to dash; the BOOST bar drains and refills.
+- Touch: Nintendo-style D-pad and fight buttons, with left/right-handed,
+  button size and opacity settings for phone and iPad.
+
+Play on itch.io: https://emilycartoons.itch.io/axiom-break

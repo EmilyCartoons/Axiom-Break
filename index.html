@@ -1,0 +1,1915 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Axiom Break</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#070812;color:#fff;font-family:Arial,Helvetica,sans-serif;text-align:center}
+#wrap{max-width:1000px;margin:auto;padding:8px}h1{font-size:clamp(38px,8vw,76px);margin:8px;letter-spacing:3px;text-shadow:0 0 24px #8b5cff}
+.sub{color:#cdbfff}.panel{background:#14142b;border:2px solid #5b4aa0;border-radius:18px;padding:14px;margin:10px auto}
+/* Game logo banner: title + tagline + the whole cast in one piece of banner art */
+.game-banner{position:relative;overflow:hidden;isolation:isolate;max-width:920px;margin:4px auto 6px;padding:20px 14px 0;border:3px solid #7b6bd6;border-radius:22px;background:radial-gradient(ellipse 85% 62% at 50% 112%,#4a2a8f 0,transparent 62%),radial-gradient(ellipse 65% 48% at 50% -12%,#33265f 0,transparent 68%),linear-gradient(180deg,#171236,#0b0a22 72%);box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 30px rgba(123,47,247,.4)}
+.game-banner::before{content:"";position:absolute;inset:0;z-index:0;background-image:radial-gradient(2px 2px at 8% 16%,#fff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 22% 8%,#ffe9a8 50%,transparent 51%),radial-gradient(2px 2px at 84% 13%,#cdbfff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 93% 30%,#fff 50%,transparent 51%),radial-gradient(1.8px 1.8px at 5% 42%,#9fd8ff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 68% 6%,#fff 50%,transparent 51%),radial-gradient(1.8px 1.8px at 36% 12%,#ffb0c9 50%,transparent 51%);animation:bannerTwinkle 2.6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes bannerTwinkle{from{opacity:.4}to{opacity:1}}
+.banner-ring{position:absolute;z-index:0;left:50%;top:6px;width:clamp(150px,30vw,230px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;border:3px dashed rgba(155,134,255,.55);box-shadow:0 0 30px rgba(139,92,255,.45),inset 0 0 30px rgba(139,92,255,.25);animation:bannerRingSpin 26s linear infinite;pointer-events:none}
+.banner-ring::after{content:"★";position:absolute;left:50%;top:-16px;transform:translateX(-50%);font-size:27px;color:#ffd84d;text-shadow:0 0 14px #ffb03a}
+@keyframes bannerRingSpin{to{transform:translateX(-50%) rotate(360deg)}}
+.game-banner h1{position:relative;z-index:1;margin:14px 0 0;line-height:1.02;text-shadow:0 0 18px #8b5cff,0 0 46px rgba(123,47,247,.75),0 4px 0 rgba(0,0,0,.45)}
+.game-banner h1 .gold{color:#ffd84d;text-shadow:0 0 18px #ffb03a,0 0 46px rgba(255,176,58,.65),0 4px 0 rgba(0,0,0,.45)}
+.game-banner .sub{position:relative;z-index:1;margin:7px auto 0;font-size:clamp(14px,3.2vw,18px)}
+.banner-crack{position:relative;z-index:1;display:block;width:min(460px,86%);height:24px;margin:2px auto 0;overflow:visible}
+.banner-crack polyline{fill:none;stroke:#ffd84d;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 7px #ffb03a)}
+.lineup{position:relative;z-index:1;display:grid;grid-template-columns:repeat(7,1fr);align-items:end;gap:2px;max-width:840px;margin:0 auto;padding:2px 2px 0}
+.lineup::after{content:"";position:absolute;left:2%;right:2%;bottom:-4px;height:30px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(155,134,255,.55),rgba(74,42,143,.2) 55%,transparent 74%);z-index:-1;pointer-events:none}
+.lineup img{width:100%;height:clamp(78px,16.5vw,168px);object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 8px rgba(0,0,0,.65));animation:bannerBob 2.3s ease-in-out infinite alternate}
+.lineup img:nth-child(2n){animation-delay:.35s}.lineup img:nth-child(3n){animation-delay:.7s}.lineup img:nth-child(4n){animation-delay:1.05s}
+@keyframes bannerBob{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+@media(max-width:600px){.game-banner{padding:14px 6px 0;border-radius:18px}.game-banner h1{margin-top:8px}.lineup img{height:clamp(64px,19vw,110px)}}
+@media(prefers-reduced-motion:reduce){.game-banner::before,.banner-ring,.lineup img{animation:none}}
+/* Play choices sit right under the banner, before points + trophies.
+   One tidy control box: Solo | Team cards on the same line, then the
+   difficulty row, then the big go button. */
+.play-options{max-width:920px;margin-top:6px;padding:16px clamp(12px,3vw,22px) 14px;background:linear-gradient(180deg,#1a1838,#12102a);box-shadow:0 12px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(205,191,255,.18)}
+.mode-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:680px;margin:0 auto}
+.play-options .mode{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;margin:0;padding:14px 10px 12px;min-height:0;text-align:center;border-radius:16px;background:#211d45;transition:border-color .15s,background .15s}
+.play-options .mode:hover{border-color:#c4b5ff}
+.play-options .mode.sel{background:linear-gradient(180deg,#8b3dff,#6d1fe0);border-color:#ffd84d;box-shadow:0 0 0 2px rgba(255,216,77,.35),0 8px 20px rgba(0,0,0,.35)}
+.play-options .mode.sel::before{content:"✓";position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:#ffd84d;color:#3a1c00;font-size:15px;line-height:24px;font-weight:900}
+.play-options .mode .mode-trophy .trophy-svg{height:54px}
+.mode-name{display:block;font-size:19px;line-height:1.15}
+.play-options .mode small{font-size:13px;line-height:1.35}
+.play-options .mode small[data-mode-trophy-status]{margin-top:6px;font-size:12px;color:#ffeeb0}
+.play-options #diffs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:680px;margin:14px auto 0}
+.play-options #diffs button{margin:0;padding:10px 4px;min-height:48px;font-size:15px;border-radius:12px;background:#211d45}
+.play-options #diffs button:hover{border-color:#c4b5ff}
+.play-options #diffs button.sel{background:linear-gradient(180deg,#8b3dff,#6d1fe0);border-color:#ffd84d;box-shadow:0 0 0 2px rgba(255,216,77,.3)}
+.play-options #diffs button.sel::before{content:none}
+.play-options #diffNote{margin:8px 0 0;min-height:18px}
+.play-options #toSelect{width:min(680px,100%);margin:14px auto 8px;border-radius:16px}
+.play-options #toSelect:active{transform:translateY(3px);box-shadow:0 3px 0 #4a1a99}
+.play-options #openSettings{display:block;margin:2px auto 0;padding:8px 16px;border-radius:999px;line-height:1.35}
+/* Consolidated: star points + trophy cabinet live inside the same box,
+   as plain sections — no separate floating panels. */
+.play-options #starBank{max-width:680px;margin:14px auto 0;padding:9px 12px;background:rgba(255,216,77,.08);border:1.5px solid rgba(255,216,77,.45);border-radius:12px;font-size:15px;line-height:1.4}
+.play-options #starBank b{font-size:18px}
+.play-options #trophyCabinet{max-width:820px;margin:16px auto 0;padding:16px 0 2px;background:none;border:0;border-top:2px solid #3a3370;border-radius:0}
+#title .howto{max-width:920px}
+@media(max-width:600px){
+.play-options{padding:14px 12px}
+.mode-row{gap:10px}
+.play-options .mode{padding:10px 6px}
+.play-options .mode .mode-trophy .trophy-svg{height:42px}
+.mode-name{font-size:16px}
+.play-options .mode small{font-size:12px}
+.play-options .mode small[data-mode-trophy-status]{font-size:11px}
+.play-options #diffs{gap:7px}
+.play-options #diffs button{font-size:13px;padding:9px 1px;min-height:44px}
+.play-options #toSelect{font-size:21px;padding:14px 10px}
+.play-options #openSettings{font-size:13px}
+}
+button{font:inherit;font-weight:800;color:#fff;background:#33265f;border:2px solid #9b86ff;border-radius:14px;padding:12px 16px;margin:5px;cursor:pointer;min-height:52px}
+button:focus-visible{outline:4px solid #ffd84d}button.sel{background:#7b2ff7;box-shadow:0 0 18px #a06bff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.card{background:#1d1d3d;border:2px solid #554a8a;border-radius:14px;padding:8px;cursor:pointer;color:#fff}.card.sel{border-color:#ffd84d;box-shadow:0 0 16px #ffd84d}
+.card img{width:100%;height:150px;object-fit:contain;object-position:50% 100%}.card b{display:block}.small{font-size:13px;color:#d8d2ff}
+canvas{width:100%;max-width:960px;aspect-ratio:16/9;background:#000;border:3px solid #6d5bd0;border-radius:14px;touch-action:none}
+#hud{display:flex;justify-content:space-between;gap:8px;align-items:center;max-width:960px;margin:auto}
+.bar{flex:1;height:24px;background:#331111;border:2px solid #fff;border-radius:8px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#ffe14d,#ff8a3d);width:100%}
+#timer{font-size:34px;font-weight:900;background:#111;border:2px solid #ffd84d;border-radius:12px;padding:2px 14px}
+/* Nintendo-style controller deck: D-pad one side, diamond action buttons the other, Select/Start pills in the middle */
+#controls{--btn:min(76px,18vw);--dpad:min(56px,14vw);--padop:1;display:flex;justify-content:space-between;align-items:center;gap:4px;max-width:960px;margin:6px auto;padding:10px 8px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:linear-gradient(180deg,#23233f,#14142b);border:2px solid #5b4aa0;border-radius:26px;opacity:var(--padop);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#controls.size-s{--btn:min(60px,15vw);--dpad:min(44px,12vw)}
+#controls.size-l{--btn:min(92px,19.8vw);--dpad:min(66px,14.6vw)}
+#controls.size-xl{--btn:min(104px,20.6vw);--dpad:min(76px,15.1vw)}
+#controls.left-hand{flex-direction:row-reverse}
+#controls.hide-touch{justify-content:center}#controls.hide-touch .pad-side{display:none}#controls.hide-touch .pad-mid{flex-direction:row;justify-content:center;gap:18px}
+.pad-side{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto}
+.pad-label{font-size:11px;font-weight:800;letter-spacing:2px;color:#9b86ff}
+.dpad{display:grid;grid-template-columns:repeat(3,var(--dpad));grid-template-rows:repeat(3,var(--dpad))}
+.dpad button{margin:0;padding:0;min-height:0;border-radius:10px;background:#1a1a30;border:2px solid #554a8a;font-size:calc(var(--dpad)*.42);line-height:1;touch-action:none}
+.dpad .hub{background:#1a1a30;border:2px solid #554a8a;display:flex;align-items:center;justify-content:center}
+.dpad .hub i{width:38%;height:38%;border-radius:50%;background:#0c0c1c;border:2px solid #3a3370;display:block}
+.dpad .blank{visibility:hidden}
+.diamond{margin:calc(var(--btn)*.14) 0;display:grid;grid-template-columns:repeat(3,calc(var(--btn)*.74));grid-template-rows:repeat(3,calc(var(--btn)*.74));align-items:center;justify-items:center}
+.diamond button{margin:0;padding:2px;min-height:0;width:var(--btn);height:var(--btn);border-radius:50%;font-size:calc(var(--btn)*.30);line-height:1.05;touch-action:none;box-shadow:0 5px 0 rgba(0,0,0,.45),inset 0 2px 3px rgba(255,255,255,.35)}
+.diamond button small{display:block;font-size:calc(var(--btn)*.17);letter-spacing:.5px}
+.diamond .blank{visibility:hidden}
+#punch{background:radial-gradient(circle at 35% 30%,#ff7a6b,#c92a2a 70%)}
+#kick{background:radial-gradient(circle at 35% 30%,#6ba8ff,#2456c9 70%)}
+#block{background:radial-gradient(circle at 35% 30%,#9a9ab0,#44445c 70%)}
+#special{background:radial-gradient(circle at 35% 30%,#c79bff,#7b2ff7 70%)}
+#tag{margin:0;min-height:44px;padding:8px 22px;border-radius:999px;background:linear-gradient(180deg,#14a3ad,#0b7f86);font-size:14px;touch-action:none;box-shadow:0 4px 0 rgba(0,0,0,.45)}
+#controls button.pressed{filter:brightness(1.45);transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+.pad-mid{display:flex;flex-direction:column;align-items:center;gap:10px;flex:1 1 auto;min-width:64px}
+.pad-mid .pillwrap{display:flex;flex-direction:column;align-items:center;gap:2px}
+.pad-mid button{margin:0;min-height:40px;padding:6px 14px;border-radius:999px;background:#2b2b47;border:2px solid #554a8a;font-size:13px;transform:rotate(-18deg);touch-action:none}
+.pad-mid span{font-size:10px;font-weight:800;letter-spacing:2px;color:#9b86ff}
+#settings{position:fixed;inset:0;background:rgba(4,4,14,.78);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
+#settings .box{background:#14142b;border:2px solid #7b2ff7;border-radius:20px;padding:16px;max-width:560px;width:100%;max-height:92vh;overflow:auto;text-align:center}
+#settings h2{margin:2px 0}#settings h3{margin:11px 0 3px;font-size:15px;color:#cdbfff}
+#settings button{min-height:44px;padding:8px 12px;margin:3px}#settings [data-set="hand"]{width:calc(50% - 10px);vertical-align:top}#settingsTitle{outline:none}
+#settings input[type=range]{width:min(320px,80%);height:36px;accent-color:#7b2ff7}
+@media(max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}#controls{flex-wrap:wrap;padding-left:4px;padding-right:4px;gap:0}.pad-mid{order:3;flex-basis:100%;flex-direction:row;justify-content:center;gap:16px;margin-top:4px}.pad-mid button{padding:5px 12px;font-size:12px}}
+@media(min-width:601px) and (max-width:1024px){#controls{--btn:84px;--dpad:60px}#controls.size-s{--btn:66px;--dpad:48px}#controls.size-l{--btn:98px;--dpad:70px}#controls.size-xl{--btn:112px;--dpad:80px}}
+.stepnum{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#7b2ff7;color:#fff;font-size:17px;vertical-align:-6px;margin-right:6px}
+.panel h2{margin:16px 0 6px;font-size:21px}.panel h2:first-child{margin-top:2px}
+button.sel:not(.card)::before{content:"✓ "}
+button:disabled{opacity:.4;cursor:default;box-shadow:none}
+.mode small{display:block;font-weight:600;font-size:13px;color:#d8d2ff;margin-top:2px}
+.quiet{background:none;border-color:#554a8a;font-size:14px;min-height:44px;color:#cdbfff}
+#toSelect{display:block;width:min(480px,92%);margin:18px auto 4px;padding:16px;font-size:25px;background:linear-gradient(180deg,#9b4dff,#7b2ff7);box-shadow:0 6px 0 #4a1a99}
+.howto{text-align:center;max-width:820px}
+.howto h2{font-size:26px;margin-bottom:2px}
+.howto .goal{margin:4px 0 14px;color:#d8d2ff}
+.hands{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px}
+.hand h3{margin:8px 0 10px;font-size:17px;color:#cdbfff}
+.keycaps{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 10px}
+.keycaps>div{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:64px}
+.keycaps>div>span:last-child{font-size:13.5px;color:#d8d2ff;line-height:1.25}
+.bigkey{display:flex;align-items:center;justify-content:center;min-width:60px;height:60px;padding:0 12px;background:linear-gradient(180deg,#2b2b47,#14142b);border:2px solid #9b86ff;border-bottom:6px solid #554a8a;border-radius:12px;font-size:27px;font-weight:900;color:#fff}
+.bigkey.wide{min-width:150px;font-size:21px;letter-spacing:1px}
+.bigkey.mid{min-width:104px;font-size:19px;letter-spacing:.5px}
+.keyrow-label{margin:18px 0 10px;font-size:15px;font-weight:800;color:#cdbfff}
+.howto .touch-note{margin:16px 0 2px;font-size:13.5px;color:#9b86ff}
+/* How to play: big type, short lines, one idea per block */
+.howto{text-align:left;font-size:17px;line-height:1.55;color:#f2efff;padding:22px clamp(14px,4vw,30px) 26px}
+.howto h2{font-size:30px;text-align:center;margin:0 0 6px}
+.howto .goal{text-align:center;font-size:19px;line-height:1.45;margin:0 auto 4px;color:#fff;max-width:560px}
+.howto .goal strong{color:#ffd84d}
+.howto .goal-sub{text-align:center;margin:0 auto 18px;color:#d8d2ff;max-width:560px}
+.ht-jump{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 6px;padding:4px}
+.ht-jump a{color:#fff;text-decoration:none;font-weight:800;font-size:15px;background:#2b2b47;border:2px solid #7b6bd6;border-radius:999px;padding:9px 15px}
+.ht-jump a:focus-visible{outline:4px solid #ffd84d;outline-offset:2px}
+.ht-sec{margin-top:30px;padding-top:22px;border-top:2px solid #3a3370}
+.ht-sec>h3{font-size:23px;margin:0 0 6px;color:#fff}
+.ht-sec>p{margin:0 0 14px;color:#e6e1ff}
+.ht-sec p strong,.ht-card strong{color:#ffd84d}
+.howto .hands{gap:14px}
+.howto .hand{background:#1d1d3d;border:2px solid #554a8a;border-radius:16px;padding:14px 16px 8px}
+.howto .hand h3{margin:0 0 8px;font-size:18px;color:#cdbfff;text-align:center}
+.ht-keys{list-style:none;margin:0;padding:0}
+.ht-keys li{display:flex;align-items:center;gap:14px;padding:9px 0;border-top:1px solid #332f5e}
+.ht-keys li:first-child{border-top:0}
+.ht-keys .bigkey{flex:0 0 58px;min-width:58px;height:54px;font-size:25px}
+.ht-keys .bigkey.k-special{border-color:#c79bff;border-bottom-color:#7b2ff7}
+.ht-keys .bigkey.k-block{border-color:#b8b8cc;border-bottom-color:#44445c}
+.ht-keys .bigkey.k-kick{border-color:#6ba8ff;border-bottom-color:#2456c9}
+.ht-keys .bigkey.k-punch{border-color:#ff7a6b;border-bottom-color:#c92a2a}
+.ht-keys b{display:block;font-size:18px;line-height:1.25}
+.ht-keys span{color:#d8d2ff;font-size:15.5px;line-height:1.35}
+.ht-sec>p.ht-note{background:#241d4d;border:2px solid #7b6bd6;border-radius:14px;padding:13px 18px;margin:20px 0 6px;color:#f2efff;line-height:1.5;clear:both}
+.ht-move{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;list-style:none;margin:0;padding:0}
+.ht-move li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #332f5e;min-width:0}
+.ht-move .keys{flex:0 0 auto;display:flex;gap:5px}
+.ht-move .bigkey{min-width:46px;height:46px;padding:0 9px;font-size:19px;border-radius:10px}
+.ht-move .bigkey.wide{min-width:92px;font-size:16px}
+.ht-move b{display:block;line-height:1.25}
+.ht-move span{color:#d8d2ff;font-size:15px;line-height:1.35}
+.ht-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ht-card{background:#1d1d3d;border:2px solid #554a8a;border-radius:16px;padding:15px 17px;min-width:0}
+.ht-card h4{margin:0 0 8px;font-size:18px;color:#cdbfff}
+.ht-card ul{margin:0;padding-left:20px}
+.ht-card li{margin:7px 0}
+.ht-card p{margin:0 0 9px}
+.ht-card p:last-child{margin-bottom:0}
+.ht-wide{grid-column:1/-1}
+.ht-score{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px;padding:2px}
+.ht-score span{background:#0c0c1c;border:2px solid #ffd84d;border-radius:999px;padding:6px 13px;font-weight:800;font-size:15.5px;color:#ffeeb0}
+.ht-trophy{text-align:center}
+.ht-trophy .ht-big{font-size:42px;line-height:1.15}
+.ht-trophy h4{color:#ffd84d;font-size:19px}
+.ht-blackhole{background:radial-gradient(ellipse at 50% 0,#3a2566,#191233 72%);border-color:#ffd84d}
+@media(max-width:640px){.howto{font-size:16.5px}.howto .hands,.ht-grid,.ht-move{grid-template-columns:1fr}.ht-sec>h3{font-size:21px}}
+
+.champ{max-width:700px;margin:0 auto 8px;text-align:left}
+.champ h3{margin:6px 0 8px;font-size:19px;color:#ffd84d;text-align:center}
+.champ ol{margin:0;padding-left:24px;line-height:1.55;font-size:15.5px;color:#e6e1ff}
+.champ li{margin:7px 0}.champ b{color:#fff}
+.key{display:inline-block;background:#0c0c1c;border:2px solid #554a8a;border-bottom-width:4px;border-radius:7px;padding:1px 8px;font-weight:800;font-size:13px;margin:1px 0}
+.keysline{font-size:14.5px;line-height:2;text-align:center}
+#hint{max-width:960px;margin:8px auto 0;font-size:15px;color:#ffe9a8;min-height:22px}
+.diamond button{font-size:calc(var(--btn)*.20);letter-spacing:.3px}
+.diamond button small{font-size:calc(var(--btn)*.155);font-weight:700;opacity:.9}
+#special.notready{filter:grayscale(.75) brightness(.65)}
+#controls.bonus #block,#controls.bonus #special{opacity:.3}
+.pad-mid button{transform:none;font-size:14px;padding:8px 16px;white-space:nowrap}
+@media(max-width:600px){.hands{grid-template-columns:1fr}.bigkey{min-width:54px;height:54px;font-size:24px}.bigkey.wide{min-width:132px;font-size:19px}.pad-mid{gap:8px}.pad-mid button{font-size:13px;padding:7px 12px}}
+.starbank{max-width:820px;margin:10px auto 0;padding:12px 14px;background:linear-gradient(180deg,#2a2148,#191233);border:2px solid #ffd84d;border-radius:16px;color:#ffeeb0;font-size:17px;line-height:1.45}
+.starbank b{color:#ffd84d;font-size:21px}.starbank .small{color:#e6dcff}
+#spendSelect button{font-size:15px}
+.boostwrap{display:flex;align-items:center;gap:6px;margin-top:3px}
+.boostwrap span{font-size:10px;font-weight:800;letter-spacing:1px;color:#7ee7ff}
+.boostbar{flex:1;height:10px;background:#0c2233;border:1.5px solid #7ee7ff;border-radius:6px;overflow:hidden}
+#pBoost{height:100%;width:100%;background:linear-gradient(90deg,#2fb9ff,#7ee7ff)}
+#pBoost.empty{background:linear-gradient(90deg,#ff5a5a,#ff8a8a)}
+.combos{max-width:720px;margin:0 auto;text-align:left;line-height:1.5;font-size:15.5px;color:#e6e1ff;padding-left:22px}
+.combos li{margin:6px 0}.combos b{color:#ffd84d}
+/* ⭐ Star award: the star drops in, spins, and lands on the player */
+#starAward{position:relative;margin:4px auto 2px;min-height:10px}
+#starAward.champion{background:radial-gradient(ellipse at 50% 88%,rgba(255,216,77,.28),rgba(123,47,247,.12) 55%,transparent 75%);border-radius:18px;padding:16px 4px 8px}
+#starAward.champion .award-fighter img{height:238px;max-width:44vw}
+#starAward.champion .award-fighter.fallen{margin-top:104px}
+#starAward.champion .award-fighter img{animation:awardPulse .9s ease both,victoryDance 1.05s ease-in-out 1.05s infinite alternate}
+#starAward.champion .award-fighter+.award-fighter img{animation-delay:0s,1.32s}
+@keyframes victoryDance{from{transform:translateY(0) rotate(-1.6deg) scale(1)}to{transform:translateY(-19px) rotate(1.6deg) scale(1.035)}}
+#starAward.champion .award-fighter.fallen img{height:118px;max-width:30vw;filter:grayscale(.75) brightness(.72);animation:none}
+#starAward.champion .award-fighter.fallen b{color:#9b8fc9;font-size:14px}
+.award-crown{position:absolute;top:-26px;left:50%;font-size:46px;transform:translateX(-50%);z-index:3;animation:crownDrop 1.1s cubic-bezier(.2,.9,.3,1.3) .45s both,crownBob 1.3s ease-in-out 1.7s infinite alternate;pointer-events:none}
+@keyframes crownBob{from{transform:translate(-50%,0) rotate(-6deg) scale(1)}to{transform:translate(-50%,-11px) rotate(6deg) scale(1.12)}}
+.confetti-star{position:absolute;top:-14px;color:#ffd84d;text-shadow:0 0 10px #ffb03a;opacity:0;animation:confettiFall 2.6s ease-in infinite;pointer-events:none;z-index:1}
+@keyframes crownDrop{0%{opacity:0;transform:translate(-50%,-190%) rotate(-24deg) scale(.5)}60%{opacity:1;transform:translate(-50%,12%) rotate(7deg) scale(1.12)}100%{opacity:1;transform:translate(-50%,0) rotate(-5deg) scale(1)}}
+@keyframes confettiFall{0%{opacity:0;transform:translateY(0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translateY(300px) rotate(340deg)}}
+.award-fighter{position:relative;display:inline-block;margin:0 14px;vertical-align:top}
+.award-fighter img{height:170px;max-width:38vw;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 0 18px rgba(255,216,77,.55));animation:awardPulse .9s ease both}
+.award-fighter b{display:block;font-size:18px;margin-top:2px}
+.award-star{position:absolute;top:34%;font-size:62px;line-height:1;color:#ffd84d;text-shadow:0 0 22px #ffb03a,0 3px 0 #b97a00;transform:translate(-50%,-50%);animation:starAdded 1s cubic-bezier(.2,.9,.3,1.25) both;pointer-events:none;z-index:2}
+.award-star.ultimate{font-size:104px;top:30%;animation:starAdded 1s cubic-bezier(.2,.9,.3,1.25) both,starTwinkle 1.25s ease-in-out 1.15s infinite alternate}
+@keyframes starTwinkle{from{transform:translate(-50%,-50%) scale(1) rotate(-7deg)}to{transform:translate(-50%,-58%) scale(1.16) rotate(9deg)}}
+.award-spark{position:absolute;top:34%;left:50%;font-size:26px;color:#fff3b0;text-shadow:0 0 12px #ffd84d;opacity:0;animation:awardSpark 1.7s ease-out infinite;pointer-events:none;z-index:2}
+.award-label{font-size:22px;font-weight:900;color:#ffd84d;margin-top:4px;animation:awardLabel .6s ease both,labelPulse 1.5s ease-in-out 1.6s infinite alternate}
+@keyframes labelPulse{from{transform:scale(1)}to{transform:scale(1.045)}}
+@keyframes starAdded{0%{opacity:0;transform:translate(-50%,-340%) scale(.25) rotate(-200deg)}45%{opacity:1;transform:translate(-50%,-95%) scale(1.55) rotate(24deg)}68%{transform:translate(-50%,-38%) scale(.82) rotate(-8deg)}84%{transform:translate(-50%,-58%) scale(1.12) rotate(4deg)}100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
+@keyframes awardPulse{0%,55%{transform:scale(1)}72%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes awardSpark{0%,38%{opacity:0;transform:translate(-50%,-50%) scale(.4)}55%{opacity:1}82%,100%{opacity:0;transform:translate(calc(-50% + var(--sx,40px)),calc(-50% + var(--sy,-40px))) scale(1.25) rotate(90deg)}}
+@keyframes awardLabel{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.award-star,.award-fighter img,.award-label,.award-crown{animation:none}.award-spark,.confetti-star{display:none}}
+/* 🏆 Mode trophies: Solo, Team, and the Universe Black Hole grand trophy */
+.trophies{max-width:820px;margin:10px auto 0;padding:12px 12px 10px;background:linear-gradient(180deg,#1d1838,#120e28);border:2px solid #5b4aa0;border-radius:16px}
+.trophies h2{margin:0 0 2px;font-size:21px;color:#ffd84d}
+.trophies .cab-sub{margin:0 0 10px;font-size:13.5px;color:#cdbfff}
+.cabinet{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cab-card{position:relative;background:radial-gradient(ellipse at 50% 32%,#33265f 0,#191233 72%);border:2px solid #554a8a;border-radius:14px;padding:10px 6px 9px;min-width:0}
+.cab-card.owned{border-color:#ffd84d;box-shadow:0 0 16px rgba(255,216,77,.35)}
+.cab-card.grand{border-color:#7b2ff7}
+.cab-card.grand.owned{border-color:#ff9a3d;box-shadow:0 0 22px rgba(255,122,61,.5),0 0 34px rgba(123,47,247,.55)}
+.cab-card .trophy-svg{height:128px;width:auto;max-width:92%}
+.cab-card.locked .trophy-svg{filter:grayscale(.9) brightness(.55);opacity:.55}
+.cab-card.owned .trophy-svg{animation:trophyFloat 2.6s ease-in-out infinite alternate;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55)) drop-shadow(0 0 14px rgba(255,216,77,.45))}
+.cab-card.grand.owned .trophy-svg{filter:drop-shadow(0 8px 12px rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(255,122,61,.65))}
+.cab-name{font-weight:900;font-size:15.5px;line-height:1.2;margin-top:2px}
+.cab-who{font-size:12.5px;color:#d8d2ff;line-height:1.35;margin-top:3px;overflow-wrap:anywhere}
+.cab-who b{color:#ffeeb0}
+.cab-lock{position:absolute;top:7px;right:9px;font-size:19px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+.cab-check{position:absolute;top:7px;right:9px;font-size:17px;color:#7ee787;font-weight:900}
+.cab-winners{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin-top:4px}
+.cab-winners img{height:78px;max-width:46%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 0 10px rgba(255,216,77,.55));animation:trophyFloat 2.2s ease-in-out infinite alternate}
+.cab-winners img:nth-child(2){animation-delay:.35s}
+@keyframes trophyFloat{from{transform:translateY(0) rotate(-1.1deg)}to{transform:translateY(-8px) rotate(1.1deg)}}
+.mode{display:inline-flex;align-items:center;gap:10px;text-align:left;vertical-align:top}
+.mode .mode-trophy{display:inline-flex;flex:0 0 auto}
+.mode .mode-trophy .trophy-svg{height:56px;width:auto}
+.mode .mode-trophy.locked .trophy-svg{filter:grayscale(.9) brightness(.6);opacity:.6}
+.mode .mode-text{display:block}
+.mode small{display:block}
+/* black-hole sprite motion: disk flow, orbiting stars, pulsing core */
+.bh-disk{stroke-dasharray:26 14;animation:bhFlow 1.15s linear infinite}
+.bh-disk2{stroke-dasharray:16 10;animation:bhFlowRev .9s linear infinite}
+@keyframes bhFlow{to{stroke-dashoffset:-80}}
+@keyframes bhFlowRev{to{stroke-dashoffset:52}}
+.bh-orbit{transform-origin:100px 86px;animation:bhOrbit 5.5s linear infinite}
+@keyframes bhOrbit{to{transform:rotate(360deg)}}
+.bh-core{transform-origin:100px 86px;animation:bhPulse 1.7s ease-in-out infinite alternate}
+@keyframes bhPulse{from{transform:scale(.96)}to{transform:scale(1.05)}}
+.trophy-shine{animation:trophyShine 2.8s ease-in-out infinite}
+@keyframes trophyShine{0%,55%{opacity:0;transform:translateX(-46px) skewX(-18deg)}75%{opacity:.55}100%{opacity:0;transform:translateX(58px) skewX(-18deg)}}
+/* champion award stage */
+.trophy-stage{position:relative;margin:2px auto 0;min-height:196px;display:flex;align-items:flex-end;justify-content:center;gap:6px}
+.trophy-stage .rays{position:absolute;left:50%;top:46%;width:330px;height:330px;transform:translate(-50%,-50%);border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,216,77,.20) 0 9deg,transparent 9deg 22deg);-webkit-mask-image:radial-gradient(circle,#000 0 58%,transparent 72%);mask-image:radial-gradient(circle,#000 0 58%,transparent 72%);animation:raysSpin 14s linear infinite;pointer-events:none}
+.trophy-stage.grand .rays{background:repeating-conic-gradient(from 0deg,rgba(255,154,61,.24) 0 9deg,rgba(123,47,247,.16) 9deg 22deg)}
+@keyframes raysSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.award-trophy{position:relative;z-index:2;display:inline-block}
+.award-trophy .trophy-svg{height:198px;width:auto;max-width:56vw;filter:drop-shadow(0 12px 16px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(255,216,77,.6));animation:trophyDrop 1.05s cubic-bezier(.2,.9,.3,1.25) .25s both,trophyCelebrate 1.45s ease-in-out 1.45s infinite alternate}
+@keyframes trophyCelebrate{from{transform:translateY(0) rotate(-2.4deg) scale(1)}to{transform:translateY(-17px) rotate(2.4deg) scale(1.05)}}
+.award-trophy.side .trophy-svg{height:138px;animation-delay:.75s}
+.award-trophy.grand .trophy-svg{height:228px;max-width:66vw;animation:blackHoleBorn 1.5s cubic-bezier(.2,.9,.3,1.2) .95s both,trophyCelebrate 1.7s ease-in-out 2.6s infinite alternate;filter:drop-shadow(0 12px 18px rgba(0,0,0,.65)) drop-shadow(0 0 30px rgba(255,122,61,.75))}
+@keyframes trophyDrop{0%{opacity:0;transform:translateY(-190px) scale(.45) rotate(-14deg)}55%{opacity:1;transform:translateY(14px) scale(1.1) rotate(3deg)}74%{transform:translateY(-12px) scale(.97) rotate(-2deg)}100%{opacity:1;transform:none}}
+@keyframes blackHoleBorn{0%{opacity:0;transform:scale(.08) rotate(-160deg)}45%{opacity:1;transform:scale(1.22) rotate(14deg)}68%{transform:scale(.94) rotate(-5deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+.merge-trophy{position:absolute;bottom:8px;z-index:1}
+.merge-trophy .trophy-svg{height:132px;width:auto;filter:drop-shadow(0 0 16px rgba(255,216,77,.55))}
+.merge-trophy.from-left{left:calc(50% - 168px);animation:mergeLeft 1.35s cubic-bezier(.45,0,.7,.4) .15s both}
+.merge-trophy.from-right{right:calc(50% - 168px);animation:mergeRight 1.35s cubic-bezier(.45,0,.7,.4) .15s both}
+@keyframes mergeLeft{0%{opacity:0;transform:translate(-70px,-46px) scale(.7) rotate(-12deg)}28%{opacity:1;transform:none}72%{opacity:1}100%{opacity:0;transform:translate(118px,-34px) scale(.12) rotate(210deg)}}
+@keyframes mergeRight{0%{opacity:0;transform:translate(70px,-46px) scale(.7) rotate(12deg)}28%{opacity:1;transform:none}72%{opacity:1}100%{opacity:0;transform:translate(-118px,-34px) scale(.12) rotate(-210deg)}}
+.new-badge{position:absolute;z-index:4;top:2px;left:50%;transform:translateX(-50%) rotate(-4deg);background:linear-gradient(180deg,#ffd84d,#ff9a3d);color:#3a1c00;font-weight:900;font-size:17px;padding:5px 16px;border-radius:999px;border:2px solid #fff3b0;box-shadow:0 0 20px rgba(255,176,58,.8);animation:badgePop .6s cubic-bezier(.2,.9,.3,1.6) 1.05s both,badgeWiggle 1.35s ease-in-out 1.85s infinite alternate;white-space:nowrap}
+@keyframes badgeWiggle{from{transform:translateX(-50%) rotate(-6deg) scale(1)}to{transform:translateX(-50%) rotate(-1.5deg) scale(1.07)}}
+.new-badge.grand{animation-delay:1.9s,2.7s;background:linear-gradient(180deg,#c44dff,#7b2ff7);color:#fff;border-color:#e6dcff;box-shadow:0 0 24px rgba(196,77,255,.9)}
+@keyframes badgePop{0%{opacity:0;transform:translateX(-50%) scale(.3) rotate(-16deg)}100%{opacity:1;transform:translateX(-50%) scale(1) rotate(-4deg)}}
+.suck-star{position:absolute;left:50%;top:44%;z-index:3;color:#ffe98a;text-shadow:0 0 12px #ffb03a;pointer-events:none;opacity:0;animation:suckIn 1.7s ease-in infinite}
+@keyframes suckIn{0%{opacity:0;transform:translate(calc(-50% + var(--sx,120px)),calc(-50% + var(--sy,-80px))) scale(1.25) rotate(0)}22%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(.1) rotate(320deg)}}
+/* 10 trophies: a row of 5 difficulties for Solo, a row of 5 for Team,
+   then the Universe Black Hole grand trophy underneath. */
+.cab-mode{margin-top:14px;text-align:left}
+.cab-mode h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 2px 7px;font-size:17px;color:#fff}
+.cab-mode h3 span:last-child{font-size:13.5px;color:#ffeeb0;white-space:nowrap}
+.cab-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.cab-row .cab-card{padding:8px 4px 9px}
+.cab-row .cab-card .trophy-svg{height:76px}
+.cab-row .cab-name{font-size:14.5px}
+.cab-row .cab-winners img{height:48px}
+.cab-legacy{margin:10px 2px 0;font-size:13px;color:#cdbfff;text-align:left}
+.cab-grand{margin-top:14px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 14px;text-align:left;padding:10px 16px 10px 8px}
+.cab-grand.cab-card .trophy-svg{height:108px}
+.cab-grand .cab-name{font-size:18px;color:#ffd84d}
+.cab-grand .cab-who{font-size:14px}
+.cab-grand .cab-winners{justify-content:flex-start}
+.cab-progress{height:12px;margin-top:8px;background:#0c0c1c;border:1.5px solid #7b2ff7;border-radius:999px;overflow:hidden}
+.cab-progress i{display:block;height:100%;background:linear-gradient(90deg,#7b2ff7,#ff5ad2,#ff9a3d,#ffd84d);border-radius:999px}
+.play-options #diffs button small.diff-trophy{display:block;margin-top:2px;font-size:11px;font-weight:800;color:#ffeeb0}
+@media(max-width:600px){.cab-row{gap:5px}.cab-row .cab-card{padding:6px 2px 7px}.cab-row .cab-card .trophy-svg{height:48px}.cab-row .cab-name{font-size:11.5px}.cab-row .cab-who{font-size:10.5px}.cab-row .cab-winners img{height:34px}.cab-row .cab-lock,.cab-row .cab-check{top:3px;right:4px;font-size:12px}.cab-mode h3{font-size:15px}.cab-grand{padding:8px 10px 8px 2px;gap:4px 8px}.cab-grand.cab-card .trophy-svg{height:78px}.cab-grand .cab-name{font-size:15.5px}.cab-grand .cab-who{font-size:12.5px}}
+@media(max-width:600px){.cabinet{gap:9px}.cab-card .trophy-svg{height:92px}.cab-name{font-size:13.5px}.cab-who{font-size:11.5px}.mode{gap:7px;padding:10px 11px}.mode .mode-trophy .trophy-svg{height:46px}.merge-trophy.from-left{left:calc(50% - 132px)}.merge-trophy.from-right{right:calc(50% - 132px)}}
+@media(prefers-reduced-motion:reduce){.cab-winners img,.cab-card.owned .trophy-svg,.trophy-stage .rays,.award-trophy .trophy-svg,.award-trophy.grand .trophy-svg,.merge-trophy,.new-badge,.bh-orbit,.bh-core,.bh-disk,.bh-disk2,.trophy-shine{animation:none}.suck-star{display:none}.merge-trophy{opacity:.85}}
+
+/* ===== Victory / Defeat art panel: a space-nature painting of the moment.
+   Cosmic garden over the arena — aurora, a ringed planet with a sprout,
+   glowing vines, drifting spores. Every animation loops until the player
+   picks Continue / Play Again / Title. ===== */
+.result-art{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:16/9;max-height:540px;margin:4px auto 12px;border:3px solid #ffd84d;border-radius:20px;background:#0b1026;box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 30px rgba(255,216,77,.35);animation:raIn .65s cubic-bezier(.2,.9,.3,1.2) both}
+.result-art.defeat{border-color:#7e93c9;box-shadow:0 14px 34px rgba(0,0,0,.65),0 0 26px rgba(126,147,201,.4)}
+.result-art.champion{border-color:#ff9a3d;box-shadow:0 14px 38px rgba(0,0,0,.65),0 0 44px rgba(255,154,61,.55)}
+@keyframes raIn{from{opacity:0;transform:translateY(18px) scale(.975)}to{opacity:1;transform:none}}
+.ra-bg{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;z-index:0;animation:raZoom 16s ease-in-out infinite alternate}
+@keyframes raZoom{from{transform:scale(1) translateX(-.7%)}to{transform:scale(1.07) translateX(.7%)}}
+.result-art.defeat .ra-bg{filter:saturate(.5) brightness(.68) hue-rotate(14deg)}
+.result-art.victory .ra-bg{filter:saturate(1.12) brightness(1.02)}
+.ra-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(7,8,28,.34),transparent 34%,transparent 58%,rgba(5,6,20,.72) 92%)}
+.result-art.defeat .ra-shade{background:linear-gradient(180deg,rgba(10,16,44,.55),rgba(10,16,44,.14) 40%,rgba(4,6,18,.82) 94%)}
+.ra-aurora{position:absolute;left:-18%;right:-18%;top:-16%;height:52%;z-index:1;filter:blur(16px);opacity:.75;background:linear-gradient(100deg,transparent 8%,rgba(80,255,190,.42) 30%,rgba(90,180,255,.4) 48%,rgba(196,77,255,.42) 66%,transparent 90%);animation:raAurora 9s ease-in-out infinite alternate;pointer-events:none}
+.result-art.defeat .ra-aurora{opacity:.38;background:linear-gradient(100deg,transparent 8%,rgba(80,140,255,.4) 36%,rgba(120,90,255,.36) 62%,transparent 90%)}
+@keyframes raAurora{from{transform:translateX(-4%) skewX(-7deg) scaleY(.9)}to{transform:translateX(4%) skewX(6deg) scaleY(1.14)}}
+.ra-stars{position:absolute;inset:0;z-index:1;background-image:radial-gradient(2px 2px at 9% 18%,#fff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 24% 9%,#ffe9a8 50%,transparent 51%),radial-gradient(2px 2px at 43% 15%,#cdbfff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 61% 8%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 76% 20%,#b8ffd9 50%,transparent 51%),radial-gradient(1.6px 1.6px at 91% 11%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 34% 27%,#fff 50%,transparent 51%),radial-gradient(1.8px 1.8px at 55% 31%,#ffe9a8 50%,transparent 51%);animation:raTwinkle 2.6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes raTwinkle{from{opacity:.35}to{opacity:1}}
+.ra-planet{position:absolute;z-index:2;top:5%;right:4%;width:clamp(84px,17%,150px);filter:drop-shadow(0 0 16px rgba(126,231,255,.55));animation:raPlanet 7s ease-in-out infinite alternate;pointer-events:none}
+.result-art.defeat .ra-planet{right:auto;left:4%;filter:drop-shadow(0 0 12px rgba(126,147,201,.5)) saturate(.65) brightness(.82)}
+@keyframes raPlanet{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-11px) rotate(2.4deg)}}
+.ra-vine{position:absolute;z-index:5;bottom:-6px;width:clamp(96px,21%,190px);pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.55))}
+.ra-vine.left{left:-8px;transform-origin:12% 100%;animation:raSway 5.2s ease-in-out infinite alternate}
+.ra-vine.right{right:-8px;transform:scaleX(-1);transform-origin:12% 100%;animation:raSwayR 6.1s ease-in-out .6s infinite alternate}
+@keyframes raSway{from{transform:rotate(-2.4deg)}to{transform:rotate(2.8deg)}}
+@keyframes raSwayR{from{transform:scaleX(-1) rotate(-2.8deg)}to{transform:scaleX(-1) rotate(2.4deg)}}
+.ra-ground{position:absolute;z-index:2;left:6%;right:6%;bottom:8.5%;height:13%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(110,255,190,.34),rgba(74,42,143,.16) 55%,transparent 74%);animation:raGround 3.4s ease-in-out infinite alternate;pointer-events:none}
+.result-art.defeat .ra-ground{background:radial-gradient(ellipse at center,rgba(126,147,201,.3),rgba(20,26,64,.18) 55%,transparent 74%)}
+@keyframes raGround{from{transform:scaleX(.94);opacity:.65}to{transform:scaleX(1.05);opacity:1}}
+.ra-rays{position:absolute;z-index:2;left:13%;bottom:4%;width:56%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,216,77,.17) 0 8deg,transparent 8deg 21deg);-webkit-mask-image:radial-gradient(circle,#000 0 56%,transparent 71%);mask-image:radial-gradient(circle,#000 0 56%,transparent 71%);animation:raRays 18s linear infinite;pointer-events:none}
+.result-art.defeat .ra-rays{left:auto;right:9%;background:repeating-conic-gradient(from 0deg,rgba(160,185,255,.13) 0 8deg,transparent 8deg 21deg)}
+@keyframes raRays{to{transform:rotate(360deg)}}
+.ra-fighter{position:absolute;z-index:3;bottom:9%;object-fit:contain;object-position:50% 100%}
+.ra-hero{left:7%;height:76%;max-width:42%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.65)) drop-shadow(0 0 20px rgba(255,216,77,.55));animation:raDance 1.15s ease-in-out infinite alternate}
+.ra-hero.second{left:29%;height:66%;z-index:2;animation-delay:.32s}
+@keyframes raDance{from{transform:translateY(0) rotate(-1.7deg) scale(1)}to{transform:translateY(-17px) rotate(1.7deg) scale(1.03)}}
+.ra-rival-win{right:7%;height:76%;max-width:42%;transform:scaleX(-1);filter:drop-shadow(0 10px 14px rgba(0,0,0,.7)) drop-shadow(0 0 18px rgba(255,59,87,.5));animation:raRivalWin 1.5s ease-in-out infinite alternate}
+@keyframes raRivalWin{from{transform:scaleX(-1) translateY(0) rotate(1.2deg)}to{transform:scaleX(-1) translateY(-11px) rotate(-1.2deg)}}
+.ra-fallen{bottom:10.5%;width:37%;max-width:340px;filter:grayscale(.55) brightness(.78);animation:raBreathe 3.6s ease-in-out infinite alternate}
+.ra-fallen.rival{right:4%}
+.ra-fallen.hero{left:4%}
+@keyframes raBreathe{from{transform:translateY(0) scale(1)}to{transform:translateY(-4px) scale(1.012)}}
+.ra-dizzy{position:absolute;z-index:4;width:86px;height:34px;pointer-events:none}
+.ra-dizzy.rival{right:15%;bottom:31%}
+.ra-dizzy.hero{left:13%;bottom:31%}
+.ra-dizzy i{position:absolute;left:50%;top:50%;font-style:normal;color:#ffe98a;text-shadow:0 0 10px #ffb03a;animation:raDizzy 1.9s linear infinite}
+.ra-dizzy i:nth-child(2){animation-delay:-.63s;color:#b8ffd9}
+.ra-dizzy i:nth-child(3){animation-delay:-1.26s;color:#cdbfff}
+@keyframes raDizzy{from{transform:translate(-50%,-50%) rotate(0) translateX(36px) rotate(0) scale(.85)}50%{transform:translate(-50%,-50%) rotate(180deg) translateX(36px) rotate(-180deg) scale(1.15)}to{transform:translate(-50%,-50%) rotate(360deg) translateX(36px) rotate(-360deg) scale(.85)}}
+.ra-spore{position:absolute;z-index:4;bottom:-4%;border-radius:50%;pointer-events:none;opacity:0;animation:raSpore linear infinite}
+@keyframes raSpore{0%{opacity:0;transform:translate(0,0) scale(.7)}14%{opacity:.95}55%{transform:translate(var(--drift,26px),-46vh) scale(1)}100%{opacity:0;transform:translate(calc(var(--drift,26px)*-.6),-92vh) scale(.75)}}
+.ra-petal{position:absolute;z-index:4;top:-4%;pointer-events:none;opacity:0;color:#ffc7dd;text-shadow:0 0 9px rgba(255,150,190,.8);animation:raPetal linear infinite}
+.result-art.defeat .ra-petal{color:#aebfe8;text-shadow:0 0 9px rgba(126,147,201,.8)}
+@keyframes raPetal{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:.95}100%{opacity:0;transform:translate(var(--drift,40px),88vh) rotate(330deg)}}
+.ra-banner{position:absolute;z-index:6;top:4.5%;left:50%;transform:translateX(-50%) rotate(-2deg);padding:6px 30px 8px;border-radius:999px;border:3px solid #fff3b0;background:linear-gradient(180deg,#ffd84d,#ff9a3d);color:#3a1c00;font-size:clamp(24px,5.6vw,46px);font-weight:900;letter-spacing:2px;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.55),0 0 26px rgba(255,176,58,.75);animation:raBanner 1.6s ease-in-out infinite alternate}
+.result-art.defeat .ra-banner{border-color:#c9d6ff;background:linear-gradient(180deg,#5d74b8,#2c3a6e);color:#eef2ff;box-shadow:0 8px 22px rgba(0,0,0,.6),0 0 24px rgba(126,147,201,.6)}
+.result-art.champion .ra-banner{background:linear-gradient(180deg,#ffe98a,#ff7a3d)}
+@keyframes raBanner{from{transform:translateX(-50%) rotate(-2.6deg) scale(1)}to{transform:translateX(-50%) rotate(-1.2deg) scale(1.045)}}
+.ra-tag{position:absolute;z-index:6;top:4.5%;left:3%;padding:4px 12px;border-radius:999px;background:rgba(10,12,34,.72);border:1.5px solid rgba(184,255,217,.65);color:#d9ffe9;font-size:clamp(11px,2vw,14px);font-weight:800;letter-spacing:.4px}
+.ra-caption{position:absolute;z-index:6;left:50%;bottom:3.2%;transform:translateX(-50%);width:max-content;max-width:94%;padding:6px 18px;border-radius:14px;background:rgba(8,10,30,.78);border:2px solid rgba(255,216,77,.75);color:#fff6d8;font-size:clamp(13.5px,2.7vw,19px);font-weight:800;line-height:1.3;box-shadow:0 6px 18px rgba(0,0,0,.55);animation:raCaption 3.2s ease-in-out infinite alternate}
+.result-art.defeat .ra-caption{border-color:rgba(160,185,255,.75);color:#e6ecff}
+@keyframes raCaption{from{box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 6px rgba(255,216,77,.25)}to{box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 20px rgba(255,216,77,.65)}}
+@media(max-width:600px){.result-art{aspect-ratio:4/3.4}.ra-hero{left:2%;height:70%;max-width:48%}.ra-hero.second{left:25%;height:60%}.ra-rival-win{right:2%;height:70%;max-width:48%}.ra-fallen{width:44%;bottom:17%}.ra-fallen.rival{right:1%}.ra-fallen.hero{left:1%}.ra-dizzy.rival{right:12%;bottom:38%}.ra-dizzy.hero{left:9%;bottom:38%}.ra-hero,.ra-rival-win{bottom:14%}.ra-tag{display:none}.ra-banner{padding:4px 18px 6px}}
+@media(prefers-reduced-motion:reduce){.result-art,.result-art *{animation:none!important}.ra-spore,.ra-petal{display:none}}
+
+/* ===== Loading page: the axiom ring charges while every fighter + arena loads ===== */
+body.loading{overflow:hidden}
+#loader{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:18px;overflow:hidden;background:radial-gradient(ellipse 90% 55% at 50% 108%,#4a2a8f 0,transparent 60%),radial-gradient(ellipse 70% 45% at 50% -10%,#2a1a5e 0,transparent 65%),#070812;transition:opacity .55s ease,visibility .55s}
+#loader.done{opacity:0;visibility:hidden;pointer-events:none}
+#loader .stars,#loader .stars::before,#loader .stars::after{position:absolute;inset:0;content:"";background-image:radial-gradient(2px 2px at 12% 22%,#fff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 82% 16%,#ffe9a8 50%,transparent 51%),radial-gradient(2px 2px at 68% 38%,#cdbfff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 28% 62%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 90% 70%,#fff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 6% 82%,#9fd8ff 50%,transparent 51%),radial-gradient(1.8px 1.8px at 45% 12%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 56% 86%,#ffe9a8 50%,transparent 51%);animation:loaderTwinkle 2.2s ease-in-out infinite alternate}
+#loader .stars::before{transform:translate(38px,54px) scale(.8);animation-delay:.7s}
+#loader .stars::after{transform:translate(-52px,110px) scale(1.15);animation-delay:1.3s}
+@keyframes loaderTwinkle{from{opacity:.35}to{opacity:1}}
+.load-inner{position:relative;width:min(680px,100%);text-align:center;animation:loadIn .6s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes loadIn{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+.load-title{margin:0;font-size:clamp(40px,9vw,78px);letter-spacing:4px;line-height:1.02;text-shadow:0 0 18px #8b5cff,0 0 46px rgba(123,47,247,.75);animation:loadTitleGlow 1.6s ease-in-out infinite alternate}
+.load-title .gold{color:#ffd84d;text-shadow:0 0 18px #ffb03a,0 0 46px rgba(255,176,58,.65)}
+@keyframes loadTitleGlow{from{filter:brightness(.92)}to{filter:brightness(1.14)}}
+.load-tag{margin:8px 0 2px;color:#cdbfff;font-size:clamp(14px,3.4vw,18px)}
+.load-stage{position:relative;height:clamp(196px,42vw,268px);margin:6px auto 2px;max-width:600px}
+.load-fighter{position:absolute;bottom:8px;height:88%;max-width:42%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.65)) drop-shadow(0 0 16px rgba(155,134,255,.45));z-index:2}
+.load-fighter.left{left:2%;animation:loadBobL 1.15s ease-in-out infinite alternate}
+.load-fighter.right{right:2%;transform:scaleX(-1);animation:loadBobR 1.15s ease-in-out .28s infinite alternate}
+@keyframes loadBobL{from{transform:translateY(0) rotate(-1.2deg)}to{transform:translateY(-13px) rotate(1.6deg)}}
+@keyframes loadBobR{from{transform:scaleX(-1) translateY(-11px) rotate(1.4deg)}to{transform:scaleX(-1) translateY(0) rotate(-1.4deg)}}
+.load-floor{position:absolute;left:6%;right:6%;bottom:2px;height:26px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(155,134,255,.5),rgba(74,42,143,.18) 55%,transparent 72%);animation:loadFloor 1.15s ease-in-out infinite alternate}
+@keyframes loadFloor{from{transform:scaleX(.94);opacity:.7}to{transform:scaleX(1.04);opacity:1}}
+.axiom-ring{position:absolute;left:50%;top:44%;width:clamp(118px,30vw,168px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:3}
+.axiom-ring .ring{position:absolute;inset:0;border-radius:50%;border:4px dashed #9b86ff;box-shadow:0 0 26px rgba(139,92,255,.8),inset 0 0 26px rgba(139,92,255,.45);animation:ringSpin 7s linear infinite}
+.axiom-ring .ring2{position:absolute;inset:13%;border-radius:50%;border:3px dotted #ffd84d;animation:ringSpinRev 4.5s linear infinite}
+.axiom-ring .core{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(52px,13vw,76px);color:#ffd84d;text-shadow:0 0 24px #ffb03a,0 0 54px rgba(255,176,58,.8);animation:corePulse 1.05s ease-in-out infinite alternate}
+.axiom-ring .orbit{position:absolute;inset:-7%;animation:ringSpin 3.2s linear infinite}
+.axiom-ring .orbit i{position:absolute;left:50%;top:0;font-style:normal;font-size:20px;color:#fff3b0;text-shadow:0 0 12px #ffd84d;transform:translate(-50%,-50%)}
+.axiom-ring .orbit i:nth-child(2){left:auto;right:0;top:50%;transform:translate(50%,-50%);color:#9fd8ff}
+.axiom-ring .orbit i:nth-child(3){top:auto;bottom:0;transform:translate(-50%,50%);color:#cdbfff}
+.axiom-ring .orbit i:nth-child(4){left:0;top:50%;transform:translate(-50%,-50%);color:#ffb0c9}
+@keyframes ringSpin{to{transform:rotate(360deg)}}
+@keyframes ringSpinRev{to{transform:rotate(-360deg)}}
+@keyframes corePulse{from{transform:scale(.88) rotate(-9deg)}to{transform:scale(1.13) rotate(9deg)}}
+.load-crack{display:block;width:min(420px,84%);height:30px;margin:-4px auto 0;overflow:visible}
+.load-crack polyline{fill:none;stroke:#ffd84d;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 7px #ffb03a);stroke-dasharray:560;stroke-dashoffset:560;animation:crackDraw 2.4s ease-in-out infinite}
+@keyframes crackDraw{0%{stroke-dashoffset:560;opacity:.25}45%,72%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-560;opacity:.25}}
+.load-bar-wrap{width:min(520px,92%);margin:12px auto 0}
+.load-bar{position:relative;height:24px;background:#14142b;border:2px solid #9b86ff;border-radius:999px;box-shadow:0 0 18px rgba(123,47,247,.55),inset 0 2px 6px rgba(0,0,0,.7)}
+#loadFill{position:absolute;inset:2px auto 2px 2px;width:0%;max-width:calc(100% - 4px);border-radius:999px;background:linear-gradient(90deg,#7b2ff7,#c44dff 55%,#ffd84d);background-size:200% 100%;animation:loadShimmer 1.1s linear infinite;transition:width .25s ease}
+@keyframes loadShimmer{to{background-position:-200% 0}}
+#loadStar{position:absolute;top:50%;left:0%;transform:translate(-50%,-54%);font-size:30px;color:#ffd84d;text-shadow:0 0 14px #ffb03a;transition:left .25s ease;animation:corePulse .8s ease-in-out infinite alternate;pointer-events:none}
+.load-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:9px;color:#cdbfff;font-size:15px}
+#loadPct{font-size:26px;font-weight:900;color:#ffd84d;min-width:74px;text-align:right;text-shadow:0 0 12px rgba(255,176,58,.7)}
+#loadTip{text-align:left;min-height:22px}
+.load-dots::after{content:"";animation:loadDots 1.2s steps(4) infinite}
+@keyframes loadDots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+#loader.ready .load-title{animation:readyPop .5s cubic-bezier(.2,.9,.3,1.5) both}
+#loader.ready .axiom-ring .core{animation:readyStar .55s cubic-bezier(.2,.9,.3,1.6) both}
+@keyframes readyPop{0%{transform:scale(1)}45%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes readyStar{0%{transform:scale(1) rotate(0)}55%{transform:scale(1.65) rotate(160deg)}100%{transform:scale(1.25) rotate(360deg)}}
+.burst-star{position:absolute;left:50%;top:44%;z-index:4;color:#ffd84d;text-shadow:0 0 14px #ffb03a;pointer-events:none;opacity:0;animation:burstStar .85s ease-out both}
+@keyframes burstStar{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(0)}18%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--bx,90px)),calc(-50% + var(--by,-70px))) scale(1.3) rotate(220deg)}}
+@media(max-height:620px){.load-stage{height:168px}.load-title{font-size:38px}.load-tag{display:none}.load-crack{height:18px}}
+@media(prefers-reduced-motion:reduce){#loader *,#loader .stars,#loader .stars::before,#loader .stars::after{animation:none!important}.load-crack polyline{stroke-dashoffset:0}.burst-star{display:none}}
+
+.hidden{display:none!important}#msg{font-size:clamp(20px,4vw,34px);font-weight:900;min-height:42px;color:#ffd84d}
+/* ===== Fit the view: no cropped screens at embed / window sizes =====
+   Game Jolt and itch both embed this game at 960x900, and the same
+   cropping showed on shorter windows and phones: the bottom of the
+   controller deck, the Start button, and the Continue button fell
+   below the fold on the screens that hide the fight buttons (title,
+   fighter select, between fights) and on the fight screen itself.
+   So each screen now sizes itself to the height it is given: the
+   arena, banner lineup, and result art shrink with the viewport
+   height (keeping their shape, never stretched or cropped), the
+   fighter grid goes 7 across so it is two rows at embed width, and
+   Start / Continue stick to the bottom of the view on long screens
+   (phone select, champion celebration) so they are never cropped. */
+/* Title: banner + mode + difficulty + Choose + settings in first view */
+.game-banner{padding-top:min(20px,2.2dvh)}
+.game-banner h1{font-size:min(clamp(38px,8vw,76px),7dvh);margin-top:min(14px,1.5dvh)}
+.lineup img{height:min(clamp(78px,16.5vw,168px),14.5dvh)}
+.play-options{padding-top:min(16px,1.8dvh)}
+.play-options .mode{padding-top:min(14px,1.6dvh);padding-bottom:min(12px,1.4dvh)}
+.play-options .mode .mode-trophy .trophy-svg{height:min(54px,6dvh)}
+@media(max-width:600px){.lineup img{height:min(clamp(64px,19vw,110px),13dvh)}}
+/* Fighter select: two rows of seven at embed/tablet width */
+@media(min-width:641px){.grid{grid-template-columns:repeat(7,1fr)}}
+.card img{height:min(150px,17dvh)}
+/* Fight screen: arena takes the height left by bars + hint + deck.
+   --reserve is that chrome; --extra covers the TAG row, the longer
+   bonus hint, and bigger button sizes. Hiding the touch buttons
+   hands their height back to the arena instead of leaving a gap. */
+#game{--reserve:412px;--extra-size:0px;--extra-tag:0px;--extra-bonus:0px}
+#game:has(#controls.size-s){--extra-size:-36px}
+#game:has(#controls.size-l){--extra-size:36px}
+#game:has(#controls.size-xl){--extra-size:72px}
+#game:has(#tag:not(.hidden)){--extra-tag:50px}
+#game:has(#controls.bonus){--extra-bonus:24px}
+#game:has(#controls.hide-touch){--reserve:240px;--extra-size:0px;--extra-tag:0px;--extra-bonus:0px;padding-top:max(0px,calc((100dvh - 745px)/2))}
+canvas{display:block;margin:0 auto;width:min(960px,100%,max(260px,calc((100vh - var(--reserve) - var(--extra-size) - var(--extra-tag) - var(--extra-bonus))*16/9)));width:min(960px,100%,max(260px,calc((100dvh - var(--reserve) - var(--extra-size) - var(--extra-tag) - var(--extra-bonus))*16/9)))}
+/* Phone deck: keep D-pad and fight buttons on one row in Team mode —
+   a wide TAG button used to wrap the fight side below the D-pad */
+@media(max-width:600px){#tag{font-size:12.5px;padding:8px 12px;white-space:nowrap}.pad-side{min-width:0}#hint{font-size:12.5px;line-height:1.3}}
+/* Short landscape: hint and deck labels give their height to the arena */
+@media(max-height:520px){#game{--reserve:232px}#hint{display:none}#msg{min-height:22px}.pad-label{display:none}.bar{height:14px}#timer{font-size:22px}.pad-mid{flex-direction:row;gap:8px}#controls{padding-top:5px;padding-bottom:calc(5px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}canvas{width:min(960px,100%,max(200px,calc((100dvh - var(--reserve) - var(--extra-size) - var(--extra-tag) - var(--extra-bonus))*16/9)))}}
+@media(min-width:601px) and (max-width:1024px) and (max-height:950px){#game{--reserve:436px}}
+/* Shorter views (900px embeds and below): tighter chrome, and the
+   touch buttons cap by height as well as width so the deck fits */
+@media(max-height:950px){
+#msg{min-height:28px;font-size:clamp(18px,3.4vw,28px)}
+.bar{height:19px}#timer{font-size:28px;padding:0 12px}
+#hint{margin-top:5px;font-size:13.5px;line-height:1.35}
+#controls{--btn:min(76px,18vw,10.5dvh);--dpad:min(56px,14vw,8dvh);padding-top:7px;padding-bottom:calc(7px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#controls.size-s{--btn:min(60px,15vw,8.5dvh);--dpad:min(44px,12vw,6.5dvh)}
+#controls.size-l{--btn:min(92px,19.8vw,12.5dvh);--dpad:min(66px,14.6vw,9.5dvh)}
+#controls.size-xl{--btn:min(104px,20.6vw,14dvh);--dpad:min(76px,15.1vw,11dvh)}
+}
+/* Between fights: art + award + Continue in the first view */
+.result-art{width:min(100%,max(430px,calc((100dvh - 545px)*16/9)));margin-left:auto;margin-right:auto}
+.result-art.champion{width:min(100%,max(430px,calc((100dvh - 625px)*16/9)))}
+#betweenTitle{font-size:min(44px,5dvh)!important}
+.award-fighter img{height:min(170px,17dvh)}
+#starAward.champion .award-fighter img{height:min(238px,23dvh)}
+.trophy-stage{min-height:min(196px,22dvh)}
+.award-trophy .trophy-svg{height:min(198px,21dvh)}
+.award-trophy.grand .trophy-svg{height:min(228px,24dvh)}
+/* Long screens: the way onward sticks to the bottom of the view */
+#startRun,#backTitle,#nextBtn,#quitBtn{position:sticky;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:5;box-shadow:0 8px 22px rgba(0,0,0,.65)}
+#startRun:disabled{opacity:1;background:#23233f;color:#8f87b8}
+/* Settings: Done stays in view however short the window is */
+#settings .box{max-height:92dvh}
+#settings .box p:last-child{position:sticky;bottom:-16px;margin:8px -16px -16px;padding:10px 16px;background:#14142b}
+
+/* ===== Fighter select: the WHOLE screen fits the view, no scrolling =====
+   On Game Jolt the embed frame can be taller than the part of the page
+   you can actually see, and the frame would not scroll to the buttons
+   under the fighter cards — Start Champion Run and Back were cropped
+   away. Sticky buttons did not help there: they stick to the bottom of
+   the frame, which is exactly the part off screen. So this screen now
+   sizes itself to the height it is given instead: heading, star points,
+   spend buttons, all 14 cards, and Start/Back share one screenful, and
+   the card pictures shrink to make room. On wide screens it also caps
+   its height, so the buttons sit high enough to see even when the
+   embed frame itself runs past the bottom of the window. */
+#select{height:calc(100vh - 16px);height:calc(100dvh - 16px - var(--bottom-padding,0px));display:flex;flex-direction:column}
+@media(min-width:641px){#select{height:min(calc(100vh - 16px),700px);height:min(calc(100dvh - 16px - var(--bottom-padding,0px)),700px)}}
+#select h1{flex:0 0 auto;font-size:clamp(25px,4.6dvh,42px);line-height:1.1;margin:2px 0 6px}
+#select .starbank{flex:0 0 auto;width:min(820px,100%);margin:0 auto;padding:7px 12px;font-size:15px;line-height:1.35}
+#select .starbank b{font-size:18px}
+#spendSelect{flex:0 0 auto}
+#spendSelect:empty{display:none}
+#spendSelect p{margin:7px 0 1px}
+#spendSelect button{min-height:44px;padding:8px 12px;margin:3px}
+#pickInfo{flex:0 0 auto;margin:7px 0 8px;font-size:16px;line-height:1.3}
+#grid{flex:1 1 auto;min-height:0;width:100%;gap:8px;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+#grid .card{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:0;margin:0;padding:6px 4px;overflow:hidden}
+#grid .card img{flex:1 1 auto;min-height:0;width:100%;height:auto;object-fit:contain;object-position:50% 100%}
+#grid .card b{flex:0 0 auto;font-size:16px;line-height:1.15;margin-top:3px}
+#grid .card .small{flex:0 0 auto;font-size:12.5px;line-height:1.3}
+.select-actions{flex:0 0 auto;display:flex;justify-content:center;align-items:center;gap:10px;padding-top:9px}
+#startRun,#backTitle{position:static;margin:0;min-height:54px}
+#startRun{font-size:22px;padding:12px 26px;background:linear-gradient(180deg,#9b4dff,#7b2ff7);box-shadow:0 5px 0 #4a1a99}
+#startRun:disabled{background:#23233f;box-shadow:none}
+#backTitle{font-size:17px;padding:12px 22px}
+/* Phones: four cards across, four rows — every fighter still on screen */
+@media(max-width:640px){
+#select h1{font-size:clamp(23px,7.6vw,34px);white-space:nowrap}
+#grid{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,minmax(0,1fr));gap:6px}
+#grid .card{padding:4px 2px}
+#grid .card b{font-size:14px}
+#grid .card .small{font-size:11px;line-height:1.25}
+#select .starbank{font-size:13.5px;padding:6px 8px}
+#pickInfo{font-size:14.5px;margin:5px 0 6px}
+#spendSelect button{min-height:42px;padding:7px 9px;font-size:13.5px}
+#startRun{font-size:19px;padding:11px 16px}
+#backTitle{font-size:15px;padding:11px 16px}
+}
+/* Short views (landscape phones, shrunk embeds): tighter chrome,
+   the cards give up picture height, never the buttons */
+@media(max-height:560px){
+#select h1{font-size:24px;margin:0 0 4px}
+#select .starbank{padding:4px 10px;font-size:13.5px}
+#select .starbank b{font-size:16px}
+#spendSelect p{margin:4px 0 0}
+#spendSelect button{min-height:40px;padding:6px 10px}
+#pickInfo{margin:4px 0 5px;font-size:14px}
+#grid{gap:6px}
+#grid .card b{font-size:14px}
+#grid .card .small{font-size:11.5px}
+.select-actions{padding-top:6px}
+#startRun,#backTitle{min-height:46px}
+#startRun{font-size:19px;padding:9px 20px}
+}
+
+/* ===== Game Jolt 960x700: every screen fits the frame, nothing cropped,
+   nothing overlapping =====
+   Title: banner + mode + difficulty + Choose + star points + a nav row
+   (Controller settings / Trophies / How to play) all sit in the first
+   view; trophies and how-to open as sheets that scroll inside the
+   frame with Close always visible, instead of living below the fold
+   where the embed would not scroll to them. */
+.title-nav{display:flex;gap:8px;justify-content:center;max-width:680px;margin:10px auto 2px}
+.title-nav button{flex:1 1 0;margin:0;min-height:48px;padding:8px 10px;border-radius:999px;font-size:15px;line-height:1.25}
+.play-options #starBank{margin-top:10px}
+.sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(4,4,14,.82)}
+.sheet-box{display:flex;flex-direction:column;width:min(940px,100%);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - var(--bottom-padding,0px));background:#12102a;border:2px solid #7b6bd6;border-radius:20px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.7)}
+.sheet-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#1a1838;border-bottom:2px solid #3a3370}
+.sheet-head h2{margin:0;font-size:21px;text-align:left}
+.sheet-close{flex:0 0 auto;margin:0;min-height:44px;padding:8px 18px;border-radius:999px;background:#7b2ff7;font-size:16px}
+.sheet-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.sheet-body #trophyCabinet{max-width:880px;margin:0 auto}
+.sheet-body .howto{margin:0 auto}
+@media(max-width:600px){.title-nav{gap:6px}.title-nav button{font-size:13px;padding:8px 4px}.sheet{padding:8px}.sheet-body{padding:10px 8px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
+/* Short frames (700px embeds and below): banner and cards give up
+   height so settings/trophies/how-to are never below the frame */
+@media(max-height:950px){
+#wrap{padding-top:6px;padding-bottom:6px}
+.game-banner{padding-top:6px;margin-bottom:4px}
+.game-banner h1{font-size:min(44px,6dvh);margin-top:4px}
+.game-banner .sub{font-size:14.5px;margin-top:3px}
+.banner-crack{height:13px}
+.lineup img{height:min(96px,10.5dvh)}
+.play-options{padding-top:10px;padding-bottom:10px;margin-top:4px}
+.play-options .mode{padding:8px 8px 7px;gap:2px}
+.play-options .mode .mode-trophy .trophy-svg{height:min(40px,5dvh)}
+.mode-name{font-size:17px}
+.play-options .mode small{font-size:12.5px}
+.play-options .mode small[data-mode-trophy-status]{margin-top:3px;font-size:11.5px}
+.play-options #diffs{margin-top:9px}
+.play-options #diffs button{min-height:46px;padding:6px 4px}
+.play-options #diffNote{margin-top:5px;font-size:12.5px;min-height:16px}
+.play-options #toSelect{margin:9px auto 4px;padding:12px 10px;font-size:22px;min-height:54px}
+.play-options #starBank{margin-top:7px;padding:6px 12px;font-size:14px}
+.play-options #starBank b{font-size:16px}
+.title-nav{margin-top:8px}
+.title-nav button{min-height:46px}
+}
+/* Fighter select: Start/Back can never sit over the bottom cards.
+   The grid is the only flexible part and clips inside its own row;
+   spend buttons form a compact grid instead of wrapping tall; card
+   pictures shrink from a zero basis in every browser. */
+#grid{flex:1 1 0;overflow:hidden}
+#grid .card img{flex:1 1 0;height:0;min-height:0}
+.select-actions{position:relative;z-index:2;background:#070812}
+#spendSelect{display:grid;grid-template-columns:repeat(3,minmax(0,auto));justify-content:center;gap:6px}
+#spendSelect p{grid-column:1/-1;margin:6px 0 0}
+#spendSelect button{margin:0;min-height:40px;padding:6px 12px;font-size:14px;white-space:nowrap}
+@media(max-height:800px){
+#select h1{font-size:clamp(24px,4.4dvh,36px);margin:0 0 4px}
+#select .starbank{padding:5px 12px;font-size:14px}
+#pickInfo{margin:5px 0 6px;font-size:15px}
+#grid{gap:7px}
+#grid .card{padding:5px 3px}
+#grid .card b{font-size:15px}
+#grid .card .small{font-size:11.5px;line-height:1.25}
+.select-actions{padding-top:7px}
+#startRun,#backTitle{min-height:50px}
+#startRun{font-size:20px;padding:10px 24px}
+}
+@media(max-width:640px){#spendSelect{grid-template-columns:repeat(3,minmax(0,1fr))}#spendSelect button{font-size:12.5px;padding:6px 4px;white-space:normal}}
+/* Between fights: bigger result art, and the mode pill sits under the
+   banner instead of under it — DEFEATED / VICTORY never cover it */
+.result-art{width:min(920px,100%,max(430px,calc((100dvh - 335px)*16/9)))}
+#between:has(#starAward .award-fighter) .result-art{width:min(920px,100%,max(400px,calc((100dvh - 505px)*16/9)))}
+.result-art.champion{width:min(920px,100%,max(430px,calc((100dvh - 625px)*16/9)))}
+#between .panel{margin-top:2px;margin-bottom:2px;padding-top:10px;padding-bottom:10px}
+#betweenTitle{margin:4px 0}
+#betweenText{margin:6px 0}
+.ra-banner{top:3.5%;max-width:92%;font-size:clamp(22px,4.4vw,42px);padding:5px 26px 7px}
+.ra-tag{top:calc(3.5% + clamp(52px,7.4vw,72px));left:50%;transform:translateX(-50%);white-space:nowrap}
+.ra-caption{max-width:90%;font-size:clamp(12.5px,2.2vw,17px);padding:5px 14px}
+@media(max-width:600px){.ra-tag{display:block;font-size:11px;padding:3px 10px}.ra-banner{font-size:clamp(20px,7vw,30px);padding:4px 18px 6px}}
+/* Fight screen: hand the spare height to the arena so it plays big
+   in a 700px frame instead of floating in empty space */
+@media(max-height:950px){#game{--reserve:356px}}
+@media(min-width:601px) and (max-width:1024px) and (max-height:950px){#game{--reserve:364px}}
+
+/* ===== itch fixes: contrast, BOOST alignment, settings steadiness ===== */
+/* Selected fighter card: deep background so the name + stats stay
+   readable (the bright purple washed the coloured names out) */
+#grid .card.sel{background:linear-gradient(180deg,#2e1c66,#1d1445);border-color:#ffd84d;box-shadow:0 0 0 2px rgba(255,216,77,.55),0 0 18px rgba(255,216,77,.45)}
+#grid .card.sel b{text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.65)}
+#grid .card.sel .small{color:#fff}
+#grid .card .small{white-space:nowrap}
+/* BOOST bar lines up edge-to-edge with the health bar above it;
+   the label sits inside the bar instead of pushing it sideways */
+.boostwrap{position:relative;margin-top:4px}
+.boostwrap span{position:absolute;left:8px;top:50%;transform:translateY(-50%);z-index:1;color:#dff6ff;text-shadow:0 1px 2px #000;pointer-events:none}
+.boostbar{height:15px}
+#pBoost{transition:width .12s linear}
+/* Award star lands beside the fighter's head, not over the face */
+.award-star{top:15%;font-size:52px}
+.award-star.ultimate{top:13%;font-size:84px}
+.award-spark{top:15%;left:calc(50% + 78px)}
+/* Settings: choosing an option no longer makes buttons jump wider —
+   the tick space is reserved, and the box keeps a steady size */
+#settings [data-set]::before{content:"✓ ";visibility:hidden}
+#settings [data-set].sel::before{visibility:visible}
+#settings [data-set]{min-width:118px}
+#settings [data-set="hand"]{min-width:0}
+button.sel:not(.card)::before{content:"✓ "}
+.play-options #diffs button.sel::before,.title-nav button.sel::before{content:none}
+#settings .box{scrollbar-gutter:stable}
+.sheet-body{scrollbar-gutter:stable}
+
+/* 🔥 Fire Chest: drops in, lid bursts open, flames + boost rise */
+#chestAward:empty{display:none}
+.fire-chest{display:flex;align-items:center;justify-content:center;gap:14px;margin:2px auto 4px;animation:chestDrop .7s cubic-bezier(.2,.9,.3,1.25) both}
+.chest-svg{height:min(132px,17dvh);width:auto;overflow:visible;filter:drop-shadow(0 10px 16px rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(255,122,31,.55))}
+.chest-label{font-size:19px;font-weight:900;line-height:1.35;color:#ffeeb0;text-align:left;animation:chestLabel .55s ease .85s both}
+.chest-label span{color:#cdbfff;font-size:15px}
+.chest-lid{transform-origin:186px 96px;animation:chestLid 1s cubic-bezier(.2,.9,.3,1.3) .55s both}
+.chest-flames{transform-origin:110px 94px;animation:chestFlamesIn .5s ease .8s both}
+.flame{transform-origin:110px 94px;animation:flameDance .62s ease-in-out infinite alternate}
+.flame.f2{animation-delay:.14s}.flame.f3{animation-delay:.28s}.flame.f4{animation-delay:.2s}.flame.f5{animation-delay:.36s}
+.chest-glow{animation:chestGlowPulse 1.15s ease-in-out .8s infinite alternate}
+.chest-boost-icon{animation:chestBoost 1.15s cubic-bezier(.2,.9,.3,1.35) .9s both}
+.spark{opacity:0;animation:chestSpark 1.5s ease-out 1s infinite}
+.spark.s2{animation-delay:1.25s}.spark.s3{animation-delay:1.5s}.spark.s4{animation-delay:1.75s}.spark.s5{animation-delay:2s}
+@keyframes chestDrop{0%{opacity:0;transform:translateY(-46px) scale(.82)}62%{opacity:1;transform:translateY(7px) scale(1.04)}100%{opacity:1;transform:none}}
+@keyframes chestLid{0%{transform:rotate(0)}58%{transform:rotate(64deg)}78%{transform:rotate(50deg)}100%{transform:rotate(57deg)}}
+@keyframes chestFlamesIn{from{opacity:0;transform:scaleY(.25)}to{opacity:1;transform:scaleY(1)}}
+@keyframes flameDance{from{transform:scaleY(.9) skewX(-2.4deg)}to{transform:scaleY(1.1) skewX(2.6deg)}}
+@keyframes chestGlowPulse{from{opacity:.55}to{opacity:1}}
+@keyframes chestBoost{0%{opacity:0;transform:translateY(34px) scale(.4)}58%{opacity:1;transform:translateY(-7px) scale(1.22)}100%{opacity:1;transform:none}}
+@keyframes chestSpark{0%{opacity:0;transform:translateY(8px) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translateY(-38px) scale(1.15)}}
+@keyframes chestLabel{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fire-chest,.chest-lid,.chest-flames,.flame,.chest-boost-icon,.chest-label{animation:none}.chest-lid{transform:rotate(57deg)}.spark{display:none}}
+@media(max-width:600px){.fire-chest{gap:8px}.chest-label{font-size:16px}.chest-svg{height:min(104px,16dvh)}}
+/* frame-fit trims from the 960x700 test */
+@media(max-height:950px){#game{--reserve:372px}}
+@media(min-width:601px) and (max-width:1024px) and (max-height:950px){#game{--reserve:380px}}
+.result-art{width:min(920px,100%,max(420px,calc((100dvh - 368px)*16/9)))}
+#between:has(#starAward .award-fighter) .result-art{width:min(920px,100%,max(360px,calc((100dvh - 540px)*16/9)))}
+#between:has(#chestAward:not(:empty)) .result-art{width:min(920px,100%,max(360px,calc((100dvh - 585px)*16/9)))}
+.ra-tag{top:calc(3.5% + clamp(60px,7.6vw,80px))}
+#buildBtns{display:grid;grid-template-columns:repeat(3,minmax(0,auto));justify-content:center;gap:6px;margin:4px auto}
+#buildBtns:empty{display:none}
+#buildBtns button{margin:0;min-height:42px;padding:7px 12px;font-size:14.5px;white-space:nowrap}
+@media(max-width:640px){#buildBtns{grid-template-columns:repeat(3,minmax(0,1fr))}#buildBtns button{font-size:12.5px;padding:6px 4px;white-space:normal}}
+
+/* Result art text scales with the art itself, so BONUS CLEAR and
+   VICTORY never crop when the panel shrinks to fit the frame */
+.result-art{container-type:inline-size}
+.ra-banner{font-size:clamp(19px,7.2cqw,42px);padding:5px 6cqw 7px}
+.ra-tag{top:calc(3.5% + clamp(46px,13cqw,80px));font-size:clamp(11px,2.6cqw,14px)}
+.ra-caption{font-size:clamp(12px,3.4cqw,17px)}
+/* Continue / Title sit in the flow — sticky buttons overlapped the
+   build buttons on the bonus-reward screen */
+#nextBtn,#quitBtn{position:static}
+/* Chest lid hinges on its own bottom-right corner */
+.chest-lid{transform-box:fill-box;transform-origin:100% 100%}
+.chest-boost-icon{paint-order:stroke;stroke:#3a1c08;stroke-width:7px;stroke-linejoin:round}
+/* Bonus-reward screen: art, award, chest, text, build + Continue
+   all share one 700px frame */
+#between:has(#chestAward:not(:empty)) .result-art{width:min(920px,100%,max(320px,calc((100dvh - 650px)*16/9)))}
+#between:has(#chestAward:not(:empty)) .award-fighter img{height:min(104px,12.5dvh)}
+#between:has(#chestAward:not(:empty)) .chest-svg{height:min(112px,14.5dvh)}
+#between:has(#chestAward:not(:empty)) #betweenText{font-size:14.5px;line-height:1.4}
+.award-star{font-size:46px}
+
+/* Bonus-reward screen, final trim to one frame */
+#between:has(#chestAward:not(:empty)) #betweenTitle{font-size:min(32px,4.4dvh)!important}
+#between:has(#chestAward:not(:empty)) .award-fighter img{height:min(84px,10dvh)}
+#between:has(#chestAward:not(:empty)) .award-label{font-size:18px}
+#between:has(#chestAward:not(:empty)) .chest-svg{height:min(92px,12dvh)}
+#between:has(#chestAward:not(:empty)) #buildBtns button{min-height:38px}
+#between:has(#chestAward:not(:empty)) #nextBtn,#between:has(#chestAward:not(:empty)) #quitBtn{min-height:48px;padding:9px 18px}
+
+.ra-tag{top:calc(3.5% + clamp(56px,15.5cqw,88px))}
+.fire-chest{margin-top:30px}
+#between:has(#chestAward:not(:empty)) .award-label{margin-top:0}
+
+#between:has(#chestAward:not(:empty)) .chest-svg{height:min(84px,10.5dvh)}
+#between:has(#chestAward:not(:empty)) .award-fighter img{height:min(76px,9dvh)}
+
+@media(max-height:950px){#game{--reserve:388px}}
+@media(min-width:601px) and (max-width:1024px) and (max-height:950px){#game{--reserve:394px}}
+/* Champion celebration fits the frame too */
+.result-art.champion{width:min(920px,100%,max(360px,calc((100dvh - 720px)*16/9)))}
+#starAward.champion{padding-top:8px}
+#starAward.champion .trophy-stage{min-height:min(150px,16dvh)}
+#starAward.champion .award-trophy .trophy-svg{height:min(150px,16dvh)}
+#starAward.champion .award-trophy.grand .trophy-svg{height:min(170px,18dvh)}
+#starAward.champion .award-fighter img{height:min(150px,16dvh)}
+#starAward.champion .award-fighter.fallen{margin-top:min(70px,8dvh)}
+#starAward.champion .award-fighter.fallen img{height:min(92px,10dvh)}
+#between:has(.result-art.champion) #betweenText{font-size:14.5px;line-height:1.4}
+@media(max-height:800px){.result-art.champion{width:min(920px,100%,max(320px,calc((100dvh - 720px)*16/9)))}}
+
+#between:has(.result-art.champion) .result-art.champion{width:min(920px,100%,max(340px,calc((100dvh - 720px)*16/9)))}
+#between:has(.result-art.champion) #betweenTitle{font-size:min(30px,4dvh)!important;line-height:1.15}
+#starAward.champion .trophy-stage{min-height:min(122px,13.5dvh)}
+#starAward.champion .award-trophy .trophy-svg{height:min(122px,13.5dvh)}
+#starAward.champion .award-trophy.grand .trophy-svg{height:min(142px,15.5dvh)}
+#starAward.champion .award-fighter img{height:min(122px,13.5dvh)}
+#starAward.champion .award-label{font-size:18px}
+@media(max-height:800px){#between:has(.result-art.champion) .result-art.champion{width:min(920px,100%,max(310px,calc((100dvh - 720px)*16/9)))}}
+
+#between:has(#starAward.champion) .result-art.champion{width:min(920px,100%,max(340px,calc((100dvh - 720px)*16/9)))}
+@media(max-height:800px){#between:has(#starAward.champion) .result-art.champion{width:min(920px,100%,max(310px,calc((100dvh - 720px)*16/9)))}}
+#starAward.champion .award-fighter img{height:min(104px,11.5dvh)}
+#between:has(.result-art.champion) #betweenText{font-size:13.5px}
+
+@media(max-height:800px){
+#starAward.champion .trophy-stage{min-height:12dvh}
+#starAward.champion .award-trophy .trophy-svg{height:12dvh}
+#starAward.champion .award-fighter.fallen{margin-top:3.5dvh}
+#starAward.champion .award-fighter.fallen img{height:8.5dvh}
+#between:has(.result-art.champion) #buildBtns button{min-height:38px}
+#between:has(.result-art.champion) #nextBtn,#between:has(.result-art.champion) #quitBtn{min-height:48px;padding:9px 18px}
+}
+</style></head><body class="loading">
+<div id="loader" role="status" aria-label="Loading Axiom Break">
+<div class="stars" aria-hidden="true"></div>
+<div class="load-inner">
+<h1 class="load-title">AXIOM <span class="gold">BREAK</span></h1>
+<p class="load-tag">Battle in the axiom arena to rule over the stars.</p>
+<div class="load-stage" aria-hidden="true">
+<div class="load-floor"></div>
+<img class="load-fighter left" src="assets/axiom-idle.webp" alt="">
+<img class="load-fighter right" src="assets/zenith-idle.webp" alt="">
+<div class="axiom-ring"><span class="ring"></span><span class="ring2"></span><span class="orbit"><i>★</i><i>✦</i><i>★</i><i>✦</i></span><span class="core">★</span></div>
+</div>
+<svg class="load-crack" viewBox="0 0 420 30" aria-hidden="true"><polyline points="4,15 74,15 104,6 132,23 168,10 196,18 224,5 252,24 288,11 318,19 348,8 416,15"/></svg>
+<div class="load-bar-wrap">
+<div class="load-bar" role="progressbar" aria-label="Loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="loadBar"><div id="loadFill"></div><span id="loadStar" aria-hidden="true">★</span></div>
+<div class="load-row"><span id="loadTip">Waking the fighters<span class="load-dots"></span></span><span id="loadPct">0%</span></div>
+</div>
+</div>
+</div>
+<noscript><style>#loader{display:none}body.loading{overflow:auto}</style></noscript>
+<script>
+/* Loading page: preload every fighter pose + arena for real, show honest
+   progress, then burst into the title. Never traps the player: a slow or
+   missing file still lets the game open. */
+(function(){
+var loader=document.getElementById("loader"),fill=document.getElementById("loadFill"),
+star=document.getElementById("loadStar"),pct=document.getElementById("loadPct"),
+tip=document.getElementById("loadTip"),bar=document.getElementById("loadBar");
+var names=["axiom","umbra","zenith","arid","stillpoint","apogee","stasis"];
+var poses=["idle","walk","punch","kick","block","crouch","jump","hit","knockdown","special","victory","portrait"];
+var files=["assets/title-art.webp"];
+names.forEach(function(n){poses.forEach(function(p){files.push("assets/"+n+"-"+p+".webp");files.push("assets/corrupted-"+n+"-"+p+".webp")})});
+["void-rooftop","eclipse-desert","moon-temple","drowned-city","clock-tower"].forEach(function(a){files.push("assets/arena-"+a+".webp")});
+var tips=["Waking the fighters","Charging specials","Polishing the stars","Raising the arenas","Sharpening punches and kicks","Warming up the boost bar"];
+var total=files.length,done=0,shown=0,finished=false,start=Date.now(),tipAt=0;
+function target(){return Math.round(done/total*100)}
+function paint(){
+var t=target();
+if(shown<t)shown=Math.min(t,shown+Math.max(1,Math.ceil((t-shown)/4)));
+fill.style.width=shown+"%";star.style.left=shown+"%";pct.textContent=shown+"%";
+bar.setAttribute("aria-valuenow",shown);
+var ti=Math.min(tips.length-1,Math.floor(shown/(100/tips.length)));
+if(ti!==tipAt){tipAt=ti;tip.innerHTML=tips[ti]+'<span class="load-dots"></span>'}
+if(!finished)requestAnimationFrame(paint);
+}
+requestAnimationFrame(paint);
+function finish(){
+if(finished)return;finished=true;done=total;shown=100;
+fill.style.width="100%";star.style.left="100%";pct.textContent="100%";
+bar.setAttribute("aria-valuenow",100);
+tip.textContent="Ready — rule over the stars! ★";
+loader.classList.add("ready");
+var stage=loader.querySelector(".load-stage");
+for(var i=0;i<14;i++){var b=document.createElement("span");b.className="burst-star";b.textContent=i%2?"✦":"★";
+var ang=(i/14)*Math.PI*2,dist=95+((i*37)%80);
+b.style.setProperty("--bx",Math.round(Math.cos(ang)*dist)+"px");
+b.style.setProperty("--by",Math.round(Math.sin(ang)*dist*.72)+"px");
+b.style.fontSize=(17+((i*13)%18))+"px";b.style.animationDelay=(i*28)+"ms";stage.appendChild(b)}
+setTimeout(function(){loader.classList.add("done");document.body.classList.remove("loading");var w=document.getElementById("wrap");if(w)w.removeAttribute("inert");
+setTimeout(function(){if(loader.parentNode)loader.parentNode.removeChild(loader)},650)},720);
+}
+function maybeFinish(){
+if(done<total)return;
+var wait=Math.max(0,1500-(Date.now()-start)); /* let the animation play */
+setTimeout(finish,wait);
+}
+files.forEach(function(src){var im=new Image();
+im.onload=im.onerror=function(){done++;maybeFinish()};
+im.src=src});
+document.addEventListener("DOMContentLoaded",function(){if(!finished){var w=document.getElementById("wrap");if(w)w.setAttribute("inert","")}});
+setTimeout(finish,9000); /* failsafe: never hold the player hostage */
+})();
+</script><div id="wrap">
+<section id="title">
+<header class="game-banner">
+<div class="banner-ring" aria-hidden="true"></div>
+<h1>AXIOM <span class="gold">BREAK</span></h1>
+<p class="sub">Battle in the axiom arena to rule over the stars.</p>
+<svg class="banner-crack" viewBox="0 0 420 30" aria-hidden="true"><polyline points="4,15 74,15 104,6 132,23 168,10 196,18 224,5 252,24 288,11 318,19 348,8 416,15"/></svg>
+<div class="lineup" role="img" aria-label="Axiom Break logo banner with the fourteen fighters">
+<img src="assets/axiom-idle.webp" alt=""><img src="assets/umbra-idle.webp" alt=""><img src="assets/zenith-idle.webp" alt=""><img src="assets/arid-idle.webp" alt=""><img src="assets/stillpoint-idle.webp" alt=""><img src="assets/apogee-idle.webp" alt=""><img src="assets/stasis-idle.webp" alt="">
+<img src="assets/corrupted-axiom-idle.webp" alt=""><img src="assets/corrupted-umbra-idle.webp" alt=""><img src="assets/corrupted-zenith-idle.webp" alt=""><img src="assets/corrupted-arid-idle.webp" alt=""><img src="assets/corrupted-stillpoint-idle.webp" alt=""><img src="assets/corrupted-apogee-idle.webp" alt=""><img src="assets/corrupted-stasis-idle.webp" alt="">
+</div>
+</header>
+<div class="panel play-options">
+<div class="mode-row" role="group" aria-label="Game mode">
+<button data-mode="solo" class="mode sel" aria-pressed="true"><span class="mode-trophy" data-mode-trophy="solo" aria-hidden="true"></span><span class="mode-text"><span class="mode-name">Solo Champion</span><small>Just you — one fighter</small><small data-mode-trophy-status="solo"></small></span></button>
+<button data-mode="team" class="mode" aria-pressed="false"><span class="mode-trophy" data-mode-trophy="team" aria-hidden="true"></span><span class="mode-text"><span class="mode-name">Team Champion</span><small>2 fighters · swap with TAG</small><small data-mode-trophy-status="team"></small></span></button>
+</div>
+<div id="diffs" role="group" aria-label="Difficulty"></div>
+<p class="small" id="diffNote">Medium — a fair fight.</p>
+<button id="toSelect">▶ &nbsp;Choose Your Fighter</button>
+<div class="starbank" id="starBank" aria-live="polite"></div>
+<nav class="title-nav" aria-label="More">
+<button id="openSettings" class="quiet" aria-haspopup="dialog">⚙️ Controller settings</button>
+<button id="openTrophies" class="quiet" aria-haspopup="dialog">🏆 Trophies</button>
+<button id="openHowto" class="quiet" aria-haspopup="dialog">❓ How to play</button>
+</nav>
+</div>
+<div id="trophySheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="trophySheetTitle"><div class="sheet-box">
+<div class="sheet-head"><h2 id="trophySheetTitle">🏆 Your trophies</h2><button class="sheet-close" data-close-sheet="trophySheet">✕ Close</button></div>
+<div class="sheet-body"><div class="trophies" id="trophyCabinet" aria-live="polite"></div></div>
+</div></div>
+<div id="howtoSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="howtoSheetTitle"><div class="sheet-box">
+<div class="sheet-head"><h2 id="howtoSheetTitle">❓ How to play</h2><button class="sheet-close" data-close-sheet="howtoSheet">✕ Close</button></div>
+<div class="sheet-body">
+<div class="panel howto">
+<h2>How to play</h2>
+<nav class="ht-jump" aria-label="How to play sections">
+<a href="#ht-fight">Fight buttons</a><a href="#ht-move">Move</a><a href="#ht-combos">Combos</a><a href="#ht-win">Points &amp; trophies</a>
+</nav>
+
+<section class="ht-sec" id="ht-fight">
+<h3>🥊 Fight buttons</h3>
+<p>Either hand works — both sides do the same moves.</p>
+<div class="hands">
+<div class="hand"><h3>✋ Left hand</h3><ul class="ht-keys">
+<li><span class="bigkey k-special">A</span><div><b>Special</b><span>Needs meter 50.</span></div></li>
+<li><span class="bigkey k-block">S</span><div><b>Block</b></div></li>
+<li><span class="bigkey k-kick">D</span><div><b>Kick</b></div></li>
+<li><span class="bigkey k-punch">F</span><div><b>Punch</b></div></li>
+</ul></div>
+<div class="hand"><h3>🤚 Right hand</h3><ul class="ht-keys">
+<li><span class="bigkey k-special">J</span><div><b>Special</b><span>Needs meter 50.</span></div></li>
+<li><span class="bigkey k-block">K</span><div><b>Block</b></div></li>
+<li><span class="bigkey k-kick">L</span><div><b>Kick</b></div></li>
+<li><span class="bigkey k-punch">;</span><div><b>Punch</b></div></li>
+</ul></div>
+</div>
+<p class="ht-note">📱 <strong>Touch:</strong> hold one button and tap another for combos. Double-tap ◀ or ▶ to dash.</p>
+</section>
+
+<section class="ht-sec" id="ht-move">
+<h3>🏃 Move</h3>
+<ul class="ht-move">
+<li><span class="keys"><span class="bigkey">◀</span><span class="bigkey">▶</span></span><div><b>Move</b></div></li>
+<li><span class="keys"><span class="bigkey">▲</span><span class="bigkey wide">Space</span></span><div><b>Jump</b></div></li>
+<li><span class="keys"><span class="bigkey">▼</span></span><div><b>Crouch</b></div></li>
+<li><span class="keys"><span class="bigkey wide">Shift</span></span><div><b>Tag</b><span>Team mode only.</span></div></li>
+<li><span class="keys"><span class="bigkey wide">Enter</span></span><div><b>Confirm / pause</b></div></li>
+</ul>
+</section>
+
+<section class="ht-sec" id="ht-combos">
+<h3>⭐ Combo moves</h3>
+<div class="ht-grid">
+<div class="ht-card"><h4>In the air</h4><ul>
+<li><b>Jump Kick / Jump Punch</b> — jump, then Kick or Punch.</li>
+<li><b>Air Special</b> — jump, then Special. Aims down.</li>
+<li><b>High Jump</b> — <span class="key">▼</span> + Jump.</li>
+</ul></div>
+<div class="ht-card"><h4>Crouching</h4><ul>
+<li><b>Sweep Kick</b> — <span class="key">▼</span> + Kick.</li>
+<li><b>Low Punch</b> — <span class="key">▼</span> + Punch.</li>
+<li><b>Low Special</b> — <span class="key">▼</span> + Special.</li>
+</ul></div>
+<div class="ht-card"><h4>Press together</h4><ul>
+<li><b>Power Strike</b> — Punch + Kick.</li>
+<li><b>Lunging strike</b> — hold toward your rival + Punch/Kick. Hold away to step back.</li>
+<li><b>Tag Strike</b> — tag in, then strike right away.</li>
+</ul></div>
+<div class="ht-card"><h4>While blocking</h4><ul>
+<li><b>Counter strike</b> — Block + Punch/Kick. Shoves your rival back.</li>
+<li><b>Dodge jump</b> — Block + Jump.</li>
+<li><b>Shield Burst</b> — Block + Special (meter 50).</li>
+</ul></div>
+<div class="ht-card ht-wide"><h4>💨 Dash</h4>
+<p><b>Double-tap</b> <span class="key">◀</span><span class="key">◀</span> or <span class="key">▶</span><span class="key">▶</span>. Strike while dashing for a <b>Dash Strike</b>.</p>
+<p>Dashing uses your blue <strong>BOOST</strong> bar. It also works in bonus rounds.</p>
+</div>
+</div>
+</section>
+
+<section class="ht-sec" id="ht-win">
+<h3>🏆 Points &amp; trophies</h3>
+<div class="ht-grid">
+<div class="ht-card"><h4>The ladder</h4>
+<p><strong>5 rivals</strong>, <strong>2 bonus rounds</strong>, then a <strong>final fight</strong>.</p>
+<p>Lose and the run ends — but <strong>everything you earned stays yours</strong>.</p>
+</div>
+<div class="ht-card"><h4>⭐ Build points</h4>
+<p>Win a fight, earn <strong>1 build point</strong>. Spend it between fights, or on the Choose Your Fighter screen, on <b>Fight</b>, <b>Range</b> or <b>Speed</b>.</p>
+<p>Points are banked and saved on this device straight away.</p>
+</div>
+<div class="ht-card"><h4>🎁 Bonus rounds</h4>
+<div class="ht-score"><span>Score 3+ → 1 point</span><span>7+ → 2 points</span><span>12+ → 3 points</span></div>
+<p>🎯 <strong>Clear the goal (score 7+)</strong> and you also win a <strong>⭐ star or a 🔥 Fire Chest</strong> — the chest opens and gives a <strong>random power boost</strong>: +1 Fight, Range or Speed for your fighter, saved for good. Score <strong>12+</strong> and you win <strong>both</strong>!</p>
+</div>
+<div class="ht-card"><h4>👥 Team Champion</h4>
+<p><strong>Tip:</strong> build your fighters up in Solo first, then bring your strongest pair into Team.</p>
+</div>
+</div>
+
+<p style="margin:22px 0 12px">Every mode <strong>and</strong> every difficulty has its own trophy — <strong>10 trophies</strong> to collect.</p>
+<div class="ht-grid">
+<div class="ht-card ht-trophy"><div class="ht-big" aria-hidden="true">🏆</div><h4>5 Solo Star Trophies</h4><p>Win <strong>Solo Champion</strong> on Chill, Easy, Medium, Hard and Expert.</p></div>
+<div class="ht-card ht-trophy"><div class="ht-big" aria-hidden="true">🏆🏆</div><h4>5 Team Trophies</h4><p>Win <strong>Team Champion</strong> on Chill, Easy, Medium, Hard and Expert.</p></div>
+<div class="ht-card ht-trophy ht-wide ht-blackhole"><div class="ht-big" aria-hidden="true">🕳️</div><h4>Universe Black Hole Trophy</h4><p>Collect <strong>all 10 trophies</strong> — every Solo and Team trophy.</p></div>
+</div>
+</section>
+</div>
+</div></div></div></section>
+
+<section id="select" class="hidden"><h1>Choose Your Fighter</h1><div class="starbank" id="starBankSelect" aria-live="polite"></div><div id="spendSelect"></div><p id="pickInfo" class="sub"></p><div id="grid" class="grid"></div>
+<div class="select-actions"><button id="startRun" disabled>Start Champion Run</button><button id="backTitle">Back</button></div></section>
+
+<section id="game" class="hidden"><div id="hud"><div style="flex:1"><div id="pName"></div><div class="bar"><div id="pHp" class="fill"></div></div><div class="small" id="pMeter"></div><div class="boostwrap"><span>BOOST</span><div class="boostbar"><div id="pBoost"></div></div></div></div><div id="timer">99</div><div style="flex:1"><div id="eName"></div><div class="bar"><div id="eHp" class="fill"></div></div><div class="small" id="stageInfo"></div></div></div>
+<div id="msg"></div><canvas id="cv" width="960" height="540"></canvas>
+<p id="hint"></p>
+<div id="controls" aria-label="Game controller">
+<div class="pad-side"><div class="dpad" aria-label="Direction pad">
+<span class="blank"></span><button data-hold="jump" aria-label="Jump">▲</button><span class="blank"></span>
+<button data-hold="left" aria-label="Move left">◀</button><span class="hub"><i></i></span><button data-hold="right" aria-label="Move right">▶</button>
+<span class="blank"></span><button data-hold="crouch" aria-label="Crouch">▼</button><span class="blank"></span>
+</div><div class="pad-label">MOVE</div></div>
+<div class="pad-mid">
+<button id="pauseBtn" aria-label="Pause, Enter key">❚❚ Pause</button>
+<button id="restartBtn" aria-label="Restart this fight">↻ Restart</button>
+<button id="settingsBtn" aria-haspopup="dialog" aria-label="Controller settings">⚙️ Settings</button></div>
+<div class="pad-side"><button id="tag" class="hidden" aria-label="Tag: swap fighter, Shift key">👥 TAG — swap fighter</button><div class="diamond" aria-label="Action buttons">
+<span class="blank"></span><button id="special" class="notready" aria-label="Special blast, needs meter 50, A or J key">✨<small>SPECIAL</small></button><span class="blank"></span>
+<button id="block" aria-label="Block, hold to guard, S or K key">BLOCK<small>hold</small></button><span class="blank"></span><button id="kick" aria-label="Kick, strong, D or L key">KICK<small>strong</small></button>
+<span class="blank"></span><button id="punch" aria-label="Punch, quick, F or semicolon key">PUNCH<small>quick</small></button><span class="blank"></span>
+</div><div class="pad-label">FIGHT</div></div>
+</div></section>
+
+<div id="settings" class="hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="box">
+<h2 id="settingsTitle" tabindex="-1">🎮 Controls Settings</h2>
+<p class="small">Set the controller up the way your hands like it. Changes apply straight away and are remembered on this device.</p>
+<h3>Hand layout</h3>
+<button data-set="hand" data-val="right">🤚 Right-handed<br><span class="small">D-pad left · Fight right</span></button>
+<button data-set="hand" data-val="left">✋ Left-handed<br><span class="small">Fight left · D-pad right</span></button>
+<h3>Button size</h3>
+<button data-set="size" data-val="s">Small</button><button data-set="size" data-val="m">Medium</button><button data-set="size" data-val="l">Large</button><button data-set="size" data-val="xl">Extra Large</button>
+<h3>Button fade</h3>
+<input type="range" id="opacityRange" min="40" max="100" step="5" aria-label="Button see-through">
+<div class="small" id="opacityLabel"></div>
+<h3>Vibration when you press</h3>
+<button data-set="vibrate" data-val="on">On</button><button data-set="vibrate" data-val="off">Off</button>
+<h3>Touch buttons</h3>
+<button data-set="show" data-val="show">Always show</button><button data-set="show" data-val="hide">Hide D-pad + fight buttons<br><span class="small">Keyboard play — Pause/Settings stay</span></button>
+<h3>Keyboard — home row</h3>
+<p class="keysline" style="font-size:13.5px">✋ Left: <span class="key">A</span> special <span class="key">S</span> block <span class="key">D</span> kick <span class="key">F</span> punch<br>
+🤚 Right: <span class="key">J</span> special <span class="key">K</span> block <span class="key">L</span> kick <span class="key">;</span> punch<br>
+<span class="key">◀▲▼▶</span> arrows move/jump/crouch · <span class="key">Space</span> jump · <span class="key">Shift</span> tag · <span class="key">Enter</span> confirm/pause<br>
+⭐ Combos: press together — jump+kick, ▼+kick sweep, punch+kick power strike, block+punch counter. Double-tap ◀▶ = dash (boost refills).</p>
+<p><button id="closeSettings" style="font-size:20px;background:#7b2ff7">✓ Done</button></p>
+</div></div>
+
+<section id="between" class="hidden"><div class="panel"><div id="resultArt"></div><h1 id="betweenTitle" style="font-size:44px"></h1><div id="starAward" aria-hidden="true"></div><div id="chestAward" aria-live="polite"></div><p id="betweenText"></p><div id="buildBtns"></div><button id="nextBtn" style="font-size:22px">Continue ▶</button><button id="quitBtn">Title</button></div></section>
+</div>
+<script>
+const BASE=[["axiom","Axiom","Void","♀",9,9,6,"#a06bff","Nullis"],["umbra","Umbra","Sun","♂",8,6,8,"#ffb03a","Solace"],["zenith","Zenith","Moon","♀",7,9,9,"#9fd8ff","Lunaris"],["arid","Arid","Ocean","♀",7,7,7,"#3fd0c9","Maris"],["stillpoint","Stillpoint","Storm","♂",8,9,5,"#c9d6ff","Tempest"],["apogee","Apogee","Earth","♀",9,7,4,"#7ee787","Terran"],["stasis","Stasis","Time","♂",8,7,9,"#ffd84d","Aeon"]];
+const FIGHTERS=[];BASE.forEach(b=>{FIGHTERS.push({id:b[0],name:b[1],power:b[2],sex:b[3],fight:b[4],range:b[5],speed:b[6],color:b[7],corrupt:false});
+FIGHTERS.push({id:"corrupted-"+b[0],name:b[8],power:b[2],sex:b[3],fight:b[4]+1,range:b[5],speed:b[6]-1,color:"#ff3b57",corrupt:true});});
+const ARENAS=[["Void Rooftop","arena-void-rooftop"],["Eclipse Desert","arena-eclipse-desert"],["Moon Temple","arena-moon-temple"],["Drowned City","arena-drowned-city"],["Clock Tower","arena-clock-tower"]];
+const DIFF={Chill:{ai:.3,dmg:.45,react:1150},Easy:{ai:.48,dmg:.62,react:880},Medium:{ai:.68,dmg:.82,react:660},Hard:{ai:.9,dmg:1,react:470},Expert:{ai:1.15,dmg:1.22,react:320}};
+let mode="solo",difficulty="Medium",picks=[],build=JSON.parse(localStorage.getItem("axiomBreakBuild")||"{}");
+/* ⭐ Star Points: earned points are banked + saved the moment they are won,
+   so they are still there next time you play. Beating the final fight wins
+   the Ultimate STAR of the Universe, saved on this device too. */
+let starBank=0,starTotal=0,ultimateStar="";
+/* 🏆 Every mode AND every difficulty has its own trophy record:
+   5 Solo trophies + 5 Team trophies (Chill/Easy/Medium/Hard/Expert).
+   Collect ALL 10 and they merge into the Universe Black Hole Trophy.
+   Records are saved on this device and shown in the Trophy Cabinet. */
+const TROPHY_DIFFS=Object.keys(DIFF);
+const TROPHIES={
+solo:{name:"Solo Star Trophy",modeName:"Solo Champion",icon:"🏆",hint:"Win Solo Champion on each difficulty"},
+team:{name:"Team Trophy",modeName:"Team Champion",icon:"🏆",hint:"Win Team Champion on each difficulty"},
+blackhole:{name:"Universe Black Hole Trophy",modeName:"All 10 trophies",icon:"🕳️",hint:"Collect all 10 Solo + Team trophies"}};
+let trophies={records:{solo:{},team:{}},legacy:{},blackhole:null};
+let rawTrophies={};
+try{starBank=+localStorage.getItem("axiomBreakStarPoints")||0;
+starTotal=+localStorage.getItem("axiomBreakStarTotal")||0;
+ultimateStar=localStorage.getItem("axiomBreakUltimateStar")||"";
+rawTrophies=JSON.parse(localStorage.getItem("axiomBreakTrophies")||"{}")||{}}catch(e){}
+(function normalizeTrophies(){
+/* New saves keep records.solo/team per difficulty. Older saves kept one
+   trophy per mode: move it into its difficulty slot when the difficulty
+   was recorded, otherwise keep it as an earlier win in the record so
+   nothing a player already earned is ever lost. A Black Hole Trophy
+   already won under the old rules stays won. */
+["solo","team"].forEach(k=>{
+let rec=rawTrophies.records&&rawTrophies.records[k];
+if(rec)TROPHY_DIFFS.forEach(d=>{if(rec[d]&&rec[d].by)trophies.records[k][d]=rec[d]});
+if(rawTrophies.legacy&&rawTrophies.legacy[k]&&rawTrophies.legacy[k].by)
+trophies.legacy[k]=rawTrophies.legacy[k];
+if(!rawTrophies.records&&!rawTrophies.legacy){
+let old=rawTrophies[k];
+if(old&&old.by){
+if(DIFF[old.difficulty]&&!trophies.records[k][old.difficulty])
+trophies.records[k][old.difficulty]=old;
+else trophies.legacy[k]=old}}});
+if(rawTrophies.blackhole&&rawTrophies.blackhole.by)trophies.blackhole=rawTrophies.blackhole;
+if(!trophies.blackhole&&!trophies.legacy.solo&&!trophies.legacy.team&&
+!Object.keys(trophies.records.solo).length&&!Object.keys(trophies.records.team).length&&ultimateStar){
+/* migrate the old single Ultimate STAR: "A & B" was a Team win, else Solo */
+trophies.legacy[ultimateStar.includes(" & ")?"team":"solo"]={by:ultimateStar,difficulty:"",at:0}}})();
+function trophyRecord(kind,diff){return (trophies.records[kind]||{})[diff]||null}
+function modeTrophyCount(kind){return TROPHY_DIFFS.filter(d=>trophyRecord(kind,d)).length}
+function trophyCount(){return modeTrophyCount("solo")+modeTrophyCount("team")}
+function trophyName(kind,diff){return diff+" "+TROPHIES[kind].name}
+function remainingTrophies(){let out=[];
+["solo","team"].forEach(k=>TROPHY_DIFFS.forEach(d=>{
+if(!trophyRecord(k,d))out.push((k=="solo"?"Solo ":"Team ")+d)}));return out}
+function latestTrophy(kind){let all=TROPHY_DIFFS.map(d=>trophyRecord(kind,d)).filter(Boolean);
+all.sort((a,b)=>(b.at||0)-(a.at||0));return all[0]||trophies.legacy[kind]||null}
+function syncTrophySummaries(){/* keep the old one-per-mode fields up to date too */
+["solo","team"].forEach(k=>{let t=latestTrophy(k);
+if(t)trophies[k]=t;else delete trophies[k]})}
+syncTrophySummaries();
+let trophyUid=0;
+function starPoly(cx,cy,r,fill,stroke,sw){let pts=[];
+for(let i=0;i<10;i++){let an=-Math.PI/2+i*Math.PI/5,rad=i%2?r*.46:r;
+pts.push((cx+Math.cos(an)*rad).toFixed(1)+","+(cy+Math.sin(an)*rad).toFixed(1))}
+return `<polygon points="${pts.join(" ")}" fill="${fill}"${stroke?` stroke="${stroke}" stroke-width="${sw||2.5}" stroke-linejoin="round"`:""}/>`}
+/* The trophy sprites: hand-drawn SVG so they stay crisp and animated
+   at every size — gold solo cup, teal twin-star team cup, black hole. */
+function trophySVG(kind){let u="t"+(++trophyUid);
+if(kind=="solo")return `<svg class="trophy-svg" viewBox="0 0 200 208" role="img" aria-label="Solo Star Trophy"><defs>
+<linearGradient id="${u}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe98a"/><stop offset=".45" stop-color="#ffd84d"/><stop offset="1" stop-color="#e08a00"/></linearGradient>
+<clipPath id="${u}c"><path d="M42 30h116l-8 62q-4 32-50 36q-46-4-50-36z"/></clipPath></defs>
+<path d="M46 44C16 48 16 96 54 104" fill="none" stroke="#e8a200" stroke-width="11" stroke-linecap="round"/>
+<path d="M154 44c30 4 30 52-8 60" fill="none" stroke="#e8a200" stroke-width="11" stroke-linecap="round"/>
+<path d="M42 30h116l-8 62q-4 32-50 36q-46-4-50-36z" fill="url(#${u}g)" stroke="#a86e00" stroke-width="3"/>
+<g clip-path="url(#${u}c)"><rect class="trophy-shine" x="66" y="18" width="20" height="118" fill="#fff" opacity="0"/></g>
+<rect x="36" y="20" width="128" height="17" rx="8.5" fill="#ffec9e" stroke="#a86e00" stroke-width="3"/>
+${starPoly(100,74,30,"#fff3b0","#c47b00",3)}${starPoly(100,74,15,"#ffd84d")}
+<path d="M62 112q38 14 76 0" fill="none" stroke="#c47b00" stroke-width="4" stroke-linecap="round" opacity=".65"/>
+<circle cx="100" cy="136" r="9" fill="url(#${u}g)" stroke="#a86e00" stroke-width="3"/>
+<rect x="91" y="142" width="18" height="16" fill="#e8a200"/>
+<rect x="60" y="158" width="80" height="13" rx="4" fill="url(#${u}g)" stroke="#a86e00" stroke-width="2.5"/>
+<rect x="46" y="173" width="108" height="28" rx="7" fill="#33265f" stroke="#ffd84d" stroke-width="3"/>
+${starPoly(100,187,10,"#ffd84d")}</svg>`;
+if(kind=="team")return `<svg class="trophy-svg" viewBox="0 0 200 208" role="img" aria-label="Team Trophy"><defs>
+<linearGradient id="${u}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9fbff"/><stop offset=".45" stop-color="#7ee7ff"/><stop offset="1" stop-color="#0b7f86"/></linearGradient>
+<clipPath id="${u}c"><path d="M34 30h132l-9 60q-5 34-57 38q-52-4-57-38z"/></clipPath></defs>
+<circle cx="30" cy="66" r="21" fill="none" stroke="#14a3ad" stroke-width="10"/>
+<circle cx="170" cy="66" r="21" fill="none" stroke="#14a3ad" stroke-width="10"/>
+<path d="M34 30h132l-9 60q-5 34-57 38q-52-4-57-38z" fill="url(#${u}g)" stroke="#075e66" stroke-width="3"/>
+<g clip-path="url(#${u}c)"><rect class="trophy-shine" x="58" y="18" width="20" height="118" fill="#fff" opacity="0"/></g>
+<rect x="28" y="20" width="144" height="17" rx="8.5" fill="#e8fdff" stroke="#075e66" stroke-width="3"/>
+${starPoly(72,72,25,"#ffd84d","#c47b00",3)}${starPoly(128,72,25,"#ffd84d","#c47b00",3)}
+${starPoly(72,72,12,"#fff3b0")}${starPoly(128,72,12,"#fff3b0")}
+<path d="M44 104q28-13 56 0q28 13 56 0l-3 17q-25 11-53 0q-28-11-53 0z" fill="#7b2ff7" stroke="#4a1a99" stroke-width="2.5"/>
+<rect x="70" y="130" width="15" height="28" fill="#0b7f86"/><rect x="115" y="130" width="15" height="28" fill="#0b7f86"/>
+<rect x="52" y="158" width="96" height="13" rx="4" fill="url(#${u}g)" stroke="#075e66" stroke-width="2.5"/>
+<rect x="40" y="173" width="120" height="28" rx="7" fill="#33265f" stroke="#7ee7ff" stroke-width="3"/>
+${starPoly(84,187,9,"#7ee7ff")}${starPoly(116,187,9,"#ffd84d")}</svg>`;
+return `<svg class="trophy-svg" viewBox="0 0 200 208" role="img" aria-label="Universe Black Hole Trophy"><defs>
+<linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7b2ff7"/><stop offset=".35" stop-color="#ff5ad2"/><stop offset=".62" stop-color="#ff9a3d"/><stop offset="1" stop-color="#ffd84d"/></linearGradient>
+<radialGradient id="${u}b"><stop offset=".72" stop-color="#000"/><stop offset=".92" stop-color="#1a0b36"/><stop offset="1" stop-color="#7b2ff7"/></radialGradient></defs>
+<g class="bh-orbit">${starPoly(100,14,8,"#ffe98a")}${starPoly(176,86,6.5,"#9fd8ff")}${starPoly(100,158,7.5,"#ffb0c9")}${starPoly(24,86,6.5,"#cdbfff")}
+<circle cx="154" cy="32" r="3.4" fill="#fff"/><circle cx="46" cy="140" r="3.4" fill="#ffe98a"/></g>
+<ellipse class="bh-disk" cx="100" cy="86" rx="86" ry="25" transform="rotate(-16 100 86)" fill="none" stroke="url(#${u}g)" stroke-width="13" stroke-linecap="round" opacity=".95"/>
+<g class="bh-core"><circle cx="100" cy="86" r="43" fill="url(#${u}b)" stroke="#c44dff" stroke-width="3.5"/>
+<path d="M66 62a40 40 0 0 1 58-14" fill="none" stroke="#ffe98a" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+<path d="M134 110a40 40 0 0 1-58 14" fill="none" stroke="#ff9a3d" stroke-width="5" stroke-linecap="round" opacity=".85"/></g>
+<ellipse class="bh-disk2" cx="100" cy="86" rx="63" ry="17" transform="rotate(-16 100 86)" fill="none" stroke="#ffd84d" stroke-width="6" stroke-linecap="round"/>
+<path d="M92 140h16l4 18H88z" fill="#4a2a8f"/>
+<rect x="58" y="158" width="84" height="13" rx="4" fill="#2a1a5e" stroke="#c44dff" stroke-width="2.5"/>
+<rect x="42" y="173" width="116" height="28" rx="7" fill="#12082e" stroke="#ff9a3d" stroke-width="3"/>
+${starPoly(100,187,10,"#ff9a3d")}</svg>`}
+function saveTrophies(){syncTrophySummaries();
+try{localStorage.setItem("axiomBreakTrophies",JSON.stringify(trophies))}catch(e){}renderTrophies()}
+function renderTrophies(){let cab=document.getElementById("trophyCabinet");
+document.querySelectorAll("[data-mode-trophy]").forEach(el=>{let k=el.dataset.modeTrophy;
+el.innerHTML=trophySVG(k);el.classList.toggle("locked",modeTrophyCount(k)==0)});
+document.querySelectorAll("[data-mode-trophy-status]").forEach(el=>{let k=el.dataset.modeTrophyStatus;
+el.textContent=`🏆 ${modeTrophyCount(k)} of 5 trophies collected`});
+document.querySelectorAll("[data-diff-trophy]").forEach(el=>{let d=el.dataset.diffTrophy;
+el.textContent=trophyRecord(mode,d)?"🏆 won":"🔒 not yet"});
+if(!cab)return;
+let n=trophyCount(),bh=trophies.blackhole;
+let legacyNotes=["solo","team"].filter(k=>trophies.legacy[k]).map(k=>
+`<p class="cab-legacy">⭐ Earlier ${k=="solo"?"Solo":"Team"} win kept in your record: <b>${trophies.legacy[k].by}</b> (that win was before difficulty trophies, so it doesn't fill a difficulty slot).</p>`).join("");
+cab.innerHTML=`<h2>🏆 Trophy Cabinet — ${n} of 10 trophies collected${bh?" · 🕳️ Black Hole won!":""}</h2>`+
+`<p class="cab-sub">Every mode and every difficulty has its own trophy: 5 Solo + 5 Team, like Mario Kart cups. Collect <b>all 10</b> to win the Universe Black Hole Trophy!</p>`+
+["solo","team"].map(k=>`<div class="cab-mode"><h3><span>${TROPHIES[k].icon} ${TROPHIES[k].modeName}</span><span>${modeTrophyCount(k)} of 5</span></h3>`+
+`<div class="cab-row">`+TROPHY_DIFFS.map(d=>{let t=trophyRecord(k,d);
+return `<div class="cab-card${t?" owned":" locked"}" title="${trophyName(k,d)}${t?" — collected by "+t.by:" — not won yet"}">`+
+(t?`<span class="cab-check" aria-hidden="true">✓</span>`:`<span class="cab-lock" aria-hidden="true">🔒</span>`)+
+trophySVG(k)+`<div class="cab-name">${d}</div>`+
+(t?winnerSprites(t):"")+
+`<div class="cab-who">${t?`<b>${t.by}</b>`:"Not won yet"}</div></div>`}).join("")+`</div></div>`).join("")+
+legacyNotes+
+`<div class="cab-card grand cab-grand${bh?" owned":" locked"}">`+
+(bh?`<span class="cab-check" aria-hidden="true">✓</span>`:`<span class="cab-lock" aria-hidden="true">🔒</span>`)+
+trophySVG("blackhole")+
+`<div><div class="cab-name">🕳️ Universe Black Hole Trophy</div>`+
+(bh?winnerSprites(bh):"")+
+`<div class="cab-who">${bh?`Collected by <b>${bh.by}</b> — all 10 trophies!`:
+`Collect <b>all 10 trophies</b> to win it — ${n} of 10 so far, ${10-n} to go.`}</div>`+
+`<div class="cab-progress" role="img" aria-label="${n} of 10 trophies collected"><i style="width:${n*10}%"></i></div></div></div>`}
+/* The victory sprite of each fighter who won the trophy, celebrating
+   in the cabinet. Older saves only kept names, so look those up too. */
+function winnerSprites(t){let ids=(t.fighters&&t.fighters.length)?t.fighters:
+String(t.by||"").split(" & ").map(n=>{n=n.trim();
+let f=FIGHTERS.find(x=>x.name.toLowerCase()==n.toLowerCase());
+return f?f.id:n.toLowerCase()}).filter(Boolean);
+ids=ids.filter(id=>/^[a-z-]+$/.test(id)).slice(0,2);
+if(!ids.length)return "";
+return `<div class="cab-winners">`+ids.map(id=>
+`<img src="assets/${id}-victory.webp" alt="Victory pose of the fighter who won this trophy">`).join("")+`</div>`}
+/* Award the trophy for this exact mode + difficulty. Returns what
+   happened so the champion ceremony can animate it: a brand-new
+   collection, a repeat win, and whether that was the last of all 10. */
+function awardModeTrophy(kind,by,diff,fighterIds){
+diff=DIFF[diff]?diff:difficulty;
+let isNew=!trophyRecord(kind,diff);
+let hadBlackHole=!!trophies.blackhole;
+trophies.records[kind][diff]={by,difficulty:diff,at:Date.now(),fighters:fighterIds||[]};
+let completedNow=false;
+if(trophyCount()==10&&!trophies.blackhole){
+trophies.blackhole={by,difficulty:diff,mode:kind,at:Date.now(),fighters:fighterIds||[]};
+completedNow=true;track("axiom-blackhole")}
+track("axiom-champion-"+kind+"-"+diff.toLowerCase());
+saveTrophies();
+return{kind,difficulty:diff,isNew,completedNow,blackHoleOwned:!!trophies.blackhole,
+hadBlackHole,count:trophyCount(),total:10,modeCount:modeTrophyCount(kind),
+remaining:remainingTrophies()}}
+if(!starTotal){/* points spent building fighters before the bank existed still count */
+Object.values(build).forEach(b=>starTotal+=(b.fight||0)+(b.range||0)+(b.speed||0))}
+function saveStar(){try{localStorage.setItem("axiomBreakStarPoints",starBank);
+localStorage.setItem("axiomBreakStarTotal",starTotal);
+if(ultimateStar)localStorage.setItem("axiomBreakUltimateStar",ultimateStar)}catch(e){}
+updateStarBank()}
+function starLine(){
+return `<span style="white-space:nowrap">⭐ Saved Star Points: <b>${starBank}</b></span> &nbsp;·&nbsp; <span style="white-space:nowrap">Earned all together: <b>${starTotal}</b></span>`}
+function updateStarBank(){["starBank","starBankSelect"].forEach(id=>{let el=document.getElementById(id);if(el)el.innerHTML=starLine()});renderTrophies()}
+function earnPoints(n){if(n>0){starBank+=n;starTotal+=n;saveStar()}else updateStarBank()}
+function spendPoint(f,k){if(starBank<1)return false;starBank--;build[f.id]=build[f.id]||{};
+build[f.id][k]=(build[f.id][k]||0)+1;
+try{localStorage.setItem("axiomBreakBuild",JSON.stringify(build))}catch(e){}
+saveStar();return true}
+/* GoatCounter analytics: anonymous event counts only, same account as
+   Pew Pew / Popcat / Mochi. Image ping, no cookies, no personal data.
+   Skipped on file:// and automated browsers so tests don't pollute counts. */
+function track(name){try{if(location.protocol!=="https:"&&location.protocol!=="http:")return;
+if(navigator.webdriver)return;let i=new Image();
+i.src="https://emilycartoons.goatcounter.com/count?p="+encodeURIComponent(name)+"&e=true&rnd="+Date.now()}catch(e){}}
+track("axiom-view");
+const $=id=>document.getElementById(id),cv=$("cv"),ctx=cv.getContext("2d");
+function stats(f){let b=build[f.id]||{};return{fight:f.fight+(b.fight||0),range:f.range+(b.range||0),speed:f.speed+(b.speed||0),bonus:(b.fight||0)+(b.range||0)+(b.speed||0)}}
+const DIFFNOTE={Chill:"Chill — slow, gentle rivals. Relax and learn.",Easy:"Easy — rivals go easy on you.",Medium:"Medium — a fair fight.",Hard:"Hard — fast rivals who hit harder.",Expert:"Expert — the real challenge. Good luck!"};
+function updateDiffNote(){let t=trophyRecord(mode,difficulty);
+$("diffNote").textContent=DIFFNOTE[difficulty]+(t?
+` 🏆 ${mode=="solo"?"Solo":"Team"} ${difficulty} trophy won by ${t.by}.`:
+` 🔒 ${mode=="solo"?"Solo":"Team"} ${difficulty} trophy not won yet.`)}
+Object.keys(DIFF).forEach(d=>{let b=document.createElement("button");b.dataset.diff=d;
+b.innerHTML=`${d}<small class="diff-trophy" data-diff-trophy="${d}"></small>`;
+b.setAttribute("aria-pressed",d==difficulty);if(d==difficulty)b.className="sel";
+b.onclick=()=>{difficulty=d;updateDiffNote();
+document.querySelectorAll("#diffs button").forEach(x=>{x.classList.toggle("sel",x.dataset.diff==d);x.setAttribute("aria-pressed",x.dataset.diff==d)})};
+$("diffs").appendChild(b)});
+document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;
+document.querySelectorAll(".mode").forEach(x=>{x.classList.toggle("sel",x==b);x.setAttribute("aria-pressed",x==b)});
+updateDiffNote();renderTrophies()});
+$("toSelect").onclick=()=>{show("select");renderGrid()};
+$("backTitle").onclick=()=>show("title");
+function show(id){["title","select","game","between"].forEach(s=>$(s).classList.toggle("hidden",s!=id));updateStarBank();if(id=="title")updateDiffNote();
+/* every screen starts at its top — keeping the last screen's scroll
+   position cropped the top of the next one out of the view */
+window.scrollTo(0,0)}
+function renderGrid(){picks=[];$("grid").innerHTML="";$("pickInfo").textContent=mode=="team"?"Tap TWO fighter cards — you can swap between them with TAG.":"Tap ONE fighter card for the ladder.";
+FIGHTERS.forEach(f=>{let s=stats(f),d=document.createElement("button");d.className="card";d.innerHTML=`<img src="assets/${f.id}-idle.webp" alt=""><b style="color:${f.color}">${f.name}</b><span class="small">${f.sex} · ${f.power}<br>Fight ${s.fight} · Range ${s.range}<br>Speed ${s.speed}${s.bonus?` · Built +${s.bonus}`:""}</span>`;
+d.onclick=()=>{let need=mode=="team"?2:1;if(picks.includes(f.id))picks=picks.filter(x=>x!=f.id);else{if(picks.length>=need)picks.shift();picks.push(f.id)}document.querySelectorAll(".card").forEach((c,i)=>c.classList.toggle("sel",picks.includes(FIGHTERS[i].id)));$("startRun").disabled=picks.length!=need;$("pickInfo").textContent=picks.length<need?`Picked ${picks.length} of ${need} — tap ${need-picks.length} more`:"Ready! Press Start Champion Run below ↓";renderSpendSelect()};$("grid").appendChild(d)});$("startRun").disabled=true;renderSpendSelect()}
+function renderSpendSelect(){let box=$("spendSelect");if(!box)return;
+let chosen=picks.map(id=>FIGHTERS.find(f=>f.id==id));
+if(!chosen.length||starBank<1){box.innerHTML=starBank>0?'<p class="small">Pick a fighter, then spend your saved ⭐ points to build them up before the run.</p>':"";return}
+box.innerHTML='<p class="small" style="color:#ffeeb0">Spend saved ⭐ points on your fighter:</p>'+chosen.map(f=>{let st=stats(f);
+return ["fight","range","speed"].map(k=>`<button data-spend="${f.id}:${k}">${chosen.length>1?f.name+" ":""}+1 ${k} (${st[k]})</button>`).join("")}).join("");
+box.querySelectorAll("[data-spend]").forEach(b=>b.onclick=()=>{let[id,k]=b.dataset.spend.split(":");
+if(spendPoint(FIGHTERS.find(f=>f.id==id),k)){renderGridKeepPicks()}})}
+function renderGridKeepPicks(){let keep=picks.slice();renderGrid();picks=keep;
+document.querySelectorAll(".card").forEach((c,i)=>c.classList.toggle("sel",picks.includes(FIGHTERS[i].id)));
+let need=mode=="team"?2:1;$("startRun").disabled=picks.length!=need;
+$("pickInfo").textContent="Built up and saved! ✓ "+(picks.length==need?"Press Start Champion Run below ↓":"Pick your fighter");
+renderSpendSelect()}
+const SEQ=["fight","fight","bonus1","fight","fight","bonus2","last"];
+let run=null,keys={},hold={},paused=false,lastT=0,raf=null;
+/* Combo + dash state: held attack buttons, press times for chords,
+   a short input buffer, and the dash boost that drains and refills. */
+let btnHeld={},pressAt={},pending=null,lastAtk=null,prevJump=false,lastDir=1;
+let boost=100,dashing=false,dashDir=0,boostLock=false,lastTap={dir:0,t:0};
+let floaters=[],particles=[],starAnims=[],rings=[],animT=0,shake=0;
+$("startRun").onclick=startRun;
+function shuffled(a){return a.sort(()=>Math.random()-.5)}
+function startRun(){let mine=picks.map(id=>FIGHTERS.find(f=>f.id==id));let pool=shuffled(FIGHTERS.filter(f=>!picks.includes(f.id)).slice());
+let last=mine[0].corrupt?FIGHTERS.find(f=>f.id==mine[0].id.replace("corrupted-","")):FIGHTERS.find(f=>f.id=="corrupted-"+mine[0].id);
+run={step:0,mine,mode,difficulty,opponents:[pool[0],pool[1],null,pool[2],pool[3],null,last],wins:0};
+track("axiom-play-"+mode+"-"+difficulty.toLowerCase());nextStep()}
+function nextStep(){show("game");paused=false;$("pauseBtn").textContent="❚❚ Pause";let kind=SEQ[run.step];
+if(kind.startsWith("bonus"))startBonus(kind);else startFight(kind=="last")}
+function makeFighter(f,x,ai){let s=stats(f);return{f,s,x,y:430,vy:0,vx:0,hp:100,meter:30,pose:"idle",poseT:0,cool:0,ai,face:ai?-1:1,block:false,lowBlock:false,crouch:false,blockLock:0,blockT:0,tagBoost:0,dead:false,think:0}}
+function resetBoost(){boost=100;dashing=false;boostLock=false;pending=null;lastAtk=null;prevJump=false;floaters=[];particles=[];starAnims=[];rings=[];shake=0;updateBoost()}
+function updateBoost(){let b=$("pBoost");if(!b)return;b.style.width=Math.max(0,Math.min(100,boost))+"%";b.classList.toggle("empty",boostLock||boost<=1)}
+function addFloater(text,x,y,color,size){floaters.push({text,x,y,color:color||"#ffd84d",size:size||30,t:0})}
+/* ⭐ Star-giving animation: a star spins in an arc from where it was won,
+   lands on the player with a burst of sparkles and a golden glow, and
+   only then counts as added — "+1 ★" pops as it arrives. */
+function burst(x,y,color,n,shape){for(let i=0;i<(n||14);i++){let an=Math.random()*6.283,sp=70+Math.random()*270;
+particles.push({x,y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-70,t:0,life:.45+Math.random()*.45,color,r:shape=="star"?5+Math.random()*5:3+Math.random()*5,shape:shape||"dot",rot:Math.random()*6.283,vr:(Math.random()-.5)*12,grav:shape=="shard"?520:260})}}
+function addRing(x,y,color,big){rings.push({x,y,t:0,color:color||"#ffd84d",big:big||1})}
+function flyStarToPlayer(x,y,label,delay,big){starAnims.push({sx:x,sy:y,t:-(delay||0),dur:.72,rot:Math.random()*6.283,label:label||"+1 ★",big:big||1})}
+function updateStarAnims(dt){starAnims=starAnims.filter(s=>{s.t+=dt;if(s.t<0)return true;
+let u=Math.min(1,s.t/s.dur),tx=P?P.x:480,ty=P?P.y-165:270,e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+s.x=s.sx+(tx-s.sx)*e;s.y=s.sy+(ty-s.sy)*e-Math.sin(u*Math.PI)*115;s.rot+=dt*11;s.u=u;
+if(Math.random()<.85)particles.push({x:s.x+(Math.random()-.5)*22,y:s.y+(Math.random()-.5)*22,vx:(Math.random()-.5)*40,vy:26,t:0,life:.38,color:"#ffe98a",r:4,shape:"star",rot:Math.random()*6.283,vr:6,grav:0});
+if(u>=1){if(P)P.starGlow=.75;burst(tx,ty,"#ffd84d",18,"star");burst(tx,ty,"#fff3b0",8,"dot");
+addRing(tx,ty,"#ffd84d",s.big);addFloater(s.label,tx,ty-92,"#ffd84d",s.big>1?40:30);return false}
+return true})}
+let P=null,E=null,teamP=[],teamE=[],proj=[],fightT=99,arena=null,over=false,bonus=null;
+const imgCache={};function img(src){if(!imgCache[src]){let i=new Image();i.src=src;imgCache[src]=i}return imgCache[src]}
+function startFight(last){bonus=null;over=false;fightT=99;proj=[];arena=ARENAS[run.step%5];
+teamP=run.mine.map((f,i)=>makeFighter(f,220,false));teamE=[makeFighter(run.opponents[run.step],740,true)];
+if(mode=="team"){let pool=FIGHTERS.filter(f=>f.id!=teamE[0].f.id);teamE.push(makeFighter(pool[Math.floor(Math.random()*pool.length)],740,true))}
+P=teamP[0];E=teamE[0];resetBoost();$("controls").classList.remove("bonus");$("tag").classList.toggle("hidden",mode!="team");
+$("hint").textContent="Arrows move, Space/▲ jump. F/; punch · D/L kick · hold S/K block · A/J special at meter 50. Press buttons together for combos — jump+kick, ▼+kick sweep, punch+kick power strike! Double-tap ◀ or ▶ to dash (boost refills)."+(mode=="team"?" Shift / TAG swaps your fighter — strike right after tagging for a Tag Strike.":"");
+$("msg").textContent=(last?"LAST FIGHT — ":"")+"FIGHT! "+arena[0];loop()}
+function startBonus(kind){P=makeFighter(run.mine[0],480,false);E=null;bonus={kind,t:20,score:0,items:[],spawn:0};arena=ARENAS[run.step%5];resetBoost();
+$("controls").classList.add("bonus");$("tag").classList.add("hidden");
+$("hint").textContent="🎯 Goal: score 7+ to clear the bonus and win a ⭐ star or a 🔥 Fire Chest with a random power boost (12+ wins both)! "+(kind=="bonus1"?"Punch or kick the crystal sprite targets! Move under one — its ring turns gold and it goes “!” when you are close enough — then PUNCH (F or ;) or KICK (D or L) to shatter it and its star flies to you. Jump+kick and punch+kick together work too! Double-tap ◀ or ▶ to dash between targets. BLOCK and SPECIAL rest this round.":"Move with the arrow keys to catch ★ stars — each star you catch spins over and lands on you! Double-tap ◀ or ▶ to dash fast while your boost lasts, so you can reach more stars! Dodge the red ◆ shards!");
+$("msg").textContent=kind=="bonus1"?"BONUS: Shatter the Axioms!":"BONUS: Gravity Drop!";loop()}
+function loop(){cancelAnimationFrame(raf);lastT=performance.now();raf=requestAnimationFrame(tick)}
+function tick(t){let dt=Math.min(.033,(t-lastT)/1000);lastT=t;if(!paused){animT+=dt;bonus?updateBonus(dt):updateFight(dt);
+updateStarAnims(dt);if(P&&P.starGlow>0)P.starGlow-=dt;shake=Math.max(0,shake-dt*26);
+rings=rings.filter(r=>{r.t+=dt;return r.t<.55});
+floaters=floaters.filter(f=>{f.t+=dt;f.y-=46*dt;return f.t<.95});
+particles=particles.filter(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.grav||0)*dt;p.rot=(p.rot||0)+(p.vr||0)*dt;return p.t<p.life});
+draw()}raf=requestAnimationFrame(tick)}
+function input(name){return keys[name]||hold[name]}
+function noteDir(d){lastDir=d}
+function dirInput(){let l=input("left"),r=input("right");return l&&r?lastDir:l?-1:r?1:0}
+/* Double-tap ◀◀ or ▶▶ (arrows or D-pad) to dash: fast while the blue
+   BOOST bar lasts; it drains as you dash and refills when you stop.
+   Works in fights and bonus rounds, so stars are easier to reach. */
+function tapDirection(d){noteDir(d);if(!P||paused||$("game").classList.contains("hidden"))return;
+let now=performance.now();
+if(lastTap.dir==d&&now-lastTap.t<320){lastTap={dir:0,t:0};
+if(boost>8&&!boostLock){dashing=true;dashDir=d;addFloater("DASH!",P.x,P.y-320,"#7ee7ff",26)}}
+else lastTap={dir:d,t:now}}
+function moveFighter(a,dir,dt,mul){a.x=Math.max(60,Math.min(900,a.x+dir*(120+a.s.speed*22)*(mul||1)*dt));if(dir)a.face=dir;if(a.y>=430&&a.poseT<=0)a.pose=dir?"walk":"idle"}
+function jump(a,pow){if(a.y>=430){a.vy=-(pow||720);a.pose="jump";a.poseT=.45}}
+/* Player movement, shared by fights and bonus rounds. Buttons held
+   together combine: block+jump dodges, crouch+jump leaps high, holding
+   ▼ in the air drops fast, and dashing drains the boost bar. */
+function playerMove(dt){let dir=dirInput(),grounded=P.y>=430;
+P.crouch=!bonus&&!!input("crouch")&&grounded;
+let wantBlock=!bonus&&!!input("block")&&P.blockLock<=0;
+if(dashing&&(dir!=dashDir||P.crouch||wantBlock))dashing=false;
+if(dashing&&dir){boost-=34*dt;
+particles.push({x:P.x-dashDir*34,y:P.y-30-Math.random()*190,vx:-dashDir*(130+Math.random()*130),vy:0,t:0,life:.35,color:"#7ee7ff",r:5});
+if(boost<=0){boost=0;dashing=false;boostLock=true;addFloater("BOOST EMPTY!",P.x,P.y-320,"#ff8a8a",24)}}
+else{boost=Math.min(100,boost+22*dt);if(boostLock&&boost>=30)boostLock=false}
+let jumpIn=!!input("jump"),jumpFresh=jumpIn&&!prevJump;prevJump=jumpIn;
+if(!bonus&&wantBlock&&grounded&&jumpFresh){jump(P);P.vx=-P.face*400;P.blockLock=.4;P.block=false;P.lowBlock=false;
+addFloater("DODGE!",P.x,P.y-320,"#cdbfff",26);return}
+P.block=wantBlock;P.lowBlock=P.block&&P.crouch;
+if(P.block){if(P.poseT<=0)P.pose="block";return}
+if(P.crouch){if(jumpFresh){jump(P,940);addFloater("HIGH JUMP!",P.x,P.y-320,"#7ee7ff",26)}
+else if(P.poseT<=0)P.pose="crouch";return}
+if(!grounded&&!bonus&&input("crouch"))P.vy=Math.max(P.vy,760);
+if(dir)moveFighter(P,dir,dt,dashing?2.3:1);else if(grounded&&P.poseT<=0)P.pose="idle";
+if(jumpIn)jump(P)}
+/* One attack engine for player and rival. variant is the combo flavour:
+   jump (air punch/kick), sweep, low, counter, lunge, retreat, dash,
+   power (punch+kick together), and special variants air/low/shield. */
+function attack(a,foe,type,variant,opts){opts=opts||{};
+if(a.dead||over||(a.cool>0&&!opts.ignoreCool))return false;
+let air=a.y<425,spd=10/(a.s.speed+4);
+if(type=="special"){
+if(a.meter<50){if(!a.ai)$("msg").textContent="Special needs 50 meter!";return false}
+a.meter-=50;a.pose="special";a.poseT=.5;a.cool=.8;
+let dmg=(4+a.s.fight*.55)*(a.ai?DIFF[difficulty].dmg:1);
+if(variant=="shield"){for(let i=0;i<18;i++){let an=i/18*6.283;
+particles.push({x:a.x,y:a.y-140,vx:Math.cos(an)*430,vy:Math.sin(an)*430,t:0,life:.4,color:a.f.color,r:6})}
+if(Math.abs(foe.x-a.x)<=195&&Math.abs(foe.y-a.y)<190)hit(foe,(3.5+a.s.fight*.3)*(a.ai?DIFF[difficulty].dmg:1),a,800);
+return true}
+let vx=a.face*(360+a.s.range*25+(variant=="low"?130:0)),sy=variant=="low"?a.y-55:a.y-150,vy=0;
+if(variant=="air"){let dist=Math.max(140,Math.abs(foe.x-a.x));vy=((foe.y-150)-sy)/(dist/Math.abs(vx))}
+proj.push({x:a.x+a.face*70,y:sy,vx,vy,from:a,dmg,color:a.f.color});return true}
+let range=(type=="kick"?105:78)+a.s.range*9,
+dmg=type=="kick"?2.8+a.s.fight*.45:2.2+a.s.fight*.36,
+cool=(type=="kick"?.7:.52)*spd,push=170,lunge=0;
+if(variant=="jump"){dmg*=type=="kick"?1.45:1.25;range+=type=="kick"?28:16;cool*=1.15;push=240;lunge=210}
+else if(variant=="sweep"){dmg*=1.3;range+=22;cool=.65*spd;push=430;lunge=110}
+else if(variant=="low"){dmg*=.9;range+=12;cool*=.8;push=130}
+else if(variant=="counter"){dmg*=type=="kick"?1.2:1.1;range+=8;push=type=="kick"?540:380;lunge=170}
+else if(variant=="lunge"){dmg*=1.15;range+=12;push=210;lunge=310}
+else if(variant=="retreat"){dmg*=1.05;push=210;lunge=-260}
+else if(variant=="dash"){dmg*=1.4;range+=18;push=330;lunge=480}
+else if(variant=="power"){dmg=4.2+a.s.fight*.52;range=112+a.s.range*9;cool=1.0*spd;push=480;lunge=210}
+if(a.ai)dmg*=DIFF[difficulty].dmg;
+dmg*=opts.dmgMul||1;
+a.pose=variant=="power"?"special":type;a.poseT=variant=="power"?.45:.32;a.cool=cool;
+if(lunge)a.vx=a.face*lunge;
+let vert=(air||variant=="jump")?220:150;
+if(Math.abs(foe.x-a.x)<=range&&Math.abs(foe.y-a.y)<vert)hit(foe,dmg,a,push);
+return true}
+/* Resolve what the player's buttons mean right now: whatever else is
+   held (jump, crouch, block, a direction, dashing) flavours the move.
+   Presses during cooldown are buffered briefly, so a button pressed a
+   moment early still activates its move. */
+function playerAttack(type,opts){opts=opts||{};
+if(bonus){bonusAttack(type);return}
+if(!P||!E||over||paused)return;
+if(P.cool>0&&!opts.ignoreCool){pending={type,t:performance.now()};return}
+let air=P.y<425,crouch=!!input("crouch")&&!air,
+block=!!input("block")&&!air&&P.blockLock<=0,dir=dirInput(),variant=null,name="";
+if(type=="power"){variant="power";name="POWER STRIKE!"}
+else if(type=="special"){variant=air?"air":crouch?"low":block?"shield":null;
+name=variant=="air"?"AIR SPECIAL!":variant=="low"?"LOW SPECIAL!":variant=="shield"?"SHIELD BURST!":""}
+else if(air){variant="jump";name=type=="kick"?"JUMP KICK!":"JUMP PUNCH!"}
+else if(crouch){variant=type=="kick"?"sweep":"low";name=type=="kick"?"SWEEP KICK!":"LOW PUNCH!"}
+else if(block){variant="counter";name="COUNTER!"}
+else if(dashing&&dashDir==P.face){variant="dash";name="DASH STRIKE!"}
+else if(dir&&dir==P.face)variant="lunge";
+else if(dir)variant="retreat";
+let dmgMul=opts.dmgMul||1;
+if(variant=="jump"&&dashing)dmgMul*=1.2;
+if(P.tagBoost>0&&type!="special"){dmgMul*=1.3;P.tagBoost=0;name="TAG STRIKE!"}
+if(attack(P,E,type=="power"?"kick":type,variant,{ignoreCool:opts.ignoreCool,dmgMul})){
+lastAtk={type,t:performance.now()};
+if(variant=="counter")P.blockLock=Math.max(P.blockLock,.3);
+if(name)addFloater(name,P.x,P.y-330)}}
+/* Punch + Kick pressed together (or one held, the other tapped) is the
+   Power Strike. If the first strike just landed, the second press
+   upgrades it straight away instead of being swallowed by cooldown. */
+function pressAttack(type){btnHeld[type]=(btnHeld[type]||0)+1;
+let now=performance.now();
+if(type=="punch"||type=="kick"){let other=type=="punch"?"kick":"punch";
+let chord=btnHeld[other]>0||now-(pressAt[other]||-9999)<180;
+pressAt[type]=now;
+if(chord){let upgrade=lastAtk&&(lastAtk.type=="punch"||lastAtk.type=="kick")&&now-lastAtk.t<230;
+playerAttack("power",upgrade?{ignoreCool:true,dmgMul:.55}:{});return}}
+pressAt[type]=now;playerAttack(type)}
+function releaseAttack(type){btnHeld[type]=Math.max(0,(btnHeld[type]||0)-1)}
+function hit(v,dmg,from,push){if(v.dead)return;push=push||170;
+/* Blocking really guards now: almost no chip damage and barely any
+   shove, so holding BLOCK is a safe way to weather a rush. */
+if(v.block){dmg*=v.lowBlock?.03:.06;push*=.16;v.pose="block"}else v.pose="hit";
+v.poseT=v.block?.16:.3;v.hp=Math.max(0,v.hp-dmg);v.meter=Math.min(100,v.meter+(v.block?12:8));from.meter=Math.min(100,from.meter+10);
+v.vx+=from.face*push;if(v.hp<=0)ko(v)}
+function ko(v){v.dead=true;v.pose="knockdown";v.poseT=99;
+if(v==P&&teamP.some(x=>!x.dead)){setTimeout(()=>tag(true),700);return}
+if(v==E&&teamE.some(x=>!x.dead)){setTimeout(()=>{E=teamE.find(x=>!x.dead);E.x=740;$("msg").textContent=E.f.name+" tags in!"},700);return}
+endFight(v==E)}
+function tag(auto){if(mode!="team"||over||bonus)return;let other=teamP.find(x=>x!=P&&!x.dead);if(!other)return;
+other.x=P.x;other.y=P.y;other.vy=P.vy;other.face=P.face;P=other;P.tagBoost=.45;$("msg").textContent=P.f.name+" tags in!"}
+function endFight(won){if(over)return;over=true;pending=null;dashing=false;$("msg").textContent=won?"K.O.! YOU WIN":"K.O.! YOU LOSE";
+if(won){P.pose="victory";P.poseT=99;run.wins++;
+/* the star you just earned flies down and is added to your fighter */
+let last=run.step==6;
+burst(P.x,P.y-230,"#ffd84d",last?34:16,"star");addRing(P.x,P.y-180,"#ffd84d",last?1.7:1.1);
+if(last){let rm=run.mode||mode,rd=run.difficulty||difficulty;
+let willComplete=!trophies.blackhole&&!trophyRecord(rm,rd)&&trophyCount()==9;
+flyStarToPlayer(480,46,willComplete?"🕳️ BLACK HOLE TROPHY!":`🏆 ${rm=="solo"?"SOLO":"TEAM"} ${rd.toUpperCase()} TROPHY!`,.15,1.9);flyStarToPlayer(300,70,"★",.4,1);flyStarToPlayer(660,70,"★",.55,1);
+burst(240,150,"#c9a7ff",18,"star");burst(720,150,"#7ee7ff",18,"star")}
+else flyStarToPlayer(480,52,"+1 ★ Star Point!",.2,1.25)}
+setTimeout(()=>between(won,won?1:0),won&&run.step==6?2100:1600)}
+function aiUpdate(dt){if(!E||E.dead||over)return;E.think-=dt*1000;let d=P.x-E.x,ad=Math.abs(d),dir=Math.sign(d),diff=DIFF[difficulty];
+if(E.y<425&&ad<140&&E.cool<=0&&Math.random()<dt*2.2*diff.ai)attack(E,P,"kick","jump");
+E.blockT-=dt;E.block=E.blockT>0;E.lowBlock=false;if(E.think<=0){E.think=diff.react*(0.7+Math.random()*.6);let r=Math.random();
+if(mode=="team"&&E.hp<28&&teamE.some(x=>x!=E&&!x.dead)&&r<.5){let o=teamE.find(x=>x!=E&&!x.dead);o.x=E.x;E=o;$("msg").textContent=E.f.name+" tags in!";return}
+if(ad>150){E.intent=dir;if(r<.12*diff.ai)jump(E);if(E.meter>=50&&r<.3*diff.ai)attack(E,P,"special",E.y<425?"air":null)}
+else{E.intent=r<.25?-dir:0;if(r<.42*diff.ai)attack(E,P,"punch");else if(r<.68*diff.ai)attack(E,P,"kick");else if(r<.85)E.blockT=.45;else if(E.meter>=50)attack(E,P,"special")}}
+if(E.intent)moveFighter(E,E.intent,dt);if(E.block&&E.poseT<=0){E.pose="block";E.poseT=.1}}
+function phys(a,dt){if(a.y<430||a.vy<0){a.y+=a.vy*dt;a.vy+=1900*dt;if(a.y>=430){a.y=430;a.vy=0;if(a.poseT<=0)a.pose="idle"}}
+if(a.vx){a.x=Math.max(60,Math.min(900,a.x+a.vx*dt));a.vx*=Math.exp(-(a.y>=430?7:1.6)*dt);if(Math.abs(a.vx)<4)a.vx=0}
+a.cool-=dt;a.blockLock-=dt;a.tagBoost-=dt;
+if(a.poseT>0&&a.poseT<90){a.poseT-=dt;if(a.poseT<=0&&!a.dead)a.pose=a.block?"block":a.crouch?"crouch":"idle"}}
+/* Body space: the two fighters always keep a gap, so one sprite can
+   never stand exactly on the other and hide the player. Attacks still
+   reach across the gap. */
+function separateFighters(){if(!P||!E||P.dead||E.dead)return;
+if(Math.abs(P.y-E.y)>130)return;
+let min=96,d=E.x-P.x;if(Math.abs(d)>=min)return;
+let dir=d==0?(P.face||1):Math.sign(d),push=(min-Math.abs(d))/2;
+P.x=Math.max(60,Math.min(900,P.x-dir*push));E.x=Math.max(60,Math.min(900,E.x+dir*push));
+d=E.x-P.x;if(Math.abs(d)<min){if(P.x<=60)E.x=Math.min(900,P.x+min*dir);else if(E.x>=900)P.x=Math.max(60,E.x-min*dir)}}
+function updateFight(dt){if(over){pending=null;return}fightT-=dt;if(fightT<=0){fightT=0;endFight(P.hp>=E.hp);return}
+playerMove(dt);aiUpdate(dt);phys(P,dt);phys(E,dt);separateFighters();
+proj=proj.filter(p=>{p.x+=p.vx*dt;p.y+=(p.vy||0)*dt;let foe=p.from==P?E:P;
+if(Math.abs(p.x-foe.x)<55&&p.y>foe.y-310&&p.y<foe.y+10){hit(foe,p.dmg,p.from,220);return false}return p.x>0&&p.x<960});
+if(pending){if(performance.now()-pending.t>300)pending=null;
+else if(P.cool<=0){let t=pending.type;pending=null;playerAttack(t)}}
+P.face=E.x>=P.x?1:-1;E.face=P.x>=E.x?1:-1;updateHud()}
+function updateBonus(dt){bonus.t-=dt;bonus.spawn-=dt;
+playerMove(dt);phys(P,dt);updateBoost();
+if(bonus.t>0&&bonus.spawn<=0){bonus.spawn=bonus.kind=="bonus1"?.9:.55;
+if(bonus.kind=="bonus1"){let bx=110+Math.random()*740,by=165+Math.random()*195;
+bonus.items.push({x:bx,y:by,bx,by,hp:1,type:"mono",born:animT,phase:Math.random()*6.283})}
+else bonus.items.push({x:60+Math.random()*840,y:-20,vy:170+Math.random()*170,type:Math.random()<.72?"star":"shard",born:animT,phase:Math.random()*6.283,rot:Math.random()*6.283,spin:(Math.random()<.5?-1:1)*(1.6+Math.random()*1.8),trail:0})}
+bonus.items=bonus.items.filter(it=>{
+if(bonus.kind=="bonus1"){/* sprite targets bob, sway and drift, watching you */
+it.x=it.bx+Math.sin(animT*.9+it.phase)*26;it.y=it.by+Math.sin(animT*1.7+it.phase)*17;return true}
+it.y+=it.vy*dt;it.rot+=it.spin*dt;it.x+=Math.sin(animT*3+it.phase)*(it.type=="star"?26:10)*dt;
+it.trail-=dt;if(it.trail<=0){it.trail=.07;
+particles.push({x:it.x+(Math.random()-.5)*16,y:it.y-14,vx:0,vy:-24,t:0,life:.42,color:it.type=="star"?"#ffe98a":"#ff7a8a",r:it.type=="star"?4.5:3.5,shape:it.type=="star"?"star":"dot",rot:Math.random()*6.283,vr:5,grav:0})}
+if(bonus.t>0&&Math.abs(it.x-P.x)<60&&it.y>P.y-230&&it.y<P.y){
+if(it.type=="star"){bonus.score++;bonus.streak=(bonus.streak||0)+1;
+flyStarToPlayer(it.x,it.y,"+1 ★");
+$("msg").textContent="★ "+bonus.score;
+if(bonus.streak==3||bonus.streak==5||bonus.streak==8)addFloater("STAR STREAK ×"+bonus.streak+"!",480,120,"#ffe98a",34)}
+else{bonus.score=Math.max(0,bonus.score-2);bonus.streak=0;P.pose="hit";P.poseT=.3;shake=9;
+burst(it.x,it.y,"#ff3b57",16,"shard");addRing(P.x,P.y-150,"#ff3b57",1.1);
+addFloater("-2 ◆",P.x,P.y-320,"#ff8a8a",30);$("msg").textContent="◆ Ouch! "+bonus.score}
+return false}
+if(it.y>=500){/* missed: a little splat on the floor */
+if(it.type=="star"){bonus.streak=0;burst(it.x,492,"#ffd84d",7,"star");addRing(it.x,492,"#ffd84d",.55)}
+else burst(it.x,492,"#ff3b57",7,"shard");return false}
+return true});
+$("timer").textContent=Math.max(0,Math.ceil(bonus.t));$("pName").textContent=P.f.name;$("eName").textContent=bonus.kind=="bonus1"?"Shatter the Axioms":"Gravity Drop";
+$("pHp").style.width="100%";$("eHp").style.width=Math.max(0,bonus.t/20*100)+"%";$("stageInfo").textContent="Score "+bonus.score+" / Goal 7";
+if(bonus.score>=7&&!bonus.goalHit){bonus.goalHit=true;addFloater("🎯 GOAL CLEAR! ⭐ or 🔥 Fire Chest!",480,118,"#ffe98a",34);burst(P.x,P.y-260,"#ffd84d",22,"star")}$("pMeter").textContent="Arrows move · double-tap ◀▶ dash · F/; punch · D/L kick";
+/* let the last caught stars finish flying onto the player first */
+if(bonus.t<=0&&!bonus.done&&!(starAnims.length&&bonus.t>-1.15)){bonus.done=true;
+let pts=bonus.score>=12?3:bonus.score>=7?2:bonus.score>=3?1:0,note="Bonus score "+bonus.score;
+if(bonus.score>=7){/* goal cleared: a ⭐ star or a random power boost — 12+ wins both */
+let boost=bonus.score>=12||Math.random()<.5,star=bonus.score>=12||!boost;
+if(star){pts++;note+=" — 🎯 goal cleared: ⭐ bonus star!"}
+if(boost){let f=run.mine[Math.floor(Math.random()*run.mine.length)],
+k=["fight","range","speed"][Math.floor(Math.random()*3)];
+build[f.id]=build[f.id]||{};build[f.id][k]=(build[f.id][k]||0)+1;
+try{localStorage.setItem("axiomBreakBuild",JSON.stringify(build))}catch(e){}
+lastChest={fighter:f.name,stat:k,value:stats(f)[k],color:f.color};
+note+=(star?" Plus a":" — 🎯 goal cleared:")+" 🔥 Fire Chest opened — random power boost: "+f.name+" +1 "+k+" (now "+stats(f)[k]+"), saved for good!"}}
+between(true,pts,note)}}
+function bonusAttack(type){if(!bonus)return;
+P.pose=type=="kick"?"kick":"punch";P.poseT=.3;
+if(bonus.kind!="bonus1"){/* star bonus: a cheerful swing while you catch */
+for(let i=0;i<6;i++)particles.push({x:P.x+P.face*(52+i*13),y:P.y-(type=="kick"?95:175)+(i-2.5)*13,vx:P.face*170,vy:(i-2.5)*34,t:0,life:.26,color:"#ffe98a",r:4,shape:"star",rot:Math.random()*6.283,vr:7,grav:0});
+return}
+let n=type=="power"?2:1;
+let near=bonus.items.filter(i=>Math.abs(i.x-P.x)<160&&Math.abs(i.y-(P.y-140))<185)
+.sort((a,b)=>Math.abs(a.x-P.x)-Math.abs(b.x-P.x)).slice(0,n);
+/* swing arc in front of the fist/foot, hit or miss */
+for(let i=0;i<7;i++)particles.push({x:P.x+P.face*(52+i*13),y:P.y-(type=="kick"?95:175)+(i-3)*13,vx:P.face*190,vy:(i-3)*36,t:0,life:.26,color:"#cdbfff",r:4.5,shape:"dot",grav:0});
+if(near.length){bonus.items=bonus.items.filter(x=>!near.includes(x));bonus.score+=near.length;
+near.forEach((it,i)=>{/* target shatters into crystal pieces and its star flies to you */
+burst(it.x,it.y,"#a06bff",20,"shard");burst(it.x,it.y,"#e6dcff",8,"dot");
+addRing(it.x,it.y,"#c9a7ff",1.25);flyStarToPlayer(it.x,it.y,"+1 ★",i*.16)});
+shake=Math.max(shake,4);
+$("msg").textContent="💥 Shattered! "+bonus.score;
+addFloater(type=="kick"?"KICK!":"PUNCH!",P.x,P.y-330,"#cdbfff",24);
+if(type=="power")addFloater("POWER STRIKE!",P.x,P.y-368,"#ffd84d",26)}}
+function updateHud(){$("timer").textContent=Math.ceil(fightT);$("pName").textContent=P.f.name+(mode=="team"?" ("+teamP.filter(x=>!x.dead).length+" left)":"");
+$("eName").textContent=E.f.name;$("pHp").style.width=P.hp+"%";$("eHp").style.width=E.hp+"%";
+$("pMeter").textContent=P.meter>=50?"✨ SPECIAL ready — press A or J !":"Special meter "+Math.floor(P.meter)+" / 50 to unlock SPECIAL (A or J)";
+$("special").classList.toggle("notready",P.meter<50);updateBoost();$("stageInfo").textContent=`${arena[0]} · Step ${run.step+1}/7 · ${difficulty}`}
+let pendingPoints=0,lastChest=null;
+function between(won,points,note){cancelAnimationFrame(raf);
+let last=run.step==6;
+/* bank the points straight away (once per step) so they survive losing,
+   quitting or closing the game — they are there next time you play */
+if(run.awardedStep!==run.step){run.awardedStep=run.step;pendingPoints=points;earnPoints(points)}
+else pendingPoints=0;
+let award=null;
+if(won&&last){ultimateStar=run.mine.map(f=>f.name).join(" & ");
+if(!run.trophyAward)run.trophyAward=awardModeTrophy(run.mode||mode,ultimateStar,run.difficulty||difficulty,run.mine.map(f=>f.id));
+award=run.trophyAward;saveStar()}
+show("between");renderResultArt(won,won&&last,note);renderStarAward(pendingPoints,won&&last,award);renderChest(note&&note.includes("Fire Chest")?lastChest:null);if(!note||!note.includes("Fire Chest"))lastChest=null;
+$("betweenTitle").textContent=!won?"Defeated":last?(award&&award.completedNow?"🕳️ UNIVERSE BLACK HOLE TROPHY!":
+award&&!award.isNew?`🏆 ${(run.mode||mode)=="team"?"TEAM":"SOLO"} ${(award.difficulty||"").toUpperCase()} TROPHY WON AGAIN!`:
+`🏆 ${(run.mode||mode)=="team"?"TEAM":"SOLO"} ${award?(award.difficulty||"").toUpperCase()+" ":""}TROPHY COLLECTED!`):"Victory!";
+$("betweenText").innerHTML=(note?note+". ":"")+
+(won&&last&&award?(award.completedNow?`🕳️ <b>${run.mine.map(f=>f.name).join(" & ")}</b> won the full <b>${TROPHIES[award.kind].modeName}</b> mode on <b>${award.difficulty}</b> and collected the <b>${trophyName(award.kind,award.difficulty)}</b> — that is <b>all 10 trophies</b>, so they merge into the <b>Universe Black Hole Trophy</b>! Every trophy is saved in your Trophy Cabinet on the title screen. `
+:`🏆 <b>${run.mine.map(f=>f.name).join(" & ")}</b> won the full <b>${TROPHIES[award.kind].modeName}</b> mode on <b>${award.difficulty}</b> and ${award.isNew?"collected":"won again"} the <b>${trophyName(award.kind,award.difficulty)}</b>! You now have <b>${award.count} of 10</b> trophies in your Trophy Cabinet (${award.modeCount} of 5 ${award.kind=="solo"?"Solo":"Team"}). `+
+(award.blackHoleOwned?`🕳️ The Universe Black Hole Trophy is already yours! `:
+`Collect <b>all 10 trophies</b> to win the Universe Black Hole Trophy — still to go: <b>${award.remaining.join(", ")}</b>. `)):"")+
+(won?`You earned ${pendingPoints} ⭐ point${pendingPoints==1?"":"s"}. `:"The ladder ends here — but nothing is lost. ")+
+`Saved Star Points bank: <b>${starBank}</b>. `+
+(starBank>0?`Spend them now on ${run.mine.map(f=>f.name).join(" / ")}, or keep them — unspent points stay saved for next time you play.`:`Play again to earn more points — every point is saved for next time.`);
+$("nextBtn").textContent=!won||last?"Play Again":"Continue ▶";renderBuild()}
+/* 🎨 Victory / Defeat art panel: a space-nature painting of the result —
+   the arena under an aurora, a ringed planet with a little sprout, glowing
+   cosmic vines and drifting spores. The winner dances, the fallen fighter
+   rests with dizzy stars, and the whole panel loops until the player picks
+   Continue, Play Again or Title. */
+function raVine(){let leaves="";
+[[26,150,-38],[16,112,-52],[34,86,30],[20,54,-46],[42,34,36],[58,16,52]].forEach((l,i)=>{
+leaves+=`<ellipse cx="${l[0]}" cy="${l[1]}" rx="${17-i}" ry="8" transform="rotate(${l[2]} ${l[0]} ${l[1]})" fill="${i%2?"#2fd68a":"#57e6a9"}" opacity="${.92-i*.06}"/>`});
+return `<svg viewBox="0 0 110 175" aria-hidden="true"><path d="M14 175 C 6 120, 30 92, 24 52 C 20 28, 36 12, 62 4" fill="none" stroke="#1e9e6a" stroke-width="6" stroke-linecap="round"/>`+
+`<path d="M14 175 C 34 140, 62 132, 84 104" fill="none" stroke="#177a52" stroke-width="5" stroke-linecap="round"/>`+leaves+
+`<circle cx="70" cy="96" r="5" fill="#ffd84d"/><circle cx="44" cy="62" r="4" fill="#ffc7dd"/><circle cx="86" cy="128" r="4.5" fill="#9fd8ff"/>`+
+`<path d="M62 4 l3.5 8 8 1 -6 5.5 1.8 8 -7.3-4.4 -7.3 4.4 1.8-8 -6-5.5 8-1z" fill="#ffe98a"/></svg>`}
+function raPlanet(){return `<svg viewBox="0 0 180 150" aria-hidden="true"><defs>
+<radialGradient id="raPlanetG" cx=".35" cy=".3" r=".95"><stop offset="0" stop-color="#b8ffd9"/><stop offset=".45" stop-color="#3fd0c9"/><stop offset="1" stop-color="#2456c9"/></radialGradient></defs>
+<ellipse cx="90" cy="86" rx="84" ry="21" fill="none" stroke="#ffd84d" stroke-width="6" opacity=".85" transform="rotate(-13 90 86)"/>
+<circle cx="90" cy="80" r="46" fill="url(#raPlanetG)"/>
+<path d="M58 62 q16-14 34-6 q-8 12-24 12 q-12 0-10-6z" fill="#2fd68a" opacity=".85"/>
+<path d="M96 102 q18-8 30 2 q-10 12-26 8 q-10-3-4-10z" fill="#57e6a9" opacity=".8"/>
+<path d="M90 36 C 88 24, 82 18, 72 14 M90 36 C 92 22, 100 15, 112 12" fill="none" stroke="#2fd68a" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="68" cy="13" rx="13" ry="6.5" transform="rotate(-28 68 13)" fill="#57e6a9"/>
+<ellipse cx="116" cy="11" rx="13" ry="6.5" transform="rotate(24 116 11)" fill="#2fd68a"/>
+<path d="M90 38 l3 7 7.5.8 -5.6 5 1.7 7.4 -6.6-4 -6.6 4 1.7-7.4 -5.6-5 7.5-.8z" fill="#ffe98a" transform="translate(0,-16)"/>
+<ellipse cx="90" cy="86" rx="84" ry="21" fill="none" stroke="#ffe98a" stroke-width="3" stroke-dasharray="10 14" opacity=".9" transform="rotate(-13 90 86)"/></svg>`}
+function renderResultArt(won,ultimate,note){let box=$("resultArt");if(!box||!run)return;
+let ar=arena||ARENAS[run.step%5],opp=run.opponents?run.opponents[run.step]:null;
+let mine=run.mine.map(f=>f.name).join(" & "),kind=ultimate?"champion":won?"victory":"defeat";
+let banner=ultimate?"👑 CHAMPION!":note?"⭐ BONUS CLEAR!":won?"★ VICTORY! ★":"DEFEATED";
+let caption=ultimate?`${mine} — champions of the ${ar[0]}!`
+:note?`Bonus clear in the ${ar[0]} — starlight gathered! 🌿`
+:won?`${mine} win${run.mine.length>1?"":"s"}${opp?" over "+opp.name:""} in the ${ar[0]}!`
+:`${mine} fell${opp?" to "+opp.name:""} in the ${ar[0]} — rest among the stars, then try again. 🌙`;
+let heroes=run.mine.map((f,i)=>won
+?`<img class="ra-fighter ra-hero${i?" second":""}" src="assets/${f.id}-victory.webp" alt="${f.name} celebrating in a victory pose">`
+:`<img class="ra-fighter ra-fallen hero" src="assets/${f.id}-knockdown.webp" alt="${f.name} resting after the fight">`).join("");
+let rival=opp&&!note?(won
+?`<img class="ra-fighter ra-fallen rival" src="assets/${opp.id}-knockdown.webp" alt="${opp.name} defeated">`
+:`<img class="ra-fighter ra-rival-win" src="assets/${opp.id}-victory.webp" alt="${opp.name} celebrating">`):"";
+let dizzy=opp&&!note?`<span class="ra-dizzy ${won?"rival":"hero"}" aria-hidden="true"><i>★</i><i>✦</i><i>★</i></span>`:"";
+let spores=Array.from({length:16},(_,i)=>{let s=4+(i*7)%7;
+return `<span class="ra-spore" style="left:${(i*61)%96+2}%;width:${s}px;height:${s}px;background:${["#b8ffd9","#ffe98a","#ffc7dd","#9fd8ff"][i%4]};box-shadow:0 0 10px ${["#57e6a9","#ffd84d","#ff9ac4","#7ee7ff"][i%4]};--drift:${((i*37)%70)-35}px;animation-duration:${6+(i%6)*1.4}s;animation-delay:-${(i*1.37)%9}s"></span>`}).join("");
+let petals=Array.from({length:12},(_,i)=>`<span class="ra-petal" style="left:${(i*83)%94+3}%;font-size:${13+(i*5)%13}px;--drift:${((i*43)%90)-45}px;animation-duration:${7+(i%5)*1.6}s;animation-delay:-${(i*1.73)%10}s">${i%3?"❀":"✿"}</span>`).join("");
+box.innerHTML=`<div class="result-art ${kind}" role="img" aria-label="${banner.replace(/[^A-Za-z ]/g,"").trim()} — ${caption}">`+
+`<img class="ra-bg" src="assets/${ar[1]}.webp" alt="">`+
+`<span class="ra-shade" aria-hidden="true"></span><span class="ra-aurora" aria-hidden="true"></span><span class="ra-stars" aria-hidden="true"></span>`+
+`<span class="ra-planet" aria-hidden="true">${raPlanet()}</span><span class="ra-rays" aria-hidden="true"></span><span class="ra-ground" aria-hidden="true"></span>`+
+heroes+rival+dizzy+spores+petals+
+`<span class="ra-vine left" aria-hidden="true">${raVine()}</span><span class="ra-vine right" aria-hidden="true">${raVine()}</span>`+
+`<span class="ra-tag">🌿 ${(run.mode||mode)=="team"?"Team":"Solo"} · ${run.difficulty||difficulty}</span>`+
+`<span class="ra-banner">${banner}</span><span class="ra-caption">${caption}</span></div>`}
+/* ⭐ The star(s) you just earned drop in, spin, and land on your fighter */
+function renderStarAward(points,ultimate,award){let box=$("starAward");if(!box)return;
+box.classList.toggle("champion",!!ultimate);
+if(!points&&!ultimate){box.innerHTML="";return}
+let n=ultimate?1:Math.min(points,3),sparks=[[-58,-46],[58,-46],[-66,18],[66,18],[0,-72]];
+/* end champion win: big victory sprites with crowns, falling star
+   confetti, and the fallen final rival's knockdown sprite beside them */
+let confetti=ultimate?Array.from({length:18},(_,i)=>`<span class="confetti-star" style="left:${(i*53)%96+2}%;font-size:${15+(i*7)%20}px;animation-delay:${(i*.14).toFixed(2)}s;animation-duration:${2.2+(i%5)*.35}s">${i%3?"★":"✦"}</span>`).join(""):"";
+let opp=ultimate&&run.opponents?run.opponents[6]:null;
+let fallen=opp?`<span class="award-fighter fallen"><img src="assets/${opp.id}-knockdown.webp" alt=""><b>${opp.name} — defeated</b></span>`:"";
+let stage="";
+if(ultimate&&award){
+if(award.completedNow){
+let suck=Array.from({length:12},(_,i)=>{let an=i/12*6.283;
+return `<span class="suck-star" style="--sx:${Math.round(Math.cos(an)*(150+(i%3)*46))}px;--sy:${Math.round(Math.sin(an)*(92+(i%4)*26))}px;font-size:${17+(i*7)%17}px;animation-delay:${(0.55+i*.07).toFixed(2)}s">${i%3?"★":"✦"}</span>`}).join("");
+stage=`<div class="trophy-stage grand"><span class="rays" aria-hidden="true"></span>`+
+`<span class="merge-trophy from-left">${trophySVG("solo")}</span><span class="merge-trophy from-right">${trophySVG("team")}</span>`+suck+
+`<span class="award-trophy grand">${trophySVG("blackhole")}</span>`+
+`<span class="new-badge grand">🕳️ UNIVERSE BLACK HOLE TROPHY!</span></div>`}
+else stage=`<div class="trophy-stage"><span class="rays" aria-hidden="true"></span>`+
+`<span class="award-trophy">${trophySVG(award.kind)}</span>`+
+(award.blackHoleOwned?`<span class="award-trophy side">${trophySVG("blackhole")}</span>`:"")+
+(award.isNew?`<span class="new-badge">🏆 TROPHY COLLECTED!</span>`:"")+`</div>`}
+box.innerHTML=confetti+stage+run.mine.map((f,fi)=>{let dir=run.mine.length>1&&fi==0?-1:1;return `<span class="award-fighter"><img src="assets/${f.id}-victory.webp" alt="">`+
+(ultimate?`<span class="award-crown">👑</span>`:"")+
+Array.from({length:n},(_,i)=>`<span class="award-star${ultimate?" ultimate":""}" style="left:calc(50% + ${dir*(70+(i-(n-1)/2)*38)}px);animation-delay:${(i*.38).toFixed(2)}s">★</span>`).join("")+
+sparks.map((s,i)=>`<span class="award-spark" style="left:calc(50% + ${dir*70}px);--sx:${s[0]}px;--sy:${s[1]}px;animation-delay:${((n-1)*.38+i*.05).toFixed(2)}s">✦</span>`).join("")+
+`<b style="color:${f.color}">${f.name}${ultimate?" — 🏆 TROPHY WINNER":""}</b></span>`}).join("")+fallen+
+`<div class="award-label" style="animation-delay:${(ultimate?1.35:(n-1)*.38+.55).toFixed(2)}s">${ultimate&&award?(award.completedNow?"🕳️ All 10 trophies collected — the Universe Black Hole Trophy is yours!":`🏆 ${trophyName(award.kind,award.difficulty)} ${award.isNew?"collected":"won again"} — ${award.count} of 10 trophies!`):ultimate?"👑 CHAMPION!":`+${points} ⭐ Star Point${points==1?"":"s"} added to ${run.mine.map(f=>f.name).join(" & ")}!`}</div>`}
+/* 🔥 Fire Chest sprite: completing the bonus goal drops a chest in,
+   its lid bursts open with flames, and the random power boost —
+   +1 Fight, Range or Speed — rises out of the fire. */
+function fireChestSVG(stat){let icon={fight:"💪",range:"🎯",speed:"💨"}[stat]||"⭐";
+return `<svg class="chest-svg" viewBox="0 0 220 170" role="img" aria-label="Fire Chest opening">
+<defs><linearGradient id="chestWood" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#a8542a"/><stop offset=".55" stop-color="#7c3a1c"/><stop offset="1" stop-color="#55260f"/></linearGradient>
+<linearGradient id="chestFire" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#ff5a1f"/><stop offset=".55" stop-color="#ff9a2a"/><stop offset="1" stop-color="#ffd84d"/></linearGradient>
+<radialGradient id="chestGlow" cx=".5" cy=".55" r=".55">
+<stop offset="0" stop-color="#ffb03a" stop-opacity=".85"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient></defs>
+<ellipse class="chest-glow" cx="110" cy="92" rx="104" ry="74" fill="url(#chestGlow)"/>
+<g class="chest-flames" aria-hidden="true">
+<path class="flame f1" d="M62 92 C48 66 62 50 58 28 C74 44 84 58 76 92 Z" fill="url(#chestFire)"/>
+<path class="flame f2" d="M104 90 C92 58 110 40 106 12 C126 34 132 58 120 90 Z" fill="url(#chestFire)"/>
+<path class="flame f3" d="M146 92 C134 68 148 52 144 32 C160 48 168 64 158 92 Z" fill="url(#chestFire)"/>
+<path class="flame f4" d="M84 92 C76 74 86 62 84 48 C96 60 100 74 94 92 Z" fill="#ffe98a"/>
+<path class="flame f5" d="M128 92 C120 74 130 62 128 48 C140 60 144 74 138 92 Z" fill="#ffe98a"/></g>
+<g class="chest-sparks" aria-hidden="true" fill="#ffd84d">
+<circle class="spark s1" cx="52" cy="70" r="4"/><circle class="spark s2" cx="168" cy="64" r="4.5"/>
+<circle class="spark s3" cx="110" cy="34" r="4"/><circle class="spark s4" cx="76" cy="44" r="3.2"/>
+<circle class="spark s5" cx="146" cy="42" r="3.2"/></g>
+<text class="chest-boost-icon" x="110" y="50" text-anchor="middle" font-size="44">${icon}</text>
+<g class="chest-lid">
+<path d="M34 96 L34 74 C34 52 68 40 110 40 C152 40 186 52 186 74 L186 96 Z" fill="url(#chestWood)" stroke="#3a1c08" stroke-width="4"/>
+<path d="M34 84 L186 84" stroke="#3a1c08" stroke-width="4"/>
+<rect x="98" y="40" width="24" height="56" fill="#c92a2a" stroke="#7c1616" stroke-width="3"/>
+<circle cx="110" cy="58" r="7" fill="#ffd84d" stroke="#b97a00" stroke-width="3"/></g>
+<g class="chest-base">
+<rect x="34" y="96" width="152" height="54" rx="8" fill="url(#chestWood)" stroke="#3a1c08" stroke-width="4"/>
+<path d="M34 114 L186 114 M34 132 L186 132" stroke="#3a1c08" stroke-width="3" opacity=".65"/>
+<rect x="98" y="96" width="24" height="54" fill="#c92a2a" stroke="#7c1616" stroke-width="3"/>
+<rect x="34" y="96" width="152" height="10" fill="#ffd84d" opacity=".9"/>
+<circle cx="110" cy="104" r="10" fill="#ffd84d" stroke="#b97a00" stroke-width="3.5"/>
+<rect x="106.5" y="103" width="7" height="10" rx="3" fill="#7c4a00"/>
+<circle cx="48" cy="140" r="4" fill="#ffd84d"/><circle cx="172" cy="140" r="4" fill="#ffd84d"/></g>
+</svg>`}
+function renderChest(chest){let box=$("chestAward");if(!box)return;
+if(!chest){box.innerHTML="";return}
+let label=chest.stat[0].toUpperCase()+chest.stat.slice(1);
+box.innerHTML=`<div class="fire-chest">${fireChestSVG(chest.stat)}`+
+`<div class="chest-label">🔥 Fire Chest opened!<br><b style="color:${chest.color}">${chest.fighter}</b> +1 ${label} <span>(now ${chest.value})</span></div></div>`}
+function renderBuild(){$("buildBtns").innerHTML=starBank>0?run.mine.map(f=>{let s=stats(f);
+return ["fight","range","speed"].map(k=>`<button data-build="${f.id}:${k}">${run.mine.length>1?f.name+" ":""}+1 ${k} (${s[k]})</button>`).join("")}).join(""):"";
+document.querySelectorAll("[data-build]").forEach(b=>b.onclick=()=>{let[id,k]=b.dataset.build.split(":");
+let f=FIGHTERS.find(x=>x.id==id);
+if(spendPoint(f,k)){renderBuild();
+$("betweenText").innerHTML=`${f.name} +1 ${k} — built up and saved! ✓ Saved Star Points bank: <b>${starBank}</b>.`+
+(starBank>0?" Spend more, or keep them saved for next time.":"")}})}
+$("nextBtn").onclick=()=>{if($("betweenTitle").textContent.includes("Defeated")||run.step==6){
+/* Play Again is a rematch, not a trip back to the title: same
+   fighter(s), mode and difficulty, a fresh ladder from step 1. */
+mode=run.mode||mode;difficulty=run.difficulty||difficulty;picks=run.mine.map(f=>f.id);startRun();return}
+run.step++;nextStep()};
+$("quitBtn").onclick=()=>show("title");$("pauseBtn").onclick=()=>{paused=!paused;$("pauseBtn").textContent=paused?"▶ Resume":"❚❚ Pause";$("msg").textContent=paused?"Paused":""};
+$("restartBtn").onclick=()=>nextStep();
+function drawFighter(a){let im=img(`assets/${a.f.id}-${a.pose}.webp`);if(!im.complete||!im.naturalWidth)im=img(`assets/${a.f.id}-idle.webp`);
+/* sprites are cut to one scale (idle fighter = 400px tall, feet at the bottom),
+   so every pose draws at the same scale — no stretching, crouch stays low */
+let s=.75;if(im.naturalWidth*s>400)s=400/im.naturalWidth;
+let w=im.naturalWidth*s,h=im.naturalHeight*s;
+ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(a.x,438,Math.max(34,w*.3),12,0,0,7);ctx.fill();
+/* golden glow + orbiting stars for a moment after a star lands on you */
+if(a.starGlow>0){let g=Math.min(1,a.starGlow/.75);
+ctx.save();ctx.globalAlpha=.55*g;ctx.fillStyle="#ffd84d";ctx.shadowColor="#ffb03a";ctx.shadowBlur=46;
+ctx.beginPath();ctx.ellipse(a.x,a.y-h*.48,Math.max(58,w*.42),h*.52,0,0,7);ctx.fill();ctx.restore();
+ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#ffe98a";ctx.shadowColor="#ffb03a";ctx.shadowBlur=14;
+for(let i=0;i<5;i++){let an=animT*5.2+i*1.257;ctx.font=(20+7*Math.sin(animT*7+i))+"px Arial";
+ctx.globalAlpha=g;ctx.fillText("★",a.x+Math.cos(an)*74,a.y-h*.55+Math.sin(an)*h*.34)}
+ctx.restore()}
+ctx.save();ctx.translate(a.x,a.y);ctx.scale(a.face,1);ctx.shadowColor=a.starGlow>0?"#ffd84d":a.f.color;ctx.shadowBlur=a.starGlow>0?34:18;
+if(im.complete&&im.naturalWidth)ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()}
+/* Bonus-round sprite target: a floating axiom-crystal character with a
+   spinning target ring. It watches you, waves its little arms, and its
+   ring turns gold (with a "!") when you are close enough to punch/kick it. */
+function drawTarget(it){let age=animT-(it.born||0),pop=age<.35?1+2.2*Math.pow(age/.35-1,3)+1.2*Math.pow(age/.35-1,2):1;
+let inRange=P&&Math.abs(it.x-P.x)<160&&Math.abs(it.y-(P.y-140))<185;
+let look=P?Math.max(-1,Math.min(1,(P.x-it.x)/220)):0;
+ctx.save();ctx.translate(it.x,it.y);ctx.scale(Math.max(.05,pop),Math.max(.05,pop));
+ctx.rotate(Math.sin(animT*2.1+it.phase)*.07+(inRange?Math.sin(animT*26)*.035:0));
+/* spinning dashed target ring + crosshair ticks */
+ctx.save();ctx.rotate(animT*1.6+it.phase);ctx.strokeStyle=inRange?"#ffd84d":"#a06bff";
+ctx.lineWidth=inRange?4.5:3;ctx.setLineDash([11,8]);ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=inRange?18:8;
+ctx.beginPath();ctx.arc(0,0,60,0,7);ctx.stroke();ctx.setLineDash([]);
+for(let i=0;i<4;i++){let an=i*Math.PI/2;ctx.beginPath();
+ctx.moveTo(Math.cos(an)*50,Math.sin(an)*50);ctx.lineTo(Math.cos(an)*72,Math.sin(an)*72);ctx.stroke()}
+ctx.restore();
+/* little waving arms */
+ctx.strokeStyle="#8b6fe8";ctx.lineWidth=9;ctx.lineCap="round";
+[-1,1].forEach(side=>{let wave=Math.sin(animT*5+it.phase+(side>0?0:Math.PI))*13;
+ctx.beginPath();ctx.moveTo(side*27,4);ctx.quadraticCurveTo(side*52,-6+wave,side*58,-26+wave);ctx.stroke();
+ctx.fillStyle="#c9a7ff";ctx.beginPath();ctx.arc(side*58,-28+wave,9,0,7);ctx.fill()});
+/* crystal body */
+let grad=ctx.createLinearGradient(0,-66,0,66);grad.addColorStop(0,inRange?"#6b3fd4":"#4a2a8f");grad.addColorStop(1,"#170b36");
+ctx.shadowColor=inRange?"#ffd84d":"#7b2ff7";ctx.shadowBlur=inRange?30:17;
+ctx.beginPath();ctx.moveTo(0,-66);ctx.lineTo(35,-30);ctx.lineTo(27,40);ctx.lineTo(0,66);ctx.lineTo(-27,40);ctx.lineTo(-35,-30);ctx.closePath();
+ctx.fillStyle=grad;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle="#c9a7ff";ctx.lineWidth=3;ctx.stroke();
+/* facets */
+ctx.strokeStyle="rgba(201,167,255,.5)";ctx.lineWidth=2;
+[[0,-66,0,66],[-35,-30,27,40],[35,-30,-27,40],[-35,-30,35,-30]].forEach(l=>{ctx.beginPath();ctx.moveTo(l[0],l[1]);ctx.lineTo(l[2],l[3]);ctx.stroke()});
+/* pulsing core */
+let core=13+3.5*Math.sin(animT*5+it.phase);
+ctx.save();ctx.translate(0,22);ctx.rotate(Math.PI/4);ctx.fillStyle=inRange?"#ffd84d":"#ff5ad2";
+ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=18;ctx.fillRect(-core/1.4,-core/1.4,core*1.42,core*1.42);ctx.restore();
+/* eyes that follow the player, wide when you are in range */
+[-13,13].forEach(ex=>{ctx.fillStyle="#fff";ctx.beginPath();ctx.ellipse(ex,-22,inRange?10:8.5,inRange?12:10,0,0,7);ctx.fill();
+ctx.fillStyle="#170b36";ctx.beginPath();ctx.arc(ex+look*4,-21,inRange?3.4:4.4,0,7);ctx.fill()});
+/* mouth: determined, then a worried "o" in range */
+ctx.strokeStyle="#e6dcff";ctx.lineWidth=3.4;ctx.beginPath();
+if(inRange)ctx.arc(0,-2,6,0,7);else{ctx.moveTo(-9,1);ctx.lineTo(9,1)}ctx.stroke();
+ctx.restore();
+if(inRange){ctx.save();ctx.font="900 34px Arial";ctx.textAlign="center";ctx.fillStyle="#ffd84d";
+ctx.shadowColor="#ffb03a";ctx.shadowBlur=12;
+ctx.fillText("!",it.x,it.y-92+Math.sin(animT*8)*5);ctx.restore()}}
+/* Falling star / shard for Gravity Drop: spinning, pulsing, glowing */
+function drawFalling(it){let pulse=1+.16*Math.sin(animT*7+it.phase),age=animT-(it.born||0);
+ctx.save();ctx.translate(it.x,it.y);ctx.rotate(it.rot||0);ctx.scale(pulse,pulse);
+ctx.globalAlpha=Math.min(1,age*4);ctx.textAlign="center";ctx.textBaseline="middle";
+if(it.type=="star"){ctx.shadowColor="#ffb03a";ctx.shadowBlur=26;ctx.fillStyle="#ffd84d";
+ctx.font="58px Arial";ctx.fillText("★",0,2);ctx.shadowBlur=0;ctx.fillStyle="#fff6cf";
+ctx.font="26px Arial";ctx.fillText("★",0,2)}
+else{ctx.shadowColor="#ff3b57";ctx.shadowBlur=20;ctx.fillStyle="#ff3b57";
+ctx.font="50px Arial";ctx.fillText("◆",0,2);ctx.shadowBlur=0;ctx.fillStyle="#5c0a18";
+ctx.font="22px Arial";ctx.fillText("◆",0,2)}
+ctx.restore()}
+function draw(){ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+let bg=img("assets/"+arena[1]+".webp");
+if(bg.complete&&bg.naturalWidth){/* cover-fit the arena: crop, never stretch */
+let sc=Math.max(960/bg.naturalWidth,540/bg.naturalHeight),sw=960/sc,sh=540/sc;
+ctx.drawImage(bg,(bg.naturalWidth-sw)/2,(bg.naturalHeight-sh)*.35,sw,sh,0,0,960,540)}
+else{ctx.fillStyle="#181838";ctx.fillRect(0,0,960,540)}
+ctx.fillStyle="#0003";ctx.fillRect(0,430,960,110);
+if(bonus){bonus.items.forEach(it=>it.type=="mono"?drawTarget(it):drawFalling(it));drawFighter(P)}
+else{drawFighter(E);drawFighter(P);proj.forEach(p=>{ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=25;ctx.beginPath();ctx.arc(p.x,p.y,24,0,7);ctx.fill();ctx.shadowBlur=0});
+if(over){ctx.font="900 110px Arial";ctx.textAlign="center";ctx.fillStyle="#ff2438";ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.strokeText("K.O.",480,270);ctx.fillText("K.O.",480,270)}}
+/* expanding rings where a star lands / a target shatters */
+rings.forEach(r=>{let u=r.t/.55;ctx.save();ctx.globalAlpha=Math.max(0,1-u);
+ctx.strokeStyle=r.color;ctx.lineWidth=6*(1-u)+1;ctx.shadowColor=r.color;ctx.shadowBlur=14;
+ctx.beginPath();ctx.arc(r.x,r.y,(12+88*u)*r.big,0,7);ctx.stroke();
+ctx.beginPath();ctx.arc(r.x,r.y,(6+52*u)*r.big,0,7);ctx.stroke();ctx.restore()});
+particles.forEach(p=>{ctx.save();ctx.globalAlpha=Math.max(0,1-p.t/p.life);ctx.fillStyle=p.color;
+ctx.translate(p.x,p.y);ctx.rotate(p.rot||0);
+if(p.shape=="star"){ctx.font=(p.r*3.2)+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("★",0,0)}
+else if(p.shape=="shard"){ctx.beginPath();ctx.moveTo(0,-p.r*1.7);ctx.lineTo(p.r,p.r*1.3);ctx.lineTo(-p.r,p.r*1.3);ctx.closePath();ctx.fill()}
+else{ctx.beginPath();ctx.arc(0,0,p.r,0,7);ctx.fill()}
+ctx.restore()});ctx.globalAlpha=1;
+/* ⭐ stars on their way to the player: spinning, growing, then shrinking in */
+starAnims.forEach(s=>{if(s.t<0||s.x==null)return;let u=s.u||0,sc=(0.75+Math.sin(u*Math.PI)*0.85)*s.big;
+ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.rot);ctx.scale(sc,sc);
+ctx.textAlign="center";ctx.textBaseline="middle";ctx.shadowColor="#ffb03a";ctx.shadowBlur=30;
+ctx.fillStyle="#ffd84d";ctx.font="62px Arial";ctx.fillText("★",0,2);
+ctx.shadowBlur=0;ctx.fillStyle="#fff6cf";ctx.font="28px Arial";ctx.fillText("★",0,2);ctx.restore()});
+floaters.forEach(f=>{ctx.globalAlpha=f.t<.55?1:Math.max(0,1-(f.t-.55)/.4);
+ctx.font="900 "+f.size+"px Arial";ctx.textAlign="center";ctx.lineWidth=5;ctx.strokeStyle="#14142b";
+let fx=Math.max(84,Math.min(876,f.x));
+ctx.strokeText(f.text,fx,f.y);ctx.fillStyle=f.color;ctx.fillText(f.text,fx,f.y)});ctx.globalAlpha=1;ctx.restore()}
+/* Fight/special moves sit on the letter keys, consolidated on each side:
+   left hand A special, S block, D kick, F punch — right hand J special, K block, L kick, ; punch (reversed the same way).
+   Arrow keys move/jump/crouch for both hands. Space jumps, Shift tags,
+   Enter confirms (pauses mid-fight). */
+const KEYMAP={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"jump",Space:"jump",ArrowDown:"crouch",KeyS:"block",KeyK:"block"};
+function visibleSection(){return["title","select","game","between"].find(id=>!$(id).classList.contains("hidden"))}
+function menuArrows(e){let sec=$(visibleSection());if(!sec)return;
+let btns=[...sec.querySelectorAll("button:not(:disabled)")].filter(b=>b.offsetParent!==null);
+if(!btns.length)return;e.preventDefault();
+let i=btns.indexOf(document.activeElement),step=0;
+if(e.code=="ArrowRight")step=1;else if(e.code=="ArrowLeft")step=-1;
+else{let cards=[...sec.querySelectorAll(".card")];
+let cols=cards.length?cards.filter(c=>c.offsetTop==cards[0].offsetTop).length:1;
+step=(e.code=="ArrowDown"?1:-1)*(document.activeElement.classList&&document.activeElement.classList.contains("card")?cols:1)}
+let n=i<0?(step>0?0:btns.length-1):Math.max(0,Math.min(btns.length-1,i+step));
+btns[n].focus()}
+addEventListener("keydown",e=>{
+if(document.getElementById("loader"))return;
+if(!$("settings").classList.contains("hidden")){
+if(e.code=="Escape")closeSettingsPanel();
+else if(e.code=="Enter"&&e.target.tagName!="BUTTON")closeSettingsPanel();
+return}
+let sec=visibleSection();
+if(e.code=="Enter"&&!e.repeat){
+if(sec=="select"&&!$("startRun").disabled&&e.target.classList&&e.target.classList.contains("card")&&e.target.classList.contains("sel")){
+e.preventDefault();$("startRun").click();return} /* picked already: Enter starts */
+if(e.target.tagName=="BUTTON"&&sec!="game")return; /* focused button confirms itself */
+e.preventDefault();
+if(sec=="title")$("toSelect").click();
+else if(sec=="select"){if(!$("startRun").disabled)$("startRun").click();
+else{let c=document.querySelector(".card");if(c)c.focus()}}
+else if(sec=="between")$("nextBtn").click();
+else if(sec=="game")$("pauseBtn").click();
+return}
+if(sec!="game"){if(e.code.startsWith("Arrow"))menuArrows(e);return}
+if(KEYMAP[e.code]){keys[KEYMAP[e.code]]=true;e.preventDefault()}
+if(e.repeat)return;
+if(e.code=="ArrowLeft")tapDirection(-1);
+else if(e.code=="ArrowRight")tapDirection(1);
+else if(e.code=="KeyF"||e.code=="Semicolon")pressAttack("punch");
+else if(e.code=="KeyD"||e.code=="KeyL")pressAttack("kick");
+else if(e.code=="KeyA"||e.code=="KeyJ")pressAttack("special");
+else if(e.code=="ShiftLeft"||e.code=="ShiftRight")tag()});
+addEventListener("keyup",e=>{if(KEYMAP[e.code])keys[KEYMAP[e.code]]=false;
+if(e.code=="KeyF"||e.code=="Semicolon")releaseAttack("punch");
+else if(e.code=="KeyD"||e.code=="KeyL")releaseAttack("kick");
+else if(e.code=="KeyA"||e.code=="KeyJ")releaseAttack("special")});
+addEventListener("blur",()=>{keys={};hold={};btnHeld={};pending=null;dashing=false;prevJump=false});
+/* Controller settings: hand layout, size, see-through, vibration, show/hide */
+let ctl={hand:"right",size:"m",opacity:100,vibrate:"on",show:"show"};
+try{Object.assign(ctl,JSON.parse(localStorage.getItem("axiomBreakControls")||"{}"))}catch(e){}
+function applyControls(){let c=$("controls");c.classList.toggle("left-hand",ctl.hand=="left");
+c.classList.toggle("hide-touch",ctl.show=="hide");
+["s","l","xl"].forEach(s=>c.classList.toggle("size-"+s,ctl.size==s));
+c.style.setProperty("--padop",ctl.opacity/100);
+document.querySelectorAll("[data-set]").forEach(b=>{let on=ctl[b.dataset.set]==b.dataset.val;b.classList.toggle("sel",on);b.setAttribute("aria-pressed",on)});
+$("opacityRange").value=ctl.opacity;$("opacityLabel").textContent=ctl.opacity>=100?"Solid buttons":ctl.opacity+"% solid — softer, faded buttons";
+try{localStorage.setItem("axiomBreakControls",JSON.stringify(ctl))}catch(e){}}
+document.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{ctl[b.dataset.set]=b.dataset.val;applyControls();buzz()});
+$("opacityRange").addEventListener("input",e=>{ctl.opacity=+e.target.value;applyControls()});
+let settingsWasPaused=false;
+function openSettingsPanel(){settingsWasPaused=paused;if(!$("game").classList.contains("hidden"))paused=true;$("settings").classList.remove("hidden");$("settingsTitle").focus()}
+function closeSettingsPanel(){$("settings").classList.add("hidden");if(!$("game").classList.contains("hidden")){paused=settingsWasPaused;window.scrollTo(0,0)}lastT=performance.now()}
+$("openSettings").onclick=openSettingsPanel;$("settingsBtn").onclick=openSettingsPanel;$("closeSettings").onclick=closeSettingsPanel;
+/* Trophy cabinet + How to play open as sheets over the title, so the
+   title itself always fits the frame (Game Jolt 960x700 included) and
+   nothing sits below the fold with no way to scroll to it. The sheet
+   body scrolls inside the frame; Close is always in view. */
+let sheetOpener=null;
+function openSheet(id,opener){sheetOpener=opener||null;let sh=$(id);sh.classList.remove("hidden");
+let body=sh.querySelector(".sheet-body");if(body)body.scrollTop=0;
+let close=sh.querySelector(".sheet-close");if(close)close.focus()}
+function closeSheet(sh){sh.classList.add("hidden");if(sheetOpener)sheetOpener.focus();sheetOpener=null}
+$("openTrophies").onclick=e=>openSheet("trophySheet",e.currentTarget);
+$("openHowto").onclick=e=>openSheet("howtoSheet",e.currentTarget);
+document.querySelectorAll("[data-close-sheet]").forEach(b=>b.onclick=()=>closeSheet($(b.dataset.closeSheet)));
+document.querySelectorAll(".sheet").forEach(sh=>sh.addEventListener("pointerdown",e=>{if(e.target==sh)closeSheet(sh)}));
+document.addEventListener("keydown",e=>{if(e.code!="Escape")return;
+document.querySelectorAll(".sheet:not(.hidden)").forEach(sh=>closeSheet(sh))});
+/* How-to jump links scroll inside the sheet, not the page behind it */
+document.querySelectorAll(".ht-jump a").forEach(a=>a.addEventListener("click",e=>{
+let t=document.querySelector(a.getAttribute("href"));if(!t)return;e.preventDefault();
+let body=t.closest(".sheet-body");if(body)body.scrollTo({top:t.offsetTop-body.offsetTop-8,behavior:"smooth"});
+else t.scrollIntoView()}));
+$("settings").addEventListener("pointerdown",e=>{if(e.target==$("settings"))closeSettingsPanel()});
+function buzz(){if(ctl.vibrate=="on"&&navigator.vibrate)try{navigator.vibrate(12)}catch(e){}}
+applyControls();updateStarBank();updateDiffNote();
+/* Instant multi-touch buttons: fire on touch-down, not on release, and
+   track every finger, so holding one button while tapping another —
+   D-pad + Punch, Block + Kick, Punch + Kick — activates combo moves. */
+function pressable(el,down,up){let pointers=new Set();
+el.addEventListener("pointerdown",e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(err){}
+let first=pointers.size==0;pointers.add(e.pointerId);
+el.classList.add("pressed");buzz();if(first)down()});
+["pointerup","pointercancel","lostpointercapture"].forEach(ev=>el.addEventListener(ev,e=>{
+if(!pointers.delete(e.pointerId))return;
+if(pointers.size==0){el.classList.remove("pressed");if(up)up()}}));
+el.addEventListener("contextmenu",e=>e.preventDefault());
+el.addEventListener("click",e=>{if(e.detail===0){down();if(up)setTimeout(up,120)}})}
+document.querySelectorAll("[data-hold]").forEach(b=>{let k=b.dataset.hold;
+pressable(b,()=>{hold[k]=true;if(k=="left")tapDirection(-1);else if(k=="right")tapDirection(1)},
+()=>hold[k]=false)});
+pressable($("punch"),()=>pressAttack("punch"),()=>releaseAttack("punch"));
+pressable($("kick"),()=>pressAttack("kick"),()=>releaseAttack("kick"));
+pressable($("special"),()=>pressAttack("special"),()=>releaseAttack("special"));
+pressable($("tag"),()=>tag());
+pressable($("block"),()=>hold.block=true,()=>hold.block=false);
+["pauseBtn","restartBtn","settingsBtn"].forEach(id=>{let b=$(id);
+b.addEventListener("pointerdown",()=>{b.classList.add("pressed");buzz()});
+["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,()=>b.classList.remove("pressed")))});
+window.__axiom={FIGHTERS,SEQ,KEYMAP,get run(){return run},get P(){return P},get E(){return E},get bonus(){return bonus},startRun,attack,tag,between,
+pressAttack,releaseAttack,tapDirection,get boost(){return boost},get dashing(){return dashing},get floaters(){return floaters},
+get starAnims(){return starAnims},get rings(){return rings},flyStarToPlayer,renderStarAward,renderResultArt,bonusAttack,
+get controls(){return ctl},applyControls,get starBank(){return starBank},get starTotal(){return starTotal},get ultimateStar(){return ultimateStar},earnPoints,spendPoint,
+get trophies(){return trophies},trophySVG,awardModeTrophy,renderTrophies,TROPHIES,
+trophyRecord,modeTrophyCount,trophyCount,remainingTrophies,track,
+setPicks(a,m){mode=m||mode;picks=a},setDifficulty(d){difficulty=d}};
+</script></body></html>
