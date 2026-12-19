@@ -856,6 +856,37 @@ body.touch #settings .keysline{display:none}
 .title-nav{flex-wrap:wrap}
 .title-nav button{flex:1 1 42%}
 }
+/* ===== ⬆ Boost animation: spending a ⭐ point pops the fighter up with
+   a big +1, the old number turning into the new one, and what it means.
+   It floats over the screen and never blocks the next tap, so spending
+   several points in a row just replays it with the new numbers. ===== */
+#boostFx{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;pointer-events:none}
+#boostFx[hidden]{display:none}
+.boost-card{--boost:#ffd84d;position:relative;width:min(400px,92vw);padding:14px 18px 16px;border:3px solid var(--boost);border-radius:24px;background:radial-gradient(ellipse 90% 70% at 50% 108%,rgba(255,216,77,.34),transparent 62%),linear-gradient(180deg,#241a52,#120e2e 78%);box-shadow:0 18px 44px rgba(0,0,0,.68),0 0 34px var(--boost);text-align:center;overflow:hidden;animation:boostCard 1.75s cubic-bezier(.2,.9,.3,1.25) both}
+@keyframes boostCard{0%{opacity:0;transform:translateY(44px) scale(.62) rotate(-3deg)}15%{opacity:1;transform:translateY(-6px) scale(1.07) rotate(1deg)}24%{transform:none}84%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-20px) scale(.96)}}
+.boost-ring{position:absolute;left:50%;top:44%;width:120px;height:120px;border:5px solid var(--boost);border-radius:50%;transform:translate(-50%,-50%);opacity:0;animation:boostRing .95s ease-out .08s both;pointer-events:none}
+@keyframes boostRing{0%{opacity:.95;transform:translate(-50%,-50%) scale(.35)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.6)}}
+.boost-fighter{position:relative;display:block;height:clamp(104px,20dvh,142px);margin:0 auto;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(0,0,0,.6)) drop-shadow(0 0 18px var(--boost));animation:boostJump 1.15s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes boostJump{0%{transform:translateY(16px) scale(.92)}32%{transform:translateY(-24px) scale(1.08) rotate(-3deg)}55%{transform:translateY(0) scale(1.02)}72%{transform:translateY(-11px) rotate(2deg)}100%{transform:none}}
+.boost-title{position:relative;font-size:clamp(34px,9vw,48px);font-weight:900;letter-spacing:1px;line-height:1.05;color:var(--boost);text-shadow:0 0 18px var(--boost),0 3px 0 rgba(0,0,0,.5);animation:boostTitle .8s cubic-bezier(.2,.9,.3,1.6) .12s both}
+@keyframes boostTitle{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.16)}100%{opacity:1;transform:none}}
+.boost-change{position:relative;margin-top:4px;font-size:clamp(21px,5.6vw,27px);font-weight:900;color:#fff}
+.boost-old{color:#b9b2dd;text-decoration:line-through;text-decoration-thickness:3px}
+.boost-arrow{display:inline-block;margin:0 7px;color:var(--boost);animation:boostArrow .7s ease-in-out .3s 3 alternate}
+@keyframes boostArrow{from{transform:translateX(-3px)}to{transform:translateX(4px) scale(1.18)}}
+.boost-new{display:inline-block;min-width:1.25em;padding:1px 9px;border-radius:999px;background:var(--boost);color:#241a00;box-shadow:0 0 16px var(--boost);animation:boostNew .75s cubic-bezier(.2,.9,.3,1.7) .38s both}
+@keyframes boostNew{0%{transform:scale(.3) rotate(-14deg)}62%{transform:scale(1.35) rotate(4deg)}100%{transform:none}}
+.boost-what{position:relative;margin-top:7px;font-size:16.5px;font-weight:800;color:#ffeeb0}
+.boost-spark{position:absolute;bottom:16%;left:50%;font-size:22px;color:#ffe98a;text-shadow:0 0 12px #ffb03a;opacity:0;animation:boostSpark 1.25s ease-out both;pointer-events:none}
+@keyframes boostSpark{0%{opacity:0;transform:translate(var(--x),26px) scale(.5)}24%{opacity:1}100%{opacity:0;transform:translate(var(--x),-190px) scale(1.2) rotate(40deg)}}
+/* The number that changed flashes where it lives, too — on the fighter
+   card and on the spend button — so the eye can follow it afterwards. */
+.stat-val{display:inline-block;border-radius:6px;padding:0 3px}
+.stat-val.boost-flash{background:#ffd84d;color:#3a1c00;font-weight:900;animation:statPop 1.15s cubic-bezier(.2,.9,.3,1.5) both}
+@keyframes statPop{0%{transform:scale(1)}30%{transform:scale(1.32)}58%{transform:scale(1.1)}100%{transform:scale(1)}}
+#grid .card.boost-flash,[data-build].boost-flash,[data-spend].boost-flash{animation:boostFlash 1.15s ease both}
+@keyframes boostFlash{0%{box-shadow:0 0 0 0 rgba(255,216,77,.95)}45%{box-shadow:0 0 0 6px rgba(255,216,77,.55),0 0 26px rgba(255,216,77,.9)}100%{box-shadow:0 0 0 0 rgba(255,216,77,0)}}
+@media(prefers-reduced-motion:reduce){.boost-card,.boost-fighter,.boost-title,.boost-new,.boost-arrow,.stat-val.boost-flash,#grid .card.boost-flash,[data-build].boost-flash,[data-spend].boost-flash{animation:none}.boost-ring,.boost-spark{display:none}}
 </style></head><body class="loading">
 <div id="loader" role="status" aria-label="Loading Axiom Break">
 <div class="stars" aria-hidden="true"></div>
@@ -1136,6 +1167,7 @@ setTimeout(finish,9000); /* failsafe: never hold the player hostage */
 </div></div></div>
 <section id="between" class="hidden"><div class="panel"><div id="resultArt"></div><h1 id="betweenTitle" style="font-size:44px"></h1><div id="starAward" aria-hidden="true"></div><div id="chestAward" aria-live="polite"></div><p id="betweenText"></p><div id="buildBtns"></div><button id="nextBtn" style="font-size:22px">Continue ▶</button><button id="shareResult" class="share-btn" aria-haspopup="dialog">📤 Share</button><button id="quitBtn">Title</button></div></section>
 </div>
+<div id="boostFx" hidden aria-live="polite"></div>
 <script>
 const BASE=[["axiom","Axiom","Void","♀",9,9,6,"#a06bff","Nullis"],["umbra","Umbra","Sun","♂",8,6,8,"#ffb03a","Solace"],["zenith","Zenith","Moon","♀",7,9,9,"#9fd8ff","Lunaris"],["arid","Arid","Ocean","♀",7,7,7,"#3fd0c9","Maris"],["stillpoint","Stillpoint","Storm","♂",8,9,5,"#c9d6ff","Tempest"],["apogee","Apogee","Earth","♀",9,7,4,"#7ee787","Terran"],["stasis","Stasis","Time","♂",8,7,9,"#ffd84d","Aeon"]];
 const FIGHTERS=[];BASE.forEach(b=>{FIGHTERS.push({id:b[0],name:b[1],power:b[2],sex:b[3],fight:b[4],range:b[5],speed:b[6],color:b[7],corrupt:false});
@@ -1319,10 +1351,35 @@ function starLine(){
 return `<span style="white-space:nowrap">⭐ Saved Star Points: <b>${starBank}</b></span> &nbsp;·&nbsp; <span style="white-space:nowrap">Earned all together: <b>${starTotal}</b></span>`}
 function updateStarBank(){["starBank","starBankSelect"].forEach(id=>{let el=document.getElementById(id);if(el){el.innerHTML=starLine();el.style.display=(starBank||starTotal)?"":"none"}});renderTrophies()}
 function earnPoints(n){if(n>0){starBank+=n;starTotal+=n;saveStar()}else updateStarBank()}
-function spendPoint(f,k){if(starBank<1)return false;starBank--;build[f.id]=build[f.id]||{};
+/* ⬆ Boost animation: the fighter leaps up with a big +1, the old number
+   turning into the new one, plus what the stat does — so it is obvious
+   who got stronger, in what, and by how much. The changed number also
+   flashes on the fighter card / spend button underneath. */
+const BOOST_INFO={fight:{icon:"💪",label:"FIGHT",color:"#ff9a3d",what:"Hits harder"},
+range:{icon:"🎯",label:"RANGE",color:"#7ee7ff",what:"Attacks reach further"},
+speed:{icon:"💨",label:"SPEED",color:"#7ee787",what:"Moves and attacks faster"}};
+let boostFxTimer=null;
+function showBoost(f,k,before,after){let box=document.getElementById("boostFx");
+if(!box){box=document.createElement("div");box.id="boostFx";box.setAttribute("aria-live","polite");document.body.appendChild(box)}
+let info=BOOST_INFO[k]||{icon:"⭐",label:k.toUpperCase(),color:"#ffd84d",what:"Powered up"};
+let sparks=Array.from({length:10},(_,i)=>`<span class="boost-spark" style="--x:${(i-4.5)*34}px;animation-delay:${(i%5)*.11}s">${i%2?"↑":"★"}</span>`).join("");
+box.innerHTML=`<div class="boost-card" style="--boost:${info.color}" role="status" aria-label="${f.name} boosted: plus 1 ${k}, ${before} to ${after}. ${info.what}. Saved.">`+
+`<span class="boost-ring" aria-hidden="true"></span>${sparks}`+
+`<img class="boost-fighter" src="assets/${f.id}-victory.webp" alt="">`+
+`<div class="boost-title">${info.icon} +1 ${info.label}!</div>`+
+`<div class="boost-change"><b style="color:${f.color}">${f.name}</b> <span class="boost-old">${before}</span><span class="boost-arrow" aria-hidden="true">➜</span><span class="boost-new">${after}</span></div>`+
+`<div class="boost-what">${info.what} · saved ✓</div></div>`;
+box.hidden=false;clearTimeout(boostFxTimer);
+boostFxTimer=setTimeout(()=>{box.hidden=true;box.innerHTML=""},1780);
+/* after the screen re-renders, flash the exact number that changed */
+requestAnimationFrame(()=>{document.querySelectorAll(
+`#grid .card[data-fighter="${f.id}"],#grid .card[data-fighter="${f.id}"] [data-stat="${k}"],[data-build="${f.id}:${k}"],[data-spend="${f.id}:${k}"]`
+).forEach(el=>{el.classList.remove("boost-flash");void el.offsetWidth;el.classList.add("boost-flash")})})}
+function spendPoint(f,k){if(starBank<1)return false;let before=stats(f)[k];starBank--;build[f.id]=build[f.id]||{};
 build[f.id][k]=(build[f.id][k]||0)+1;
 try{localStorage.setItem("axiomBreakBuild",JSON.stringify(build))}catch(e){}
-saveStar();return true}
+saveStar();try{sfx("powerup",k)}catch(e){}
+try{showBoost(f,k,before,stats(f)[k])}catch(e){}return true}
 /* GoatCounter analytics: anonymous event counts only, same account as
    Pew Pew / Popcat / Mochi. Image ping, no cookies, no personal data.
    Skipped on file:// and automated browsers so tests don't pollute counts. */
@@ -1370,15 +1427,18 @@ function show(id){["title","select","game","between"].forEach(s=>$(s).classList.
    position cropped the top of the next one out of the view */
 window.scrollTo(0,0)}
 function renderGrid(){picks=[];$("grid").innerHTML="";$("pickInfo").textContent=mode=="team"?"Tap TWO fighter cards — you can swap between them with TAG.":"Tap ONE fighter card for the ladder.";
-FIGHTERS.forEach(f=>{let s=stats(f),d=document.createElement("button");d.className="card";d.innerHTML=`<img src="assets/${f.id}-idle.webp" alt=""><b style="color:${f.color}">${f.name}</b><span class="small"><span class="stat-line">${f.sex} · ${f.power}</span><span class="stat-line">Fight ${s.fight} · Range ${s.range}</span><span class="stat-line">Speed ${s.speed}${s.bonus?` · Built +${s.bonus}`:""}</span></span>`;
+FIGHTERS.forEach(f=>{let s=stats(f),d=document.createElement("button");d.className="card";d.dataset.fighter=f.id;d.innerHTML=`<img src="assets/${f.id}-idle.webp" alt=""><b style="color:${f.color}">${f.name}</b><span class="small"><span class="stat-line">${f.sex} · ${f.power}</span><span class="stat-line"><span class="stat-val" data-stat="fight">Fight ${s.fight}</span> · <span class="stat-val" data-stat="range">Range ${s.range}</span></span><span class="stat-line"><span class="stat-val" data-stat="speed">Speed ${s.speed}</span>${s.bonus?` · Built +${s.bonus}`:""}</span></span>`;
 d.onclick=()=>{let need=mode=="team"?2:1;if(picks.includes(f.id))picks=picks.filter(x=>x!=f.id);else{if(picks.length>=need)picks.shift();picks.push(f.id)}document.querySelectorAll(".card").forEach((c,i)=>c.classList.toggle("sel",picks.includes(FIGHTERS[i].id)));$("startRun").disabled=picks.length!=need;$("pickInfo").textContent=picks.length<need?`Picked ${picks.length} of ${need} — tap ${need-picks.length} more`:"Ready! Press Start Champion Run below ↓";renderSpendSelect()};$("grid").appendChild(d)});$("startRun").disabled=true;renderSpendSelect()}
 function renderSpendSelect(){let box=$("spendSelect");if(!box)return;
 let chosen=picks.map(id=>FIGHTERS.find(f=>f.id==id));
 if(!chosen.length||starBank<1){box.innerHTML=starBank>0?'<p class="small">Pick a fighter, then spend your saved ⭐ points to build them up before the run.</p>':"";return}
 box.innerHTML='<p class="small" style="color:#ffeeb0">Spend saved ⭐ points on your fighter:</p>'+chosen.map(f=>{let st=stats(f);
 return ["fight","range","speed"].map(k=>`<button data-spend="${f.id}:${k}">${chosen.length>1?f.name+" ":""}+1 ${k} (${st[k]})</button>`).join("")}).join("");
-box.querySelectorAll("[data-spend]").forEach(b=>b.onclick=()=>{let[id,k]=b.dataset.spend.split(":");
-if(spendPoint(FIGHTERS.find(f=>f.id==id),k)){renderGridKeepPicks()}})}
+box.querySelectorAll("[data-spend]").forEach(b=>b.onclick=()=>{let[id,k]=b.dataset.spend.split(":"),
+f=FIGHTERS.find(x=>x.id==id),before=stats(f)[k];
+if(spendPoint(f,k)){renderGridKeepPicks();
+$("pickInfo").textContent=`${BOOST_INFO[k].icon} ${f.name} +1 ${BOOST_INFO[k].label}: ${before} ➜ ${stats(f)[k]} — ${BOOST_INFO[k].what.toLowerCase()}, saved ✓`+
+(picks.length==(mode=="team"?2:1)?" Press Start Champion Run below ↓":"")}})}
 function renderGridKeepPicks(){let keep=picks.slice();renderGrid();picks=keep;
 document.querySelectorAll(".card").forEach((c,i)=>c.classList.toggle("sel",picks.includes(FIGHTERS[i].id)));
 let need=mode=="team"?2:1;$("startRun").disabled=picks.length!=need;
@@ -1487,7 +1547,8 @@ if(jumpIn)jump(P)}
 /* 🔊 Fight sounds — big arcade whooshes, thuds and crunches in the
    Mortal Kombat spirit, all synthesized live (no sound files).
    Swings whoosh, landed hits thump harder the more damage they do,
-   blocks clang, specials zap, and a K.O. booms. One shared
+   blocks clang, specials zap, and a K.O. booms. Menu buttons blip,
+   picks chime, and powering a fighter up plays a rising jingle. One shared
    AudioContext, woken on the first tap or key press (browsers insist),
    squeezed through a compressor so stacked hits never clip.
    Turn them off in Settings, or press M. */
@@ -1557,7 +1618,44 @@ else if(name=="down"){tone("sine",130*r,40,.45,.5);
 noiseHit(.35,.30,"lowpass",800,120,.7)}
 else if(name=="ko"){tone("sine",120,32,.8,.6);
 noiseHit(.7,.34,"lowpass",1000,90,.7);
-[262,392,523].forEach((f,i)=>tone("triangle",f,f*.995,.9,.055,i*.02))}}
+[262,392,523].forEach((f,i)=>tone("triangle",f,f*.995,.9,.055,i*.02))}
+else if(name=="button"){tone("square",620*r,880,.09,.05);
+tone("triangle",1240*r,1760,.07,.028,.01);
+noiseHit(.03,.045,"highpass",3000,5200,1)}
+else if(name=="select"){[523,784].forEach((f,i)=>{
+tone("square",f*r,f*r*.995,.13,.05,i*.07);
+tone("triangle",f*2*r,f*2*r*.995,.11,.025,i*.07)})}
+else if(name=="back"){tone("square",520*r,340,.11,.045);
+tone("triangle",1040*r,680,.09,.02,.01)}
+else if(name=="powerup"){/* rising jingle — speed climbs fastest and
+   highest, fight lands with a heavier thump */
+let base=arg=="speed"?587:arg=="range"?523:440,step=arg=="speed"?.07:.09;
+[1,1.25,1.5,2].forEach((m,i)=>{let f=base*m*r;
+tone("square",f,f*.995,.16,.06,i*step);
+tone("triangle",f*2,f*2*.995,.14,.03,i*step)});
+noiseHit(.45,.07,"bandpass",800,4200,1.1);
+tone("sine",base/2,base,.34,.16,step*3);
+if(arg=="fight")tone("sawtooth",110*r,55,.3,.10,step*3);
+tone("triangle",base*3*r,base*3*r*.99,.4,.035,step*3+.02)}}
+/* Every menu button makes a sound when tapped or confirmed with the
+   keyboard. One listener for the whole page, so buttons made later
+   (fighter cards, +1 build buttons) are covered too. It runs after the
+   button's own action, so Settings choices sound as their new state.
+   The fight pad keeps its own punch/kick/block sounds, and the +1
+   power-up buttons play the power-up jingle in spendPoint instead.
+   All of it follows the Effects on/off and volume in Settings. */
+document.addEventListener("click",e=>{
+let b=e.target.closest?e.target.closest("button,.ht-jump a"):null;
+if(!b||b.disabled)return;
+if(b.hasAttribute("data-spend")||b.hasAttribute("data-build"))return;
+if(b.closest("#controls")&&!b.closest(".pad-mid"))return;
+if(b.dataset&&b.dataset.set=="sound")return; /* its own preview, or silence */
+if(b.id=="backTitle"||b.id=="quitBtn"||b.id=="closeSettings"||
+b.classList.contains("sheet-close"))sfx("back");
+else if(b.classList.contains("card"))sfx(b.classList.contains("sel")?"select":"back");
+else if(b.classList.contains("mode")||b.hasAttribute("data-diff")||
+(b.dataset&&b.dataset.set))sfx("select");
+else sfx("button")});
 /* 🎵 80s arcade fighter music, synthesized live and looping the whole
    time — title, choosing, fighting, results. Driving octave bass,
    drum machine (kick, snare, hats), a sparkly arpeggio and soft synth
@@ -1775,7 +1873,7 @@ if(boost){let f=run.mine[Math.floor(Math.random()*run.mine.length)],
 k=["fight","range","speed"][Math.floor(Math.random()*3)];
 build[f.id]=build[f.id]||{};build[f.id][k]=(build[f.id][k]||0)+1;
 try{localStorage.setItem("axiomBreakBuild",JSON.stringify(build))}catch(e){}
-lastChest={fighter:f.name,stat:k,value:stats(f)[k],color:f.color};
+lastChest={fighter:f.name,stat:k,value:stats(f)[k],from:stats(f)[k]-1,color:f.color};
 note+=(star?" Plus a":" — 🎯 goal cleared:")+" 🔥 Fire Chest opened — random power boost: "+f.name+" +1 "+k+" (now "+stats(f)[k]+"), saved for good!"}}
 between(true,pts,note)}}
 function bonusAttack(type){if(!bonus)return;
@@ -1943,13 +2041,15 @@ function renderChest(chest){let box=$("chestAward");if(!box)return;
 if(!chest){box.innerHTML="";return}
 let label=chest.stat[0].toUpperCase()+chest.stat.slice(1);
 box.innerHTML=`<div class="fire-chest">${fireChestSVG(chest.stat)}`+
-`<div class="chest-label">🔥 Fire Chest opened!<br><b style="color:${chest.color}">${chest.fighter}</b> +1 ${label} <span>(now ${chest.value})</span></div></div>`}
+`<div class="chest-label">🔥 Fire Chest opened!<br><b style="color:${chest.color}">${chest.fighter}</b> +1 ${label} <span>(${chest.from} ➜ ${chest.value})</span></div></div>`;
+/* the power-up jingle lands as the lid bursts open and the boost rises */
+setTimeout(()=>sfx("powerup",chest.stat),800)}
 function renderBuild(){$("buildBtns").innerHTML=starBank>0?run.mine.map(f=>{let s=stats(f);
 return ["fight","range","speed"].map(k=>`<button data-build="${f.id}:${k}">${run.mine.length>1?f.name+" ":""}+1 ${k} (${s[k]})</button>`).join("")}).join(""):"";
 document.querySelectorAll("[data-build]").forEach(b=>b.onclick=()=>{let[id,k]=b.dataset.build.split(":");
-let f=FIGHTERS.find(x=>x.id==id);
+let f=FIGHTERS.find(x=>x.id==id),before=stats(f)[k];
 if(spendPoint(f,k)){renderBuild();
-$("betweenText").innerHTML=`${f.name} +1 ${k} — built up and saved! ✓ Saved Star Points bank: <b>${starBank}</b>.`+
+$("betweenText").innerHTML=`${BOOST_INFO[k].icon} <b>${f.name} +1 ${BOOST_INFO[k].label}: ${before} ➜ ${stats(f)[k]}</b> — ${BOOST_INFO[k].what.toLowerCase()}, built up and saved! ✓ Saved Star Points bank: <b>${starBank}</b>.`+
 (starBank>0?" Spend more, or keep them saved for next time.":"")}})}
 $("nextBtn").onclick=()=>{if($("betweenTitle").textContent.includes("Defeated")||run.step==6){
 /* Play Again is a rematch, not a trip back to the title: same
