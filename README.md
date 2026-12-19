@@ -40,3 +40,4 @@ Play: https://emilycartoons.itch.io/axiom-break · https://gamejolt.com/games/ax
 
 
 - Button and power-up sounds, plus a boost animation.
+- Harder ladder, and rivals fight back harder in the corner.
