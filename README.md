@@ -30,3 +30,12 @@ Play on itch.io: https://emilycartoons.itch.io/axiom-break
 
 Share: 📤 Share button makes a picture/GIF to copy/save/share. Fire Chest bonus, 10 trophies, Universe Black Hole.
 Play: https://emilycartoons.itch.io/axiom-break · https://gamejolt.com/games/axiom-break/1131580
+
+## Sound
+- Fight sound effects and 80s music.
+- Settings include separate Music and Effects volume and mute controls.
+- Rivals are harder in this update.
+
+
+
+
