@@ -1068,7 +1068,9 @@ setTimeout(finish,9000); /* failsafe: never hold the player hostage */
 <h3>🏆 Points &amp; trophies</h3>
 <div class="ht-grid">
 <div class="ht-card"><h4>The ladder</h4>
-<p><strong>5 rivals</strong>, <strong>2 bonus rounds</strong>, then a <strong>final fight</strong>.</p>
+<p><strong>5 fights</strong> and <strong>2 bonus rounds</strong> on the way to the trophy.</p>
+<p><strong>Every rival is stronger than the last</strong> — more health, faster, hitting harder — and the <strong>final rival guards the trophy</strong>.</p>
+<p>Corner a rival and they <strong>fight back or break out</strong>, so keep moving!</p>
 <p>Lose and the run ends — but <strong>everything you earned stays yours</strong>.</p>
 </div>
 <div class="ht-card"><h4>⭐ Build points</h4>
@@ -1176,6 +1178,24 @@ const ARENAS=[["Void Rooftop","arena-void-rooftop"],["Eclipse Desert","arena-ecl
 /* dmg = how hard rivals hit (player hits at 1x). Raised in every mode
    Dec 19, 2026 — each mode now hits about like the next one used to. */
 const DIFF={Chill:{ai:.3,dmg:.62,react:1150},Easy:{ai:.48,dmg:.82,react:880},Medium:{ai:.68,dmg:1.05,react:660},Hard:{ai:.9,dmg:1.28,react:470},Expert:{ai:1.15,dmg:1.55,react:320}};
+/* ⚔️ The climb to the trophy: every rival is stronger than the last.
+   Fight 1 is a warm-up; by the final fight (5/5) the rival guarding
+   the trophy has far more health, hits much harder, reacts and moves
+   faster, attacks more often, starts with a fuller meter and breaks
+   out of corners far more readily. These multiply the difficulty
+   above, so Chill stays gentle and Expert stays fearsome — but on
+   every difficulty the ladder clearly ramps up. */
+const LADDER=[
+{hp:90, dmg:.85,ai:.72,react:1.3, speed:.88,meter:10,block:.7, escape:.25,cool:1.1, meterGain:.85},
+{hp:97, dmg:.96,ai:.88,react:1.12,speed:.96,meter:20,block:.85,escape:.38,cool:1.02,meterGain:.95},
+{hp:105,dmg:1.09,ai:1.05,react:.95,speed:1.04,meter:32,block:1,  escape:.52,cool:.95, meterGain:1.05},
+{hp:115,dmg:1.24,ai:1.24,react:.8, speed:1.13,meter:46,block:1.15,escape:.66,cool:.88,meterGain:1.15},
+{hp:124,dmg:1.38,ai:1.38,react:.66,speed:1.22,meter:62,block:1.3,escape:.82,cool:.8, meterGain:1.3}];
+/* run steps 0,1,3,4,6 are fights 1-5 (2 and 5 are bonus rounds) */
+function ladderLevel(){if(!run)return 0;return[0,1,2,2,3,4,4][run.step]||0}
+function rivalDiff(){let base=DIFF[(run&&run.difficulty)||difficulty]||DIFF.Medium,L=LADDER[ladderLevel()];
+return{ai:base.ai*L.ai,dmg:base.dmg*L.dmg,react:base.react*L.react,level:ladderLevel(),
+hp:L.hp,speed:L.speed,meter:L.meter,block:L.block,escape:L.escape,cool:L.cool,meterGain:L.meterGain}}
 let mode="solo",difficulty="Chill",picks=[],build=JSON.parse(localStorage.getItem("axiomBreakBuild")||"{}");
 /* ⭐ Star Points: earned points are banked + saved the moment they are won,
    so they are still there next time you play. Beating the final fight wins
@@ -1403,7 +1423,7 @@ el.textContent=list[i]},7000)}
 function stats(f){let b=build[f.id]||{};return{fight:f.fight+(b.fight||0),range:f.range+(b.range||0),speed:f.speed+(b.speed||0),bonus:(b.fight||0)+(b.range||0)+(b.speed||0)}}
 const DIFFNOTE={Chill:"Chill — slow, gentle rivals. Relax and learn.",Easy:"Easy — rivals go easy on you.",Medium:"Medium — a fair fight.",Hard:"Hard — fast rivals who hit harder.",Expert:"Expert — the real challenge. Good luck!"};
 function updateDiffNote(){let t=trophyRecord(mode,difficulty);
-$("diffNote").textContent=DIFFNOTE[difficulty]+(t?
+$("diffNote").textContent=DIFFNOTE[difficulty]+" Each rival is stronger than the last."+(t?
 ` ★ ${mode=="solo"?"Solo":"Team"} ${difficulty} trophy won by ${t.by}.`:
 ` ☆ ${mode=="solo"?"Solo":"Team"} ${difficulty} trophy to win.`);
 let q=$("quickSub");if(q)q.textContent=(mode=="team"?"2 random fighters · Team · ":"Random fighter · Solo · ")+difficulty}
@@ -1459,7 +1479,8 @@ run={step:0,mine,mode,difficulty,opponents:[pool[0],pool[1],null,pool[2],pool[3]
 track("axiom-play-"+mode+"-"+difficulty.toLowerCase());nextStep()}
 function nextStep(){show("game");paused=false;$("pauseBtn").innerHTML="❚❚ Pause<small>(Enter)</small>";let kind=SEQ[run.step];
 if(kind.startsWith("bonus"))startBonus(kind);else startFight(kind=="last")}
-function makeFighter(f,x,ai){let s=stats(f);return{f,s,x,y:430,vy:0,vx:0,hp:100,meter:30,pose:"idle",poseT:0,cool:0,ai,face:ai?-1:1,block:false,lowBlock:false,crouch:false,blockLock:0,blockT:0,tagBoost:0,dead:false,think:0}}
+function makeFighter(f,x,ai){let s=stats(f),rd=ai?rivalDiff():null;
+return{f,s,x,y:430,vy:0,vx:0,hp:rd?rd.hp:100,maxHp:rd?rd.hp:100,meter:rd?rd.meter:30,pose:"idle",poseT:0,cool:0,ai,face:ai?-1:1,block:false,lowBlock:false,crouch:false,blockLock:0,blockT:0,tagBoost:0,dead:false,think:0,cornerHits:0,cornerT:0,escapeCool:0}}
 function resetBoost(){boost=100;dashing=false;boostLock=false;pending=null;lastAtk=null;prevJump=false;floaters=[];particles=[];starAnims=[];rings=[];shake=0;updateBoost()}
 function updateBoost(){let b=$("pBoost");if(!b)return;b.style.width=Math.max(0,Math.min(100,boost))+"%";b.classList.toggle("empty",boostLock||boost<=1)}
 function addFloater(text,x,y,color,size){floaters.push({text,x,y,color:color||"#ffd84d",size:size||30,t:0})}
@@ -1490,13 +1511,14 @@ teachTips(step==0?(T?["Move with ◀ ▶ — tap PUNCH when you are close!","Hol
 :["Jump (Space), then kick in the air!","Hold block, then punch for a counter strike."])
 :step==3?(T?["When SPECIAL lights up, tap it for a blast! ⭐","Double-tap ◀ or ▶ to dash."]
 :["Special ready at meter 50 — A or J for a blast! ⭐","Double-tap ◀ or ▶ to dash (boost refills)."])
-:step==4?(T?["PUNCH + KICK together = Power Strike!","▼ + KICK sweeps low."]
-:["Punch + Kick together = Power Strike!","▼ + Kick sweeps low."])
+:step==4?(T?["PUNCH + KICK together = Power Strike!","▼ + KICK sweeps low.","Cornered rivals fight back — block or back off!"]
+:["Punch + Kick together = Power Strike!","▼ + Kick sweeps low.","Cornered rivals fight back — block or back off!"])
 :(mode=="team"?(T?["TAG swaps your fighter — strike right after!","When SPECIAL lights up, tap it! ⭐"]
 :["Shift tags your fighter in — strike right after!","Special ready at meter 50 — A or J! ⭐"])
 :(T?["When SPECIAL lights up, tap it! ⭐","Hold BLOCK, then tap PUNCH for a counter."]
 :["Special ready at meter 50 — A or J! ⭐","Hold block, then punch for a counter."])));
-$("msg").textContent=(last?"LAST FIGHT — ":"")+"FIGHT! "+arena[0];sfx("fight");loop()}
+let lv=ladderLevel();
+$("msg").textContent=(last?"🏆 LAST FIGHT":"⚔️ FIGHT "+(lv+1)+"/5")+" · Rival "+"★".repeat(lv+1)+"☆".repeat(4-lv);sfx("fight");loop()}
 function startBonus(kind){P=makeFighter(run.mine[0],480,false);E=null;bonus={kind,t:20,score:0,items:[],spawn:0};arena=ARENAS[run.step%5];resetBoost();
 $("controls").classList.add("bonus");$("tag").classList.add("hidden");
 teachTips(kind=="bonus1"
@@ -1718,11 +1740,11 @@ if(a.dead||over||(a.cool>0&&!opts.ignoreCool))return false;
 let air=a.y<425,spd=10/(a.s.speed+4);
 if(type=="special"){
 if(a.meter<50){if(!a.ai)$("msg").textContent="Special needs 50 meter!";return false}
-a.meter-=50;a.pose="special";a.poseT=.5;a.cool=.8;sfx("special",variant);
-let dmg=(4+a.s.fight*.55)*(a.ai?DIFF[difficulty].dmg:1);
+a.meter-=50;a.pose="special";a.poseT=.5;a.cool=a.ai?.8*rivalDiff().cool:.8;sfx("special",variant);
+let dmg=(4+a.s.fight*.55)*(a.ai?rivalDiff().dmg:1);
 if(variant=="shield"){for(let i=0;i<18;i++){let an=i/18*6.283;
 particles.push({x:a.x,y:a.y-140,vx:Math.cos(an)*430,vy:Math.sin(an)*430,t:0,life:.4,color:a.f.color,r:6})}
-if(Math.abs(foe.x-a.x)<=195&&Math.abs(foe.y-a.y)<190)hit(foe,(3.5+a.s.fight*.3)*(a.ai?DIFF[difficulty].dmg:1),a,800);
+if(Math.abs(foe.x-a.x)<=195&&Math.abs(foe.y-a.y)<190)hit(foe,(3.5+a.s.fight*.3)*(a.ai?rivalDiff().dmg:1),a,800);
 return true}
 let vx=a.face*(360+a.s.range*25+(variant=="low"?130:0)),sy=variant=="low"?a.y-55:a.y-150,vy=0;
 if(variant=="air"){let dist=Math.max(140,Math.abs(foe.x-a.x));vy=((foe.y-150)-sy)/(dist/Math.abs(vx))}
@@ -1738,7 +1760,7 @@ else if(variant=="lunge"){dmg*=1.15;range+=12;push=210;lunge=310}
 else if(variant=="retreat"){dmg*=1.05;push=210;lunge=-260}
 else if(variant=="dash"){dmg*=1.4;range+=18;push=330;lunge=480}
 else if(variant=="power"){dmg=4.2+a.s.fight*.52;range=112+a.s.range*9;cool=1.0*spd;push=480;lunge=210}
-if(a.ai)dmg*=DIFF[difficulty].dmg;
+if(a.ai){let rd=rivalDiff();dmg*=rd.dmg;cool*=rd.cool}
 dmg*=opts.dmgMul||1;
 a.pose=variant=="power"?"special":type;a.poseT=variant=="power"?.45:.32;a.cool=cool;
 sfx(variant=="power"?"power":type);
@@ -1789,7 +1811,17 @@ function hit(v,dmg,from,push){if(v.dead)return;push=push||170;let raw=dmg;
    shove, so holding BLOCK is a safe way to weather a rush. */
 if(v.block){dmg*=v.lowBlock?.03:.06;push*=.16;v.pose="block"}else v.pose="hit";
 sfx(v.block?"block":"hit",raw);
-v.poseT=v.block?.16:.3;v.hp=Math.max(0,v.hp-dmg);v.meter=Math.min(100,v.meter+(v.block?12:8));from.meter=Math.min(100,from.meter+10);
+v.poseT=v.block?.16:.3;v.hp=Math.max(0,v.hp-dmg);
+let gain=(v.block?12:8)*(v.ai?rivalDiff().meterGain:1);
+v.meter=Math.min(100,v.meter+gain);from.meter=Math.min(100,from.meter+10*(from.ai?rivalDiff().meterGain:1));
+/* Cornered against a wall, there is nowhere to be shoved — so the
+   attacker recoils instead, opening a little space. A cornered rival
+   also counts the hits landing on them (blocked or not) and reacts
+   fast: keep pinning them and they will fight back or break out. */
+let intoWall=(v.x<165&&from.face<0)||(v.x>795&&from.face>0);
+if(intoWall)from.vx-=from.face*Math.min(340,push*.75);
+if(v.ai&&intoWall&&!v.dead){v.cornerHits=(v.cornerHits||0)+1;v.cornerT=2.5;
+v.think=Math.min(v.think,v.cornerHits>=2?70:180)}
 v.vx+=from.face*push;if(v.hp<=0)ko(v)}
 function ko(v){v.dead=true;v.pose="knockdown";v.poseT=99;
 if(v==P&&teamP.some(x=>!x.dead)){sfx("down");setTimeout(()=>tag(true),700);return}
@@ -1808,13 +1840,49 @@ flyStarToPlayer(480,46,willComplete?"🕳️ BLACK HOLE TROPHY!":`🏆 ${rm=="so
 burst(240,150,"#c9a7ff",18,"star");burst(720,150,"#7ee7ff",18,"star")}
 else flyStarToPlayer(480,52,"+1 ★ Star Point!",.2,1.25)}
 setTimeout(()=>between(won,won?1:0),won&&run.step==6?2100:1600)}
-function aiUpdate(dt){if(!E||E.dead||over)return;E.think-=dt*1000;let d=P.x-E.x,ad=Math.abs(d),dir=Math.sign(d),diff=DIFF[difficulty];
-if(E.y<425&&ad<140&&E.cool<=0&&Math.random()<dt*2.2*diff.ai)attack(E,P,"kick","jump");
-E.blockT-=dt;E.block=E.blockT>0;E.lowBlock=false;if(E.think<=0){E.think=diff.react*(0.7+Math.random()*.6);let r=Math.random();
-if(mode=="team"&&E.hp<28&&teamE.some(x=>x!=E&&!x.dead)&&r<.5){let o=teamE.find(x=>x!=E&&!x.dead);o.x=E.x;E=o;sfx("tag");$("msg").textContent=E.f.name+" tags in!";return}
-if(ad>150){E.intent=dir;if(r<.12*diff.ai)jump(E);if(E.meter>=50&&r<.3*diff.ai)attack(E,P,"special",E.y<425?"air":null)}
-else{E.intent=r<.25?-dir:0;if(r<.42*diff.ai)attack(E,P,"punch");else if(r<.68*diff.ai)attack(E,P,"kick");else if(r<.85)E.blockT=.45;else if(E.meter>=50)attack(E,P,"special")}}
-if(E.intent)moveFighter(E,E.intent,dt);if(E.block&&E.poseT<=0){E.pose="block";E.poseT=.1}}
+function aiUpdate(dt){if(!E||E.dead||over)return;E.think-=dt*1000;
+E.escapeCool=Math.max(0,(E.escapeCool||0)-dt);
+if(E.cornerT>0){E.cornerT-=dt;if(E.cornerT<=0)E.cornerHits=0}
+let d=P.x-E.x,ad=Math.abs(d),dir=Math.sign(d)||1,diff=rivalDiff(),lv=diff.level;
+let cornered=(E.x<175||E.x>785)&&ad<250&&E.y>=425,escapeDir=E.x<480?1:-1;
+if(E.y<425&&ad<150&&E.cool<=0&&Math.random()<dt*2.4*Math.min(1.3,diff.ai))attack(E,P,"kick","jump");
+E.blockT-=dt;E.block=E.blockT>0;E.lowBlock=false;
+if(E.think<=0){E.think=diff.react*(0.7+Math.random()*.6);let r=Math.random(),r2=Math.random();
+if(mode=="team"&&E.hp<E.maxHp*.28&&teamE.some(x=>x!=E&&!x.dead)&&r<.5){let o=teamE.find(x=>x!=E&&!x.dead);o.x=E.x;E=o;sfx("tag");$("msg").textContent=E.f.name+" tags in!";return}
+if(cornered){
+/* Cornered rivals fight back — a counter, sweep, Power Strike or a
+   Shield Burst to shove you off — or leap clean over you and break
+   out. The more hits they have taken in the corner, and the further
+   up the ladder you are, the sooner and harder they answer. Only
+   sometimes do they just block and weather it. */
+let pressed=Math.min(.3,(E.cornerHits||0)*.1);
+let fightBack=Math.min(.92,.48+lv*.09+pressed+Math.min(.12,diff.ai*.07));
+if((E.cornerHits||0)>=3&&E.escapeCool<=0&&r2<.3){/* pinned too long: break out */
+jump(E,790);E.vx=escapeDir*(540+lv*35);E.escapeCool=3.2-lv*.35;E.cornerHits=0;E.blockT=0;E.intent=escapeDir;
+addFloater("BREAKS OUT!",E.x,E.y-330,"#ff8a8a",28)}
+else if(r<fightBack){E.intent=escapeDir;
+if(E.cool>0)E.blockT=.3+.07*lv;/* still recovering: guard, then answer next beat */
+else{E.cornerHits=0;
+if(E.meter>=50&&r2<.3+lv*.05){attack(E,P,"special","shield");addFloater("FIGHTS BACK!",E.x,E.y-330,"#ff8a8a",28)}
+else if(lv>=2&&r2<.52){attack(E,P,"kick","power");addFloater("FIGHTS BACK!",E.x,E.y-330,"#ff8a8a",28)}
+else if(r2<.76)attack(E,P,"kick","sweep");
+else attack(E,P,r2<.88?"punch":"kick","counter")}}
+else if(E.escapeCool<=0&&r<fightBack+(1-fightBack)*diff.escape){
+jump(E,790);E.vx=escapeDir*(540+lv*35);E.escapeCool=3.2-lv*.35;E.cornerHits=0;E.blockT=0;E.intent=escapeDir;
+addFloater("BREAKS OUT!",E.x,E.y-330,"#ff8a8a",28)}
+else{E.intent=escapeDir;E.blockT=.35+.09*lv}}
+else if(ad>150){E.intent=dir;
+if(r<.12*diff.ai)jump(E);
+else if(E.meter>=50&&r<.12*diff.ai+.3*diff.ai)attack(E,P,"special",E.y<425?"air":null);
+else if(lv>=2&&ad<330&&E.cool<=0&&r<.12*diff.ai+.3*diff.ai+.1+lv*.03)attack(E,P,"punch","lunge")}
+else{let aiCap=Math.min(1.3,diff.ai);
+E.intent=r<Math.max(.04,.28-lv*.05)?-dir:0;
+if(r<.4*aiCap)attack(E,P,"punch",lv>=3&&r2<.25?"counter":null);
+else if(r<.66*aiCap)attack(E,P,"kick",lv>=2&&r2<.2?"sweep":lv>=4&&r2<.32?"power":null);
+else if(r<Math.min(.92,.66*aiCap+Math.max(.08,.34-diff.ai*.16)*diff.block))E.blockT=.4+.07*lv;
+else if(E.meter>=50)attack(E,P,"special")}}
+if(E.intent)moveFighter(E,E.intent,dt,diff.speed);
+if(E.block&&E.poseT<=0){E.pose="block";E.poseT=.1}}
 function phys(a,dt){if(a.y<430||a.vy<0){a.y+=a.vy*dt;a.vy+=1900*dt;if(a.y>=430){a.y=430;a.vy=0;if(a.poseT<=0)a.pose="idle"}}
 if(a.vx){a.x=Math.max(60,Math.min(900,a.x+a.vx*dt));a.vx*=Math.exp(-(a.y>=430?7:1.6)*dt);if(Math.abs(a.vx)<4)a.vx=0}
 a.cool-=dt;a.blockLock-=dt;a.tagBoost-=dt;
@@ -1824,11 +1892,11 @@ if(a.poseT>0&&a.poseT<90){a.poseT-=dt;if(a.poseT<=0&&!a.dead)a.pose=a.block?"blo
    reach across the gap. */
 function separateFighters(){if(!P||!E||P.dead||E.dead)return;
 if(Math.abs(P.y-E.y)>130)return;
-let min=96,d=E.x-P.x;if(Math.abs(d)>=min)return;
+let min=(P.y<375||E.y<375)?36:96,d=E.x-P.x;if(Math.abs(d)>=min)return;
 let dir=d==0?(P.face||1):Math.sign(d),push=(min-Math.abs(d))/2;
 P.x=Math.max(60,Math.min(900,P.x-dir*push));E.x=Math.max(60,Math.min(900,E.x+dir*push));
 d=E.x-P.x;if(Math.abs(d)<min){if(P.x<=60)E.x=Math.min(900,P.x+min*dir);else if(E.x>=900)P.x=Math.max(60,E.x-min*dir)}}
-function updateFight(dt){if(over){pending=null;return}fightT-=dt;if(fightT<=0){fightT=0;endFight(P.hp>=E.hp);return}
+function updateFight(dt){if(over){pending=null;return}fightT-=dt;if(fightT<=0){fightT=0;endFight(P.hp/P.maxHp>=E.hp/E.maxHp);return}
 playerMove(dt);aiUpdate(dt);phys(P,dt);phys(E,dt);separateFighters();
 proj=proj.filter(p=>{p.x+=p.vx*dt;p.y+=(p.vy||0)*dt;let foe=p.from==P?E:P;
 if(Math.abs(p.x-foe.x)<55&&p.y>foe.y-310&&p.y<foe.y+10){hit(foe,p.dmg,p.from,220);return false}return p.x>0&&p.x<960});
@@ -1895,9 +1963,9 @@ $("msg").textContent="💥 Shattered! "+bonus.score;
 addFloater(type=="kick"?"KICK!":"PUNCH!",P.x,P.y-330,"#cdbfff",24);
 if(type=="power")addFloater("POWER STRIKE!",P.x,P.y-368,"#ffd84d",26)}}
 function updateHud(){$("timer").textContent=Math.ceil(fightT);$("pName").textContent=P.f.name+(mode=="team"?" ("+teamP.filter(x=>!x.dead).length+" left)":"");
-$("eName").textContent=E.f.name;$("pHp").style.width=P.hp+"%";$("eHp").style.width=E.hp+"%";
+$("eName").textContent=E.f.name;$("pHp").style.width=Math.max(0,P.hp/P.maxHp*100)+"%";$("eHp").style.width=Math.max(0,E.hp/E.maxHp*100)+"%";
 $("pMeter").textContent=P.meter>=50?("✨ SPECIAL ready!"+(isTouch()?"":" Press A or J")):"Special "+Math.floor(P.meter)+" / 50";
-$("special").classList.toggle("notready",P.meter<50);updateBoost();$("stageInfo").textContent=`${arena[0]} · Step ${run.step+1}/7 · ${difficulty}`}
+$("special").classList.toggle("notready",P.meter<50);updateBoost();$("stageInfo").textContent=`${arena[0]} · Fight ${ladderLevel()+1}/5 · ${difficulty} · Rival ${"★".repeat(ladderLevel()+1)}`}
 let pendingPoints=0,lastChest=null;
 function between(won,points,note){cancelAnimationFrame(raf);clearInterval(hintTimer);
 let last=run.step==6;
@@ -1918,6 +1986,8 @@ $("betweenText").innerHTML=(note?note+". ":"")+
 :`🏆 <b>${run.mine.map(f=>f.name).join(" & ")}</b> won the full <b>${TROPHIES[award.kind].modeName}</b> mode on <b>${award.difficulty}</b> and ${award.isNew?"collected":"won again"} the <b>${trophyName(award.kind,award.difficulty)}</b>! You now have <b>${award.count} of 10</b> trophies in your Trophy Cabinet (${award.modeCount} of 5 ${award.kind=="solo"?"Solo":"Team"}). `+
 (award.blackHoleOwned?`🕳️ The Universe Black Hole Trophy is already yours! `:
 `Collect <b>all 10 trophies</b> to win the Universe Black Hole Trophy — still to go: <b>${award.remaining.join(", ")}</b>. `)):"")+
+(won&&!last?(()=>{let ns=run.step+1;while(ns<6&&SEQ[ns].startsWith("bonus"))ns++;
+let nl=[0,1,2,2,3,4,4][ns];return `⚔️ <b>Next rival is stronger (Rival ${nl+1}/5)</b> — tougher, faster and hitting harder${ns==6?", guarding the trophy":""}. Corner them and they will fight back! `})():"")+
 (won?`You earned ${pendingPoints} ⭐ point${pendingPoints==1?"":"s"}. `:"The ladder ends here — but nothing is lost. ")+
 `Saved Star Points bank: <b>${starBank}</b>. `+
 (starBank>0?`Spend them now on ${run.mine.map(f=>f.name).join(" / ")}, or keep them — unspent points stay saved for next time you play.`:`Play again to earn more points — every point is saved for next time.`);
