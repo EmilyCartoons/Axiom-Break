@@ -96,14 +96,14 @@ canvas{width:100%;max-width:960px;aspect-ratio:16/9;background:#000;border:3px s
 #special{background:radial-gradient(circle at 35% 30%,#c79bff,#7b2ff7 70%)}
 #tag{margin:0;min-height:44px;padding:8px 22px;border-radius:999px;background:linear-gradient(180deg,#14a3ad,#0b7f86);font-size:14px;touch-action:none;box-shadow:0 4px 0 rgba(0,0,0,.45)}
 #controls button.pressed{filter:brightness(1.45);transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
-/* ✓ Correct combo: the exact buttons you pressed together flash gold,
-   pop bigger, and wear a green ✓ badge for a second — so a keyboard
-   player can see their key set landed, not just the move happening */
-#controls button.combo-ok{position:relative;z-index:2;outline:4px solid #ffd84d;outline-offset:2px;animation:comboOk .95s ease both}
-#controls button.combo-ok::after{content:"✓";position:absolute;top:-10px;right:-10px;width:30px;height:30px;border-radius:50%;background:#22c55e;color:#fff;border:3px solid #fff;font-size:19px;font-weight:900;line-height:26px;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.55);animation:comboBadge .95s cubic-bezier(.2,.9,.3,1.4) both;pointer-events:none}
-@keyframes comboOk{0%{transform:scale(1);filter:brightness(1.7);box-shadow:0 0 0 0 rgba(255,216,77,.95),0 0 34px 10px rgba(255,216,77,.85)}35%{transform:scale(1.22);filter:brightness(1.55);box-shadow:0 0 0 10px rgba(255,216,77,.45),0 0 40px 14px rgba(255,216,77,.75)}70%{transform:scale(1.1);filter:brightness(1.35)}100%{transform:scale(1);filter:brightness(1.15);box-shadow:0 5px 0 rgba(0,0,0,.45),0 0 18px 4px rgba(255,216,77,.5)}}
-@keyframes comboBadge{0%{opacity:0;transform:scale(.2) rotate(-40deg)}30%{opacity:1;transform:scale(1.35) rotate(8deg)}55%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(.8)}}
-#hint.combo-done{color:#8affc1;font-weight:900;font-size:17.5px;text-shadow:0 0 14px rgba(34,197,94,.65)}
+/* ✓ Correct combo: the exact buttons you pressed together get a soft
+   gold outline and a small green ✓ badge — a quiet confirmation that
+   your key set landed, without shouting over the fight */
+#controls button.combo-ok{position:relative;z-index:2;outline:3px solid rgba(255,216,77,.85);outline-offset:2px;animation:comboOk .8s ease both}
+#controls button.combo-ok::after{content:"✓";position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;background:#22c55e;color:#fff;border:2px solid #fff;font-size:14px;font-weight:900;line-height:19px;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,.45);animation:comboBadge .8s ease both;pointer-events:none}
+@keyframes comboOk{0%{transform:scale(1);filter:brightness(1.35);box-shadow:0 0 0 0 rgba(255,216,77,.55),0 0 14px 3px rgba(255,216,77,.4)}35%{transform:scale(1.07);filter:brightness(1.25);box-shadow:0 0 0 5px rgba(255,216,77,.22),0 0 16px 5px rgba(255,216,77,.32)}100%{transform:scale(1);filter:brightness(1.08);box-shadow:0 5px 0 rgba(0,0,0,.45),0 0 8px 2px rgba(255,216,77,.25)}}
+@keyframes comboBadge{0%{opacity:0;transform:scale(.5)}30%{opacity:1;transform:scale(1.08)}55%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(.9)}}
+#hint.combo-done{color:#8affc1;font-weight:700}
 @media(prefers-reduced-motion:reduce){#controls button.combo-ok,#controls button.combo-ok::after{animation:none}}
 .pad-mid{display:flex;flex-direction:column;align-items:center;gap:10px;flex:1 1 auto;min-width:64px}
 .pad-mid .pillwrap{display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -458,6 +458,11 @@ body.loading{overflow:hidden}
 @media(prefers-reduced-motion:reduce){#loader *,#loader .stars,#loader .stars::before,#loader .stars::after{animation:none!important}.load-crack polyline{stroke-dashoffset:0}.burst-star{display:none}}
 
 .hidden{display:none!important}#msg{font-size:clamp(20px,4vw,34px);font-weight:900;min-height:42px;color:#ffd84d}
+/* A collected point fades up into the score above the arena; the
+   score line gives a small pop as the point lands in it */
+#msg.score-pop{animation:scorePop .35s ease}
+@keyframes scorePop{0%{transform:scale(1.18)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#msg.score-pop{animation:none}}
 /* ===== Fit the view: no cropped screens at embed / window sizes =====
    Game Jolt and itch both embed this game at 960x900, and the same
    cropping showed on shorter windows and phones: the bottom of the
@@ -909,9 +914,11 @@ body.touch #settings .keysline{display:none}
 .hud-col{flex:1;min-width:0}
 .hud-icon{flex:0 0 auto;width:54px;height:64px;object-fit:cover;object-position:50% 6%;border:3px solid #9b86ff;border-radius:14px;background:radial-gradient(ellipse 90% 80% at 50% 110%,#3a2566,#14142b 75%);box-shadow:0 4px 12px rgba(0,0,0,.55)}
 #eIcon{transform:scaleX(-1)}
-/* Your side wears the same gold as the ▼ name marker over your fighter */
+/* Your side wears the same gold as the ▼ name marker over your fighter,
+   at full opacity; the computer rival's name sits quieter beside it */
 #pIcon{box-shadow:0 0 0 2px #ffd84d,0 0 14px rgba(255,176,58,.75),0 4px 12px rgba(0,0,0,.55)}
 #pName{color:#ffe98a;font-weight:900}
+#eName{opacity:.55;font-weight:600}
 .hud-icon.down{filter:grayscale(.85) brightness(.55)}
 .hud-icon.low{border-color:#ff5a5a!important;animation:hudLow .7s ease-in-out infinite alternate}
 @keyframes hudLow{from{box-shadow:0 0 4px rgba(255,60,60,.35)}to{box-shadow:0 0 16px rgba(255,60,60,.95)}}
@@ -1088,7 +1095,7 @@ setTimeout(finish,9000); /* failsafe: never hold the player hostage */
 
 <section class="ht-sec" id="ht-combos">
 <h3>⭐ Combo moves</h3>
-<p>Press the right set together and the game cheers you on: a big <strong>✓ COMBO!</strong> banner, stars, a happy chime, and the buttons you pressed flash gold with a <strong>✓</strong> badge.</p>
+<p>Press the right set together and the game quietly confirms it: a small <strong>✓ COMBO!</strong> note near the top of the arena, a few stars, a soft chime, and the buttons you pressed get a gold outline with a small <strong>✓</strong> badge.</p>
 <div class="ht-grid">
 <div class="ht-card"><h4>In the air</h4><ul>
 <li><b>Jump Kick / Jump Punch</b> — jump, then Kick or Punch.</li>
@@ -1133,6 +1140,7 @@ setTimeout(finish,9000); /* failsafe: never hold the player hostage */
 </div>
 <div class="ht-card"><h4>🎁 Bonus rounds</h4>
 <div class="ht-score"><span>Score 3+ → 1 point</span><span>7+ → 2 points</span><span>12+ → 3 points</span></div>
+<p>Each point you collect floats up and fades into your score at the top of the arena, with a little note saying what it was for — no big text over the fighting.</p>
 <p>🎯 <strong>Clear the goal (score 7+)</strong> and you also win a <strong>⭐ star or a 🔥 Fire Chest</strong> — the chest opens and gives a <strong>random power boost</strong>: +1 Fight, Range or Speed for your fighter, saved for good. Score <strong>12+</strong> and you win <strong>both</strong>!</p>
 </div>
 <div class="ht-card"><h4>👥 Team Champion</h4>
@@ -1548,38 +1556,44 @@ return{f,s,x,y:430,vy:0,vx:0,hp:rd?rd.hp:100,maxHp:rd?rd.hp:100,meter:rd?rd.mete
 function resetBoost(){boost=100;dashing=false;boostLock=false;pending=null;lastAtk=null;prevJump=false;floaters=[];particles=[];starAnims=[];rings=[];shake=0;comboBanner=null;
 document.querySelectorAll("#controls .combo-ok").forEach(b=>b.classList.remove("combo-ok"));updateBoost()}
 function updateBoost(){let b=$("pBoost");if(!b)return;b.style.width=Math.max(0,Math.min(100,boost))+"%";b.classList.toggle("empty",boostLock||boost<=1)}
-function addFloater(text,x,y,color,size){floaters.push({text,x,y,color:color||"#ffd84d",size:size||30,t:0})}
-/* ✓ You did the right set! A correct combo gets a big banner across
-   the arena, a burst of stars on your fighter, a happy chime, the
-   exact buttons you pressed flashing gold with a ✓ badge, and the
-   tip line confirming it — impossible to miss on keyboard or touch. */
+/* Floating text is a small note, never a headline: the points fading
+   up to the score above are the notice, and any words just quietly say
+   what happened (or what the points were for) without covering the
+   fighting. Sizes are capped here so no call can shout. */
+function addFloater(text,x,y,color,size,opts){floaters.push({text,x,y,sx:x,sy:y,color:color||"#ffd84d",size:Math.min(size||20,22),t:0,toScore:!!(opts&&opts.toScore),u:0})}
+function popScore(){let m=$("msg");if(!m)return;m.classList.remove("score-pop");void m.offsetWidth;m.classList.add("score-pop")}
+/* ✓ You did the right set! A correct combo gets a small, subtle note
+   near the top of the arena, a few stars on your fighter, a soft
+   chime, the exact buttons you pressed outlined in gold with a small
+   ✓ badge, and the tip line confirming it. */
 function celebrateCombo(name,btns){
 comboBanner={text:"✓ COMBO! "+name,t:0};
-if(P){burst(P.x,P.y-250,"#ffd84d",20,"star");burst(P.x,P.y-250,"#8affc1",10,"dot");
-addRing(P.x,P.y-180,"#ffd84d",1.35)}
+if(P){burst(P.x,P.y-250,"#ffd84d",8,"star");burst(P.x,P.y-250,"#8affc1",4,"dot");
+addRing(P.x,P.y-180,"#ffd84d",.8)}
 sfx("combo");
 (btns||[]).forEach(k=>{let el=$(k)||document.querySelector('[data-hold="'+k+'"]');
 if(!el)return;el.classList.remove("combo-ok");void el.offsetWidth;
 el.classList.add("combo-ok");clearTimeout(el._comboT);
-el._comboT=setTimeout(()=>el.classList.remove("combo-ok"),1000)});
+el._comboT=setTimeout(()=>el.classList.remove("combo-ok"),850)});
 let hint=$("hint"),prev=hint.classList.contains("combo-done")?(hint.dataset.prev||""):hint.textContent;
-hint.dataset.prev=prev;hint.textContent="✓ Yes! Combo — "+name+" ⭐";
+hint.dataset.prev=prev;hint.textContent="✓ Combo — "+name;
 hint.classList.add("combo-done");clearTimeout(comboHintTimer);
 comboHintTimer=setTimeout(()=>{hint.classList.remove("combo-done");
-if(hint.textContent.startsWith("✓ Yes!"))hint.textContent=hint.dataset.prev||""},1900)}
+if(hint.textContent.startsWith("✓ Combo"))hint.textContent=hint.dataset.prev||""},1500)}
 /* ⭐ Star-giving animation: a star spins in an arc from where it was won,
    lands on the player with a burst of sparkles and a golden glow, and
-   only then counts as added — "+1 ★" pops as it arrives. */
+   only then counts as added — "+1 ★" pops as it arrives. In bonus
+   rounds that point then fades up into the score collected above. */
 function burst(x,y,color,n,shape){for(let i=0;i<(n||14);i++){let an=Math.random()*6.283,sp=70+Math.random()*270;
 particles.push({x,y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-70,t:0,life:.45+Math.random()*.45,color,r:shape=="star"?5+Math.random()*5:3+Math.random()*5,shape:shape||"dot",rot:Math.random()*6.283,vr:(Math.random()-.5)*12,grav:shape=="shard"?520:260})}}
 function addRing(x,y,color,big){rings.push({x,y,t:0,color:color||"#ffd84d",big:big||1})}
-function flyStarToPlayer(x,y,label,delay,big){starAnims.push({sx:x,sy:y,t:-(delay||0),dur:.72,rot:Math.random()*6.283,label:label||"+1 ★",big:big||1})}
+function flyStarToPlayer(x,y,label,delay,big,toScore){starAnims.push({sx:x,sy:y,t:-(delay||0),dur:.72,rot:Math.random()*6.283,label:label||"+1 ★",big:big||1,toScore:!!toScore})}
 function updateStarAnims(dt){starAnims=starAnims.filter(s=>{s.t+=dt;if(s.t<0)return true;
 let u=Math.min(1,s.t/s.dur),tx=P?P.x:480,ty=P?P.y-165:270,e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
 s.x=s.sx+(tx-s.sx)*e;s.y=s.sy+(ty-s.sy)*e-Math.sin(u*Math.PI)*115;s.rot+=dt*11;s.u=u;
 if(Math.random()<.85)particles.push({x:s.x+(Math.random()-.5)*22,y:s.y+(Math.random()-.5)*22,vx:(Math.random()-.5)*40,vy:26,t:0,life:.38,color:"#ffe98a",r:4,shape:"star",rot:Math.random()*6.283,vr:6,grav:0});
 if(u>=1){if(P)P.starGlow=.75;burst(tx,ty,"#ffd84d",18,"star");burst(tx,ty,"#fff3b0",8,"dot");
-addRing(tx,ty,"#ffd84d",s.big);addFloater(s.label,tx,ty-92,"#ffd84d",s.big>1?40:30);return false}
+addRing(tx,ty,"#ffd84d",s.big);addFloater(s.label,tx,ty-92,"#ffd84d",s.big>1?40:30,{toScore:s.toScore});return false}
 return true})}
 let P=null,E=null,teamP=[],teamE=[],proj=[],fightT=99,arena=null,over=false,bonus=null;
 /* Classic fighting-game start, every time: YOU always start on the
@@ -1628,10 +1642,14 @@ $("msg").textContent=kind=="bonus1"?"BONUS: Shatter the Axioms!":"BONUS: Gravity
 function loop(){cancelAnimationFrame(raf);lastT=performance.now();raf=requestAnimationFrame(tick)}
 function tick(t){let dt=Math.min(.033,(t-lastT)/1000);lastT=t;if(!paused){animT+=dt;bonus?updateBonus(dt):updateFight(dt);
 updateStarAnims(dt);if(P&&P.starGlow>0)P.starGlow-=dt;shake=Math.max(0,shake-dt*26);
-if(comboBanner){comboBanner.t+=dt;if(comboBanner.t>1.3)comboBanner=null}
+if(comboBanner){comboBanner.t+=dt;if(comboBanner.t>1.15)comboBanner=null}
 teamP.concat(teamE).forEach(a=>{if(a.swapT>0)a.swapT=Math.max(0,a.swapT-dt)});
 rings=rings.filter(r=>{r.t+=dt;return r.t<.55});
-floaters=floaters.filter(f=>{f.t+=dt;f.y-=46*dt;return f.t<.95});
+floaters=floaters.filter(f=>{f.t+=dt;
+if(f.toScore&&!REDUCED_MOTION){f.u=Math.min(1,f.t/.9);let e=f.u*f.u*(3-2*f.u);
+f.x=f.sx+(480-camDx-f.sx)*e;f.y=f.sy+(30-f.sy)*e-Math.sin(f.u*Math.PI)*16;
+if(f.u>=1){popScore();return false}return true}
+f.y-=64*dt;return f.t<.9});
 particles=particles.filter(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.grav||0)*dt;p.rot=(p.rot||0)+(p.vr||0)*dt;return p.t<p.life});
 draw()}raf=requestAnimationFrame(tick)}
 function input(name){return keys[name]||hold[name]}
@@ -2206,12 +2224,12 @@ it.trail-=dt;if(it.trail<=0){it.trail=.07;
 particles.push({x:it.x+(Math.random()-.5)*16,y:it.y-14,vx:0,vy:-24,t:0,life:.42,color:it.type=="star"?"#ffe98a":"#ff7a8a",r:it.type=="star"?4.5:3.5,shape:it.type=="star"?"star":"dot",rot:Math.random()*6.283,vr:5,grav:0})}
 if(bonus.t>0&&Math.abs(it.x-P.x)<60&&it.y>P.y-230&&it.y<P.y){
 if(it.type=="star"){bonus.score++;bonus.streak=(bonus.streak||0)+1;
-flyStarToPlayer(it.x,it.y,"+1 ★");
+flyStarToPlayer(it.x,it.y,"+1 ★ star caught",0,1,true);
 $("msg").textContent="★ "+bonus.score;
 if(bonus.streak==3||bonus.streak==5||bonus.streak==8)addFloater("STAR STREAK ×"+bonus.streak+"!",480,120,"#ffe98a",34)}
 else{bonus.score=Math.max(0,bonus.score-2);bonus.streak=0;P.pose="hit";P.poseT=.3;shake=9;
 burst(it.x,it.y,"#ff3b57",16,"shard");addRing(P.x,P.y-150,"#ff3b57",1.1);
-addFloater("-2 ◆",P.x,P.y-320,"#ff8a8a",30);$("msg").textContent="◆ Ouch! "+bonus.score}
+addFloater("-2 ◆ shard hit",P.x,P.y-320,"#ff8a8a",20,{toScore:true});$("msg").textContent="◆ Ouch! "+bonus.score}
 return false}
 if(it.y>=500){/* missed: a little splat on the floor */
 if(it.type=="star"){bonus.streak=0;burst(it.x,492,"#ffd84d",7,"star");addRing(it.x,492,"#ffd84d",.55)}
@@ -2247,7 +2265,7 @@ for(let i=0;i<7;i++)particles.push({x:P.x+P.face*(52+i*13),y:P.y-(type=="kick"?9
 if(near.length){sfx("shatter");bonus.items=bonus.items.filter(x=>!near.includes(x));bonus.score+=near.length;
 near.forEach((it,i)=>{/* target shatters into crystal pieces and its star flies to you */
 burst(it.x,it.y,"#a06bff",20,"shard");burst(it.x,it.y,"#e6dcff",8,"dot");
-addRing(it.x,it.y,"#c9a7ff",1.25);flyStarToPlayer(it.x,it.y,"+1 ★",i*.16)});
+addRing(it.x,it.y,"#c9a7ff",1.25);flyStarToPlayer(it.x,it.y,"+1 ★ crystal shattered",i*.16,1,true)});
 shake=Math.max(shake,4);
 $("msg").textContent="💥 Shattered! "+bonus.score;
 if(type!="power")addFloater(type=="kick"?"KICK!":"PUNCH!",P.x,P.y-330,"#cdbfff",24)}}
@@ -2476,21 +2494,22 @@ ctx.shadowColor=a.starGlow>0?"#ffd84d":a.f.color;ctx.shadowBlur=a.starGlow>0?34:
 if(im.complete&&im.naturalWidth)ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();
 if(a===P)drawNameMarker(a,w,h,dx,dy)}
 /* A waiting partner wears a small name tag with their health, so you
-   can see who is ready behind each fighter — teal for yours (tap
-   Shift / TAG to swap with them), rose for your rival's. Drawn after
-   the front fighters so the tag is never hidden behind a sprite. */
+   can see who is ready behind each fighter — teal for yours at full
+   opacity (tap Shift / TAG to swap with them), rose and faded back
+   for the computer rival's, so your side always reads first. Drawn
+   after the front fighters so the tag is never hidden behind a sprite. */
 function drawBenchLabel(a){if(!a.bench||bonus)return;let vp=visualPos(a);
 let label=(a.dead?"✕ ":"⇄ ")+a.f.name.toUpperCase();
 ctx.save();ctx.font="900 14px Arial";
 let pw=Math.ceil(ctx.measureText(label).width)+22;
 let x=Math.max(camCrop+pw/2+6-camDx,Math.min(960-camCrop-pw/2-6-camDx,vp.x)),y=a.dead?vp.y-196:vp.y-306;
-ctx.globalAlpha=.94;ctx.fillStyle="rgba(10,12,34,.82)";
+ctx.globalAlpha=a.ai?.55:.94;ctx.fillStyle="rgba(10,12,34,.82)";
 ctx.strokeStyle=a.dead?"#9b8fc9":a.ai?"#ff8a8a":"#2ee6d6";ctx.lineWidth=2.5;
 ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-pw/2,y-13,pw,26,13);else ctx.rect(x-pw/2,y-13,pw,26);
 ctx.fill();ctx.stroke();
 ctx.fillStyle=a.dead?"#c9c2e8":"#fff";ctx.textAlign="center";ctx.textBaseline="middle";
 ctx.fillText(label,x,y+1);
-let bw=76,frac=Math.max(0,Math.min(1,a.hp/a.maxHp));
+let bw=76,frac=Math.max(0,Math.min(1,a.hp/a.maxHp));ctx.globalAlpha=a.ai?.75:.94;
 ctx.fillStyle="rgba(10,12,34,.85)";ctx.fillRect(x-bw/2,y+17,bw,8);
 ctx.fillStyle=frac>.5?"#7ee787":frac>.25?"#ffd84d":"#ff5a5a";
 if(frac>0)ctx.fillRect(x-bw/2+1,y+18,(bw-2)*frac,6);
@@ -2623,27 +2642,29 @@ ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.rot);ctx.scale(sc,sc);
 ctx.textAlign="center";ctx.textBaseline="middle";ctx.shadowColor="#ffb03a";ctx.shadowBlur=30;
 ctx.fillStyle="#ffd84d";ctx.font="62px Arial";ctx.fillText("★",0,2);
 ctx.shadowBlur=0;ctx.fillStyle="#fff6cf";ctx.font="28px Arial";ctx.fillText("★",0,2);ctx.restore()});
-floaters.forEach(f=>{ctx.globalAlpha=f.t<.55?1:Math.max(0,1-(f.t-.55)/.4);
-ctx.font="900 "+f.size+"px Arial";ctx.textAlign="center";ctx.lineWidth=5;ctx.strokeStyle="#14142b";
+floaters.forEach(f=>{let up=f.toScore&&!REDUCED_MOTION;
+ctx.globalAlpha=up?(f.u<.2?.95:Math.max(0,.95*(1-(f.u-.2)/.8))):(f.t<.5?.92:Math.max(0,.92*(1-(f.t-.5)/.4)));
+ctx.font="800 "+Math.round(f.size*(up?1-.4*f.u:1))+"px Arial";ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="#14142b";
 let ftw=ctx.measureText(f.text).width;
 let fx=Math.max(camCrop+ftw/2+8-camDx,Math.min(960-camCrop-ftw/2-8-camDx,f.x));
 ctx.strokeText(f.text,fx,f.y);ctx.fillStyle=f.color;ctx.fillText(f.text,fx,f.y)});ctx.globalAlpha=1;
-/* ✓ COMBO banner: pops in big at the top of the arena, holds, fades.
-   Centred on the visible crop so portrait phones never clip it. */
+/* ✓ COMBO note: a small, subtle pill near the top of the arena that
+   fades in gently, holds briefly, and fades out — it confirms the
+   combo (e.g. Power Strike) without covering the fight. Centred on
+   the visible crop so portrait phones never clip it. */
 if(comboBanner){let t=comboBanner.t,
-pop=t<.2?(.55+.45*(1-Math.pow(1-t/.2,3))+.14*Math.sin(t/.2*Math.PI)):1,
-alpha=t>1?Math.max(0,1-(t-1)/.3):1;
-ctx.save();ctx.globalAlpha=alpha;ctx.translate(480-camDx,88);ctx.scale(pop,pop);
-ctx.font="900 46px Arial";let tw=ctx.measureText(comboBanner.text).width;
-if(tw>640){ctx.font="900 "+Math.floor(46*640/tw)+"px Arial";tw=ctx.measureText(comboBanner.text).width}
-let bw=tw+64,bh=72;
-ctx.shadowColor="#ffb03a";ctx.shadowBlur=28;
-ctx.fillStyle="rgba(20,16,48,.92)";ctx.strokeStyle="#ffd84d";ctx.lineWidth=4;
-ctx.beginPath();ctx.roundRect(-bw/2,-bh/2,bw,bh,36);ctx.fill();ctx.stroke();
-ctx.shadowBlur=0;ctx.textAlign="center";ctx.textBaseline="middle";
-ctx.fillStyle="#8affc1";ctx.fillText("✓",-tw/2+ctx.measureText("✓").width/2,3);
+pop=REDUCED_MOTION?1:(t<.18?.94+.06*(1-Math.pow(1-t/.18,3)):1),
+alpha=(t<.15?t/.15:t>.9?Math.max(0,1-(t-.9)/.25):1)*.9;
+ctx.save();ctx.globalAlpha=alpha;ctx.translate(480-camDx,52);ctx.scale(pop,pop);
+ctx.font="700 16px Arial";let tw=ctx.measureText(comboBanner.text).width;
+if(tw>320){ctx.font="700 "+Math.floor(16*320/tw)+"px Arial";tw=ctx.measureText(comboBanner.text).width}
+let bw=tw+26,bh=28;
+ctx.fillStyle="rgba(20,16,48,.78)";ctx.strokeStyle="rgba(255,216,77,.55)";ctx.lineWidth=1.5;
+ctx.beginPath();ctx.roundRect(-bw/2,-bh/2,bw,bh,14);ctx.fill();ctx.stroke();
+ctx.textAlign="center";ctx.textBaseline="middle";
+ctx.fillStyle="#8affc1";ctx.fillText("✓",-tw/2+ctx.measureText("✓").width/2,1);
 ctx.fillStyle="#ffe98a";let rest=comboBanner.text.slice(1);
-ctx.fillText(rest,ctx.measureText("✓").width/2+2,3);
+ctx.fillText(rest,ctx.measureText("✓").width/2+1,1);
 ctx.restore()}
 /* ⏱️ 3 · 2 · 1 · FIGHT! — huge numbers pop in the middle of the
    arena while both fighters bounce in their ready stance (you on
