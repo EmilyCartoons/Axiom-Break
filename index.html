@@ -944,6 +944,36 @@ button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webk
 @media(max-width:640px) and (orientation:portrait){#msg{height:34px;font-size:19px}#hint{height:38px}#hud{min-height:66px}#stageInfo{white-space:normal}}
 @media(max-height:520px){#msg{height:26px}#hint{display:none}}
 @media(max-width:600px){.play-options .mode{padding-left:10px;padding-right:34px}.mode-name{font-size:14px}}
+
+/* ===== Dec 20 fix pass: practice, honest HUD, team HP, bigger arena ===== */
+.fill{transition:none!important}
+#special.notready{filter:grayscale(.9) brightness(.5);opacity:.72}
+#special.ready{outline:4px solid #ffd84d;outline-offset:2px;box-shadow:0 0 24px #ffd84d,0 5px 0 rgba(0,0,0,.45)}
+.hpnum{font-size:13px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap}
+.team-hp{display:flex;flex-direction:column;gap:3px;margin-top:4px;min-height:0}
+.team-hp:empty{display:none}
+.thp{display:grid;grid-template-columns:minmax(64px,auto) 1fr 58px;align-items:center;gap:6px;font-size:11.5px;font-weight:800;line-height:1.15}
+.thp .tbar{height:9px;background:#2a1020;border:1.5px solid rgba(255,255,255,.85);border-radius:99px;overflow:hidden}
+.thp .tfill{height:100%;background:linear-gradient(90deg,#7ee787,#ffd84d)}
+.thp.rival .tfill{background:linear-gradient(90deg,#ff8a8a,#ff3b57)}
+.thp.dead{opacity:.45}.thp.active{color:#ffe98a}
+#practiceBtn{display:block;width:min(680px,100%);margin:0 auto 10px;padding:12px 10px;font-size:19px;background:#123a3a;border-color:#2ee6d6}
+#practiceBtn small{display:block;font-size:13px;color:#b8fff4;margin-top:2px}
+.quick-row{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:0 auto 10px;max-width:680px}
+.quick-row label{font-weight:800;color:#cdbfff;font-size:14px}
+.quick-row select{font:inherit;font-weight:800;color:#fff;background:#211d45;border:2px solid #9b86ff;border-radius:12px;padding:9px 10px;min-height:44px}
+.info-panel{max-width:960px;margin:6px auto 0;padding:8px 12px;background:rgba(18,16,44,.94);border:2px solid #5b4aa0;border-radius:14px;font-size:13.5px;line-height:1.45;color:#e6dcff}
+.info-panel b{color:#ffe98a}.info-panel button{min-height:38px;padding:6px 14px;margin:4px 0 0 8px}
+@media(min-width:1025px){
+ #wrap{max-width:1180px;padding-top:4px}
+ #hud,#controls,.info-panel{max-width:1120px}
+ #game{--reserve:300px}
+ #game:has(#tag:not(.hidden)){--extra-tag:42px}
+ canvas{width:min(1120px,100%,max(320px,calc((100dvh - var(--reserve) - var(--extra-size) - var(--extra-tag) - var(--extra-bonus))*16/9)))}
+ #controls{--btn:58px;--dpad:42px;padding-top:6px;padding-bottom:6px;margin-top:4px}
+ #controls.size-s{--btn:50px;--dpad:36px}#controls.size-l{--btn:72px;--dpad:52px}#controls.size-xl{--btn:84px;--dpad:60px}
+ #msg{height:30px;font-size:24px}#hint{height:20px}
+}
 </style></head><body class="loading">
 <div id="loader" role="status" aria-label="Loading Axiom Break">
 <div class="stars" aria-hidden="true"></div>
@@ -1029,7 +1059,9 @@ setTimeout(finish,9000); /* failsafe: never hold the player hostage */
 </div>
 </header>
 <div class="panel play-options">
-<button id="quickFight" aria-label="Quick Fight: start straight away with a random fighter">▶ Quick Fight<small id="quickSub">Random fighter · Solo · Chill</small></button>
+<button id="quickFight" aria-label="Quick Fight: start straight away">▶ Quick Fight<small id="quickSub">Random fighter · Solo · Chill</small></button>
+<div class="quick-row"><label for="quickFighter">Quick fighter</label><select id="quickFighter" aria-label="Quick Fight fighter"><option value="">🎲 Random</option></select><span class="small">Difficulty: pick below — Chill is the gentle default.</span></div>
+<button id="practiceBtn" aria-label="Practice mode: dummy rival and combo list, no ladder">🎯 Practice<small>Dummy rival · combo list · no ladder, no trophy, no timer pressure</small></button>
 <button id="toSelect">Choose Your Fighter</button>
 <div class="mode-row" role="group" aria-label="Game mode">
 <button data-mode="solo" class="mode sel" aria-pressed="true"><span class="mode-trophy" data-mode-trophy="solo" aria-hidden="true"></span><span class="mode-text"><span class="mode-name">Solo Champion</span><small>Just you — one fighter</small><small data-mode-trophy-status="solo"></small></span></button>
@@ -1088,7 +1120,7 @@ setTimeout(finish,9000); /* failsafe: never hold the player hostage */
 <li><span class="keys"><span class="bigkey">▼</span></span><div><b>Crouch</b></div></li>
 <li><span class="keys"><span class="bigkey wide">Shift</span></span><div><b>Tag</b><span>Team mode: swap places and controls with your partner.</span></div></li>
 <li><span class="keys"><span class="bigkey wide">Enter</span></span><div><b>Confirm / pause</b></div></li>
-<li><span class="keys"><span class="bigkey">R</span></span><div><b>Restart fight</b></div></li>
+<li><span class="keys"><span class="bigkey">R</span></span><div><b>Restart fight</b><span>Same rivals, same partners — no reroll. Limit: 2 restarts per fight, only 1 on Rival 5.</span></div></li>
 <li><span class="keys"><span class="bigkey wide">Esc</span></span><div><b>Settings</b></div></li>
 </ul>
 </section>
@@ -1141,7 +1173,7 @@ setTimeout(finish,9000); /* failsafe: never hold the player hostage */
 <div class="ht-card"><h4>🎁 Bonus rounds</h4>
 <div class="ht-score"><span>Score 3+ → 1 point</span><span>7+ → 2 points</span><span>12+ → 3 points</span></div>
 <p>Each point you collect floats up and fades into your score at the top of the arena, with a little note saying what it was for — no big text over the fighting.</p>
-<p>🎯 <strong>Clear the goal (score 7+)</strong> and you also win a <strong>⭐ star or a 🔥 Fire Chest</strong> — the chest opens and gives a <strong>random power boost</strong>: +1 Fight, Range or Speed for your fighter, saved for good. Score <strong>12+</strong> and you win <strong>both</strong>!</p>
+<p>◆ <strong>Gravity Drop red shards cost −2 points</strong> (score never below 0). Catch ★ stars for +1 each.</p><p>🎯 <strong>Clear the goal (score 7+)</strong> and you also win a <strong>⭐ star or a 🔥 Fire Chest</strong> — the chest opens and gives a <strong>random power boost</strong>: +1 Fight, Range or Speed for your fighter, saved for good. Score <strong>12+</strong> and you win <strong>both</strong>!</p>
 </div>
 <div class="ht-card"><h4>👥 Team Champion</h4>
 <p><strong>All four fighters are in the arena.</strong> Your partner follows <strong>behind you</strong>, ready to tag in — and your rival’s partner follows behind them.</p>
@@ -1163,9 +1195,11 @@ setTimeout(finish,9000); /* failsafe: never hold the player hostage */
 <section id="select" class="hidden"><h1>Choose Your Fighter</h1><div class="starbank" id="starBankSelect" aria-live="polite"></div><div id="spendSelect"></div><p id="pickInfo" class="sub"></p><div id="grid" class="grid"></div>
 <div class="select-actions"><button id="startRun" disabled>Start Champion Run</button><button id="backTitle">Back</button></div></section>
 
-<section id="game" class="hidden"><div id="hud"><div class="hud-side"><img id="pIcon" class="hud-icon" src="assets/axiom-portrait.webp" alt="" aria-hidden="true"><div class="hud-col"><div id="pName"></div><div class="bar"><div id="pHp" class="fill"></div></div><div class="small" id="pMeter"></div><div class="boostwrap"><span>BOOST</span><div class="boostbar"><div id="pBoost"></div></div></div></div></div><div id="timer">99</div><div class="hud-side"><div class="hud-col"><div id="eName"></div><div class="bar"><div id="eHp" class="fill"></div></div><div class="small" id="stageInfo"></div></div><img id="eIcon" class="hud-icon" src="assets/zenith-portrait.webp" alt="" aria-hidden="true"></div></div>
+<section id="game" class="hidden"><div id="hud"><div class="hud-side"><img id="pIcon" class="hud-icon" src="assets/axiom-portrait.webp" alt="" aria-hidden="true"><div class="hud-col"><div id="pName"></div><div class="bar"><div id="pHp" class="fill"></div></div><div class="hpnum" id="pHpNum"></div><div class="team-hp" id="pTeamHp" aria-live="polite"></div><div class="small" id="pMeter"></div><div class="boostwrap"><span>BOOST</span><div class="boostbar"><div id="pBoost"></div></div></div></div></div><div id="timer">99</div><div class="hud-side"><div class="hud-col"><div id="eName"></div><div class="bar"><div id="eHp" class="fill"></div></div><div class="hpnum" id="eHpNum"></div><div class="team-hp" id="eTeamHp" aria-live="polite"></div><div class="small" id="stageInfo"></div></div><img id="eIcon" class="hud-icon" src="assets/zenith-portrait.webp" alt="" aria-hidden="true"></div></div>
 <div id="msg"></div><canvas id="cv" width="960" height="540"></canvas>
 <p id="hint" aria-live="polite"></p>
+<div id="practicePanel" class="info-panel hidden"><b>🎯 Practice — dummy rival, no ladder.</b> Combos: Jump+Kick/Punch · ▼+Kick sweep · ▼+Punch low · Punch+Kick Power Strike · Block+Punch/Kick counter · Block+Jump dodge · Special at meter 50 (Jump/Crouch/Block+Special) · double-tap ◀▶ dash, strike while dashing. Dummy HP refills; R resets.<button id="exitPractice">Exit practice</button></div>
+<div id="bonusPanel" class="info-panel hidden" aria-live="polite"></div>
 <div id="controls" aria-label="Game controller">
 <div class="pad-side"><div class="dpad" aria-label="Direction pad">
 <span class="blank"></span><button data-hold="jump" aria-label="Jump">▲</button><span class="blank"></span>
@@ -1245,7 +1279,7 @@ const ARENAS=[["Void Rooftop","arena-void-rooftop"],["Eclipse Desert","arena-ecl
    from your moves instead of standing there. Damage rises most on
    the gentler modes; at the top the challenge comes from rivals
    actually landing hits and dodging yours. */
-const DIFF={Chill:{ai:.42,dmg:.68,react:950},Easy:{ai:.62,dmg:.88,react:740},Medium:{ai:.85,dmg:1.08,react:560},Hard:{ai:1.08,dmg:1.3,react:410},Expert:{ai:1.35,dmg:1.52,react:285}};
+const DIFF={Chill:{ai:.34,dmg:.55,react:1150},Easy:{ai:.58,dmg:.82,react:780},Medium:{ai:.85,dmg:1.05,react:560},Hard:{ai:1.02,dmg:1.2,react:430},Expert:{ai:1.22,dmg:1.32,react:330}};
 /* ⚔️ The climb to the trophy: every rival is stronger than the last.
    Fight 1 is a warm-up; by the final fight (5/5) the rival guarding
    the trophy has far more health, hits much harder, reacts and moves
@@ -1257,9 +1291,9 @@ const DIFF={Chill:{ai:.42,dmg:.68,react:950},Easy:{ai:.62,dmg:.88,react:740},Med
 const LADDER=[
 {hp:94, dmg:.88,ai:.8, react:1.22,speed:.94,meter:16,block:.85,escape:.35,cool:1.04,meterGain:.95},
 {hp:102,dmg:.99,ai:.97,react:1.05,speed:1.02,meter:28,block:1,  escape:.5, cool:.97, meterGain:1.05},
-{hp:112,dmg:1.12,ai:1.14,react:.9, speed:1.1, meter:42,block:1.15,escape:.66,cool:.9, meterGain:1.18},
-{hp:122,dmg:1.27,ai:1.34,react:.76,speed:1.19,meter:58,block:1.32,escape:.82,cool:.83,meterGain:1.3},
-{hp:132,dmg:1.42,ai:1.52,react:.62,speed:1.3, meter:76,block:1.5, escape:.95,cool:.75,meterGain:1.45}];
+{hp:108,dmg:1.02,ai:1.02,react:.98,speed:1.05,meter:34,block:1.05,escape:.55,cool:.95,meterGain:1.05},
+{hp:116,dmg:1.13,ai:1.18,react:.86,speed:1.12,meter:46,block:1.18,escape:.7, cool:.89,meterGain:1.15},
+{hp:124,dmg:1.25,ai:1.34,react:.72,speed:1.2, meter:60,block:1.32,escape:.82,cool:.82,meterGain:1.25}];
 /* run steps 0,1,3,4,6 are fights 1-5 (2 and 5 are bonus rounds) */
 function ladderLevel(){if(!run)return 0;return[0,1,2,2,3,4,4][run.step]||0}
 function rivalDiff(){let base=DIFF[(run&&run.difficulty)||difficulty]||DIFF.Medium,L=LADDER[ladderLevel()];
@@ -1464,7 +1498,7 @@ boostFxTimer=setTimeout(()=>{box.hidden=true;box.innerHTML=""},1780);
 requestAnimationFrame(()=>{document.querySelectorAll(
 `#grid .card[data-fighter="${f.id}"],#grid .card[data-fighter="${f.id}"] [data-stat="${k}"],[data-build="${f.id}:${k}"],[data-spend="${f.id}:${k}"]`
 ).forEach(el=>{el.classList.remove("boost-flash");void el.offsetWidth;el.classList.add("boost-flash")})})}
-function spendPoint(f,k){if(starBank<1)return false;let before=stats(f)[k];starBank--;build[f.id]=build[f.id]||{};
+function spendPoint(f,k){if(starBank<1)return false;if(((build[f.id]||{})[k]||0)>=STAT_RAW_CAP){let m=document.getElementById("msg");if(m)m.textContent=f.name+" "+k+" is capped — spend elsewhere ⭐";return false}let before=stats(f)[k];starBank--;build[f.id]=build[f.id]||{};
 build[f.id][k]=(build[f.id][k]||0)+1;
 try{localStorage.setItem("axiomBreakBuild",JSON.stringify(build))}catch(e){}
 saveStar();try{sfx("powerup",k)}catch(e){}
@@ -1490,15 +1524,21 @@ if(list.length<2)return;
 hintTimer=setInterval(()=>{i++;el.classList.remove("combo-done");
 if(i>=list.length){clearInterval(hintTimer);el.textContent="";return}
 el.textContent=list[i]},7000)}
-function stats(f){let b=build[f.id]||{};return{fight:f.fight+(b.fight||0),range:f.range+(b.range||0),speed:f.speed+(b.speed||0),bonus:(b.fight||0)+(b.range||0)+(b.speed||0)}}
+const STAT_RAW_CAP=60;
+function effBonus(raw){raw=Math.max(0,raw||0);let e=raw<=10?raw:raw<=30?10+(raw-10)*.5:20+(raw-30)*.25;return Math.min(25,Math.round(e))}
+function stats(f){let b=build[f.id]||{};return{fight:f.fight+effBonus(b.fight),range:f.range+effBonus(b.range),speed:f.speed+effBonus(b.speed),bonus:(b.fight||0)+(b.range||0)+(b.speed||0),raw:{fight:b.fight||0,range:b.range||0,speed:b.speed||0}}}
+function rivalStats(f){let s=stats(f),allow={Chill:2,Easy:4,Medium:6,Hard:9,Expert:12}[(run&&run.difficulty)||difficulty]||6;allow+=ladderLevel();
+if(run&&run.mine&&run.mine.some(m=>m.id==f.id))allow=Math.min(allow,4+ladderLevel()); /* mirrors never copy your full build */
+return{fight:f.fight+Math.min(effBonus(s.raw.fight),allow),range:f.range+Math.min(effBonus(s.raw.range),allow),speed:f.speed+Math.min(effBonus(s.raw.speed),allow),bonus:s.bonus,raw:s.raw}}
 const DIFFNOTE={Chill:"Chill — gentle rivals who still dodge. Relax and learn.",Easy:"Easy — rivals step away and go easy on you.",Medium:"Medium — a fair fight. Rivals dodge and strike back.",Hard:"Hard — fast rivals who dodge, jump away and hit harder.",Expert:"Expert — the real challenge. They dodge almost everything. Good luck!"};
 function updateDiffNote(){let t=trophyRecord(mode,difficulty);
 $("diffNote").textContent=DIFFNOTE[difficulty]+" Each rival is stronger than the last."+(t?
 ` ★ ${mode=="solo"?"Solo":"Team"} ${difficulty} trophy won by ${t.by}.`:
 ` ☆ ${mode=="solo"?"Solo":"Team"} ${difficulty} trophy to win.`);
-let q=$("quickSub");if(q)q.textContent=(mode=="team"?"2 random fighters · Team · ":"Random fighter · Solo · ")+difficulty}
-/* First-timers start on Chill; players with saved progress keep Medium */
-if(starTotal||trophyCount()||Object.keys(build).length)difficulty="Medium";
+let q=$("quickSub");let qf=document.getElementById("quickFighter");let qname=qf&&qf.value?FIGHTERS.find(f=>f.id==qf.value).name:"Random fighter";
+if(q)q.textContent=qname+" · "+(mode=="team"?"Team (random partner) · ":"Solo · ")+difficulty}
+/* Everyone starts on Chill; harder difficulties are an explicit pick below. */
+difficulty="Chill";
 Object.keys(DIFF).forEach(d=>{let b=document.createElement("button");b.dataset.diff=d;
 b.innerHTML=`${d}<small class="diff-trophy" data-diff-trophy="${d}"></small>`;
 b.setAttribute("aria-pressed",d==difficulty);if(d==difficulty)b.className="sel";
@@ -1508,17 +1548,22 @@ $("diffs").appendChild(b)});
 document.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;
 document.querySelectorAll(".mode").forEach(x=>{x.classList.toggle("sel",x==b);x.setAttribute("aria-pressed",x==b)});
 updateDiffNote();renderTrophies()});
-$("toSelect").onclick=()=>{show("select");renderGrid()};
-$("quickFight").onclick=()=>{let pool=shuffled(FIGHTERS.slice());
-picks=pool.slice(0,mode=="team"?2:1).map(f=>f.id);startRun()};
+let practice=false;
+FIGHTERS.forEach(f=>{let o=document.createElement("option");o.value=f.id;o.textContent=f.name+" · "+f.power;$("quickFighter").appendChild(o)});
+$("quickFighter").onchange=updateDiffNote;
+$("toSelect").onclick=()=>{practice=false;show("select");renderGrid()};
+$("practiceBtn").onclick=()=>{practice=true;mode="solo";document.querySelectorAll(".mode").forEach(x=>{x.classList.toggle("sel",x.dataset.mode=="solo");x.setAttribute("aria-pressed",x.dataset.mode=="solo")});show("select");renderGrid()};
+$("quickFight").onclick=()=>{practice=false;let chosen=$("quickFighter").value;
+let pool=shuffled(FIGHTERS.filter(f=>f.id!=chosen).slice());
+picks=(chosen?[chosen]:[]).concat(pool.slice(0,(mode=="team"?2:1)-(chosen?1:0)).map(f=>f.id));startRun()};
 $("backTitle").onclick=()=>show("title");
 function show(id){["title","select","game","between"].forEach(s=>$(s).classList.toggle("hidden",s!=id));updateStarBank();if(id=="title")updateDiffNote();
 /* every screen starts at its top — keeping the last screen's scroll
    position cropped the top of the next one out of the view */
 window.scrollTo(0,0)}
-function renderGrid(){picks=[];$("grid").innerHTML="";$("pickInfo").textContent=mode=="team"?"Tap TWO fighter cards — your partner follows behind you, and TAG swaps your places.":"Tap ONE fighter card for the ladder.";
+function renderGrid(){picks=[];$("grid").innerHTML="";$("pickInfo").textContent=practice?"🎯 Practice: tap ONE fighter — dummy rival, combo list, no ladder.":mode=="team"?"Tap TWO fighter cards — your partner follows behind you, and TAG swaps your places.":"Tap ONE fighter card for the ladder.";
 FIGHTERS.forEach(f=>{let s=stats(f),d=document.createElement("button");d.className="card";d.dataset.fighter=f.id;d.innerHTML=`<img src="assets/${f.id}-idle.webp" alt=""><b style="color:${f.color}">${f.name}</b><span class="small"><span class="stat-line">${f.sex} · ${f.power}</span><span class="stat-line"><span class="stat-val" data-stat="fight">Fight ${s.fight}</span> · <span class="stat-val" data-stat="range">Range ${s.range}</span></span><span class="stat-line"><span class="stat-val" data-stat="speed">Speed ${s.speed}</span>${s.bonus?` · Built +${s.bonus}`:""}</span></span>`;
-d.onclick=()=>{let need=mode=="team"?2:1;if(picks.includes(f.id))picks=picks.filter(x=>x!=f.id);else{if(picks.length>=need)picks.shift();picks.push(f.id)}document.querySelectorAll(".card").forEach((c,i)=>c.classList.toggle("sel",picks.includes(FIGHTERS[i].id)));$("startRun").disabled=picks.length!=need;$("pickInfo").textContent=picks.length<need?`Picked ${picks.length} of ${need} — tap ${need-picks.length} more`:"Ready! Press Start Champion Run below ↓";renderSpendSelect()};$("grid").appendChild(d)});$("startRun").disabled=true;renderSpendSelect()}
+d.onclick=()=>{let need=mode=="team"?2:1;if(picks.includes(f.id))picks=picks.filter(x=>x!=f.id);else{if(picks.length>=need)picks.shift();picks.push(f.id)}document.querySelectorAll(".card").forEach((c,i)=>c.classList.toggle("sel",picks.includes(FIGHTERS[i].id)));$("startRun").disabled=picks.length!=need;$("pickInfo").textContent=picks.length<need?`Picked ${picks.length} of ${need} — tap ${need-picks.length} more`:(practice?"Ready! Press Start Practice below ↓":"Ready! Press Start Champion Run below ↓");renderSpendSelect()};$("grid").appendChild(d)});$("startRun").disabled=true;$("startRun").textContent=practice?"Start Practice 🎯":"Start Champion Run";renderSpendSelect()}
 function renderSpendSelect(){let box=$("spendSelect");if(!box)return;
 let chosen=picks.map(id=>FIGHTERS.find(f=>f.id==id));
 if(!chosen.length||starBank<1){box.innerHTML=starBank>0?'<p class="small">Pick a fighter, then spend your saved ⭐ points to build them up before the run.</p>':"";return}
@@ -1547,12 +1592,16 @@ $("startRun").onclick=startRun;
 function shuffled(a){return a.sort(()=>Math.random()-.5)}
 function startRun(){let mine=picks.map(id=>FIGHTERS.find(f=>f.id==id));let pool=shuffled(FIGHTERS.filter(f=>!picks.includes(f.id)).slice());
 let last=mine[0].corrupt?FIGHTERS.find(f=>f.id==mine[0].id.replace("corrupted-","")):FIGHTERS.find(f=>f.id=="corrupted-"+mine[0].id);
-run={step:0,mine,mode,difficulty,opponents:[pool[0],pool[1],null,pool[2],pool[3],null,last],wins:0};
-track("axiom-play-"+mode+"-"+difficulty.toLowerCase());nextStep()}
+let opponents=[pool[0],pool[1],null,pool[2],pool[3],null,last];
+/* Rival partners are fixed for the whole run: Restart can never reroll them,
+   and they are never one of your fighters. */
+let partners=opponents.map(opp=>{if(!opp)return null;let c=FIGHTERS.filter(f=>f.id!=opp.id&&!picks.includes(f.id));return c[Math.floor(Math.random()*c.length)]});
+run={step:0,mine,mode:practice?"solo":mode,difficulty:practice?"Chill":difficulty,opponents,partners,wins:0,practice:!!practice,restarts:{}};
+track(practice?"axiom-practice":"axiom-play-"+mode+"-"+difficulty.toLowerCase());nextStep()}
 function nextStep(){show("game");paused=false;$("pauseBtn").innerHTML="❚❚ Pause<small>(Enter)</small>";let kind=SEQ[run.step];
 if(kind.startsWith("bonus"))startBonus(kind);else startFight(kind=="last")}
-function makeFighter(f,x,ai){let s=stats(f),rd=ai?rivalDiff():null;
-return{f,s,x,y:430,vy:0,vx:0,hp:rd?rd.hp:100,maxHp:rd?rd.hp:100,meter:rd?rd.meter:30,pose:"idle",poseT:0,cool:0,ai,face:ai?-1:1,block:false,lowBlock:false,crouch:false,blockLock:0,blockT:0,lowBlockT:0,tagBoost:0,dead:false,bench:false,shoulder:false,swapT:0,swapFrom:null,swapArc:86,think:0,cornerHits:0,cornerT:0,escapeCool:0,dodgeCool:0,stepCool:0,backOffT:0,punishT:0,seenAtk:0}}
+function makeFighter(f,x,ai){let s=ai?rivalStats(f):stats(f),rd=ai?rivalDiff():null;
+return{f,s,x,y:430,vy:0,vx:0,hp:rd?rd.hp:100,maxHp:rd?rd.hp:100,meter:rd?rd.meter:30,pose:"idle",poseT:0,cool:0,ai,face:ai?-1:1,block:false,lowBlock:false,crouch:false,blockLock:0,blockT:0,lowBlockT:0,tagBoost:0,tagGrace:0,dead:false,bench:false,shoulder:false,swapT:0,swapFrom:null,swapArc:86,think:0,cornerHits:0,cornerT:0,escapeCool:0,dodgeCool:0,stepCool:0,backOffT:0,punishT:0,seenAtk:0}}
 function resetBoost(){boost=100;dashing=false;boostLock=false;pending=null;lastAtk=null;prevJump=false;floaters=[];particles=[];starAnims=[];rings=[];shake=0;comboBanner=null;
 document.querySelectorAll("#controls .combo-ok").forEach(b=>b.classList.remove("combo-ok"));updateBoost()}
 function updateBoost(){let b=$("pBoost");if(!b)return;b.style.width=Math.max(0,Math.min(100,boost))+"%";b.classList.toggle("empty",boostLock||boost<=1)}
@@ -1560,7 +1609,7 @@ function updateBoost(){let b=$("pBoost");if(!b)return;b.style.width=Math.max(0,M
    up to the score above are the notice, and any words just quietly say
    what happened (or what the points were for) without covering the
    fighting. Sizes are capped here so no call can shout. */
-function addFloater(text,x,y,color,size,opts){floaters.push({text,x,y,sx:x,sy:y,color:color||"#ffd84d",size:Math.min(size||20,22),t:0,toScore:!!(opts&&opts.toScore),u:0})}
+function addFloater(text,x,y,color,size,opts){y=Math.min(y,190);floaters.push({text,x,y,sx:x,sy:y,color:color||"#ffd84d",size:Math.min(size||20,22),t:0,toScore:!!(opts&&opts.toScore),u:0})}
 function popScore(){let m=$("msg");if(!m)return;m.classList.remove("score-pop");void m.offsetWidth;m.classList.add("score-pop")}
 /* ✓ You did the right set! A correct combo gets a small, subtle note
    near the top of the arena, a few stars on your fighter, a soft
@@ -1607,16 +1656,18 @@ const COUNT_STEPS=["3","2","1","FIGHT!"],COUNT_TIMES=[.55,.55,.55,.75];
 let countdown=null;
 function countingDown(){return !!countdown&&countdown.step<3}
 const imgCache={};function img(src){if(!imgCache[src]){let i=new Image();i.src=src;imgCache[src]=i}return imgCache[src]}
+function E0dummy(e){e.dummy=true;e.hp=e.maxHp=200;e.meter=0}
 function startFight(last){bonus=null;over=false;fightT=99;proj=[];arena=ARENAS[run.step%5];camDx=0;
 teamP=run.mine.map((f,i)=>makeFighter(f,i?PARTNER_START_X:PLAYER_START_X,false));teamE=[makeFighter(run.opponents[run.step],RIVAL_START_X,true)];
-if(mode=="team"){let pool=FIGHTERS.filter(f=>f.id!=teamE[0].f.id);teamE.push(makeFighter(pool[Math.floor(Math.random()*pool.length)],RIVAL_PARTNER_START_X,true))}
+if(run.mode=="team"&&run.partners[run.step])teamE.push(makeFighter(run.partners[run.step],RIVAL_PARTNER_START_X,true));
+if(run.practice){E0dummy(teamE[0])}
 P=teamP[0];E=teamE[0];P.face=1;E.face=-1;countdown={step:0,t:0,label:""};
 /* Team mode shows ALL FOUR fighters: each partner waits on the back
    plane behind their fighter, following them, ready to tag in. */
 teamP.forEach(a=>a.bench=a!==P);teamE.forEach(a=>a.bench=a!==E);
-teamP.concat(teamE).forEach(a=>{img(`assets/${a.f.id}-idle.webp`);img(`assets/${a.f.id}-walk.webp`)});hudIcon($("pIcon"),P,1);hudIcon($("eIcon"),E,1);resetBoost();$("controls").classList.remove("bonus");$("tag").classList.toggle("hidden",mode!="team");
+teamP.concat(teamE).forEach(a=>{img(`assets/${a.f.id}-idle.webp`);img(`assets/${a.f.id}-walk.webp`)});hudIcon($("pIcon"),P,1);hudIcon($("eIcon"),E,1);resetBoost();$("controls").classList.remove("bonus");$("tag").classList.toggle("hidden",run.mode!="team");$("practicePanel").classList.toggle("hidden",!run.practice);$("bonusPanel").classList.add("hidden");updateRestartBtn();
 let T=isTouch(),step=run.step;
-let tips=(step==0?(T?["⭐ The gold ▼ "+P.f.name+" arrow is you!","Move with ◀ ▶ — tap PUNCH when you are close!","Hold BLOCK when your rival attacks.","Try KICK too — you have got this! ⭐"]
+let tips=run.practice?["🎯 Practice: hit the dummy — it never hits back.","Punch+Kick = Power Strike · ▼+Kick = sweep.","Block+Punch = counter · Special at meter 50."]:(step==0?(T?["⭐ The gold ▼ "+P.f.name+" arrow is you!","Move with ◀ ▶ — tap PUNCH when you are close!","Hold BLOCK when your rival attacks.","Try KICK too — you have got this! ⭐"]
 :["⭐ The gold ▼ "+P.f.name+" arrow is you!","◀ ▶ move — press F or ; to punch when close!","Hold S or K to block.","Try D or L to kick — you have got this! ⭐"])
 :step==1?(T?["Jump with ▲, then tap KICK in the air!","Hold BLOCK, then tap PUNCH for a counter."]
 :["Jump (Space), then kick in the air!","Hold block, then punch for a counter strike."])
@@ -1628,19 +1679,22 @@ let tips=(step==0?(T?["⭐ The gold ▼ "+P.f.name+" arrow is you!","Move with �
 :["Shift swaps places with your partner — strike right after!","Special ready at meter 50 — A or J! ⭐"])
  :(T?["When SPECIAL lights up, tap it! ⭐","Hold BLOCK, then tap PUNCH for a counter."]
 :["Special ready at meter 50 — A or J! ⭐","Hold block, then punch for a counter."])));
-if(mode=="team")tips.splice(1,0,isTouch()?"👥 Your partner follows behind you — TAG swaps your places!":"👥 Your partner follows behind you — tap Shift to swap places!");
+if(run.mode=="team")tips.splice(1,0,isTouch()?"👥 Your partner follows behind you — TAG swaps your places!":"👥 Your partner follows behind you — tap Shift to swap places!");
 teachTips(tips);
 let lv=ladderLevel();
-countdown.label=(last?"🏆 LAST FIGHT":"⚔️ FIGHT "+(lv+1)+"/5")+" · Rival "+"★".repeat(lv+1)+"☆".repeat(4-lv);
+countdown.label=run.practice?"🎯 PRACTICE":(last?"🏆 LAST FIGHT":"⚔️ FIGHT "+(lv+1)+"/5")+" · Rival "+"★".repeat(lv+1)+"☆".repeat(4-lv);
 $("msg").textContent=countdown.label+" · 3…";sfx("count",0);loop()}
-function startBonus(kind){countdown=null;camDx=0;P=makeFighter(run.mine[0],PLAYER_START_X,false);P.face=1;E=null;teamP=[P];teamE=[];hudIcon($("pIcon"),P,1);hudIcon($("eIcon"),null,0);bonus={kind,t:20,score:0,items:[],spawn:0};arena=ARENAS[run.step%5];resetBoost();
-$("controls").classList.add("bonus");$("tag").classList.add("hidden");
+function startBonus(kind){countdown=null;camDx=0;P=makeFighter(run.mine[0],PLAYER_START_X,false);P.face=1;E=null;teamP=[P];teamE=[];hudIcon($("pIcon"),P,1);hudIcon($("eIcon"),null,0);bonus={kind,t:20,score:0,items:[],spawn:0,caught:0,shards:0,finalScore:null};arena=ARENAS[run.step%5];resetBoost();
+$("controls").classList.add("bonus");$("tag").classList.add("hidden");$("practicePanel").classList.add("hidden");
+let bp=$("bonusPanel");bp.classList.remove("hidden");bp.innerHTML=kind=="bonus1"
+?"<b>💥 Shatter the Axioms:</b> punch/kick crystals (+1 each). <b>Rewards:</b> score 3+ → 1 ⭐ · 7+ → 2 ⭐ + star or 🔥 Fire Chest · 12+ → 3 ⭐ + both."
+:"<b>★ Gravity Drop:</b> catch ★ stars (+1) · <b>dodge red ◆ shards (−2 points, never below 0)</b>. <b>Rewards:</b> score 3+ → 1 ⭐ · 7+ → 2 ⭐ + star or 🔥 Fire Chest · 12+ → 3 ⭐ + both.";updateRestartBtn();
 teachTips(kind=="bonus1"
 ?["🎯 Score 7+ to clear the bonus!","Move under a crystal, then "+(isTouch()?"tap PUNCH or KICK!":"punch (F / ;) or kick (D / L)!")]
 :["🎯 Score 7+ to clear the bonus!","Catch the ★ stars — dodge the red ◆ shards!"]);
 $("msg").textContent=kind=="bonus1"?"BONUS: Shatter the Axioms!":"BONUS: Gravity Drop!";loop()}
 function loop(){cancelAnimationFrame(raf);lastT=performance.now();raf=requestAnimationFrame(tick)}
-function tick(t){let dt=Math.min(.033,(t-lastT)/1000);lastT=t;if(!paused){animT+=dt;bonus?updateBonus(dt):updateFight(dt);
+function tick(t){let dt=Math.max(0,Math.min(.033,(t-lastT)/1000));lastT=t;if(!paused){animT+=dt;bonus?updateBonus(dt):updateFight(dt);
 updateStarAnims(dt);if(P&&P.starGlow>0)P.starGlow-=dt;shake=Math.max(0,shake-dt*26);
 if(comboBanner){comboBanner.t+=dt;if(comboBanner.t>1.15)comboBanner=null}
 teamP.concat(teamE).forEach(a=>{if(a.swapT>0)a.swapT=Math.max(0,a.swapT-dt)});
@@ -1955,6 +2009,7 @@ playerAttack("power",upgrade?{ignoreCool:true,dmgMul:.55}:{});return}}
 pressAt[type]=now;playerAttack(type)}
 function releaseAttack(type){btnHeld[type]=Math.max(0,(btnHeld[type]||0)-1)}
 function hit(v,dmg,from,push){if(v.dead)return;push=push||170;let raw=dmg;
+if(v.tagGrace>0){addFloater("TAG GUARD!",v.x,v.y-330,"#2ee6d6",20);return}
 /* Blocking really guards now: almost no chip damage and barely any
    shove, so holding BLOCK is a safe way to weather a rush. */
 if(v.block){dmg*=v.lowBlock?.03:.06;push*=.16;v.pose="block"}else v.pose="hit";
@@ -1979,8 +2034,10 @@ v.backOffT=Math.max(v.backOffT||0,.24)}
 if(from.ai&&!v.block)from.think=Math.min(from.think,Math.max(150,300-rivalDiff().level*30));
 if(from.ai&&v.block){from.backOffT=Math.max(from.backOffT||0,.3);
 from.think=Math.min(from.think,360)}
-v.vx+=from.face*push;if(v.hp<=0)ko(v)}
-function ko(v){v.dead=true;v.pose="knockdown";v.poseT=99;
+v.vx+=from.face*push;
+if(v.dummy&&v.hp<=40){v.hp=v.maxHp;addFloater("DUMMY RESET!",v.x,v.y-330,"#2ee6d6",22)}
+if(P&&E)updateHud();if(v.hp<=0)ko(v)}
+function ko(v){v.hp=0;v.dead=true;v.pose="knockdown";v.poseT=99;if(P&&E)updateHud();
 if(v==P&&teamP.some(x=>!x.dead)){let team=teamP,fallen=v;sfx("down");
 setTimeout(()=>{if(team===teamP&&P===fallen)tag(true)},700);return}
 if(v==E&&teamE.some(x=>!x.dead)){let team=teamE,fallen=v;sfx("down");
@@ -1993,8 +2050,8 @@ endFight(v==E)}
    take over, you drop back into theirs and follow behind them. */
 function tag(auto){if(over||!P||countingDown())return;
 if(paused&&!auto){$("msg").textContent="⏸ Paused — Enter to resume";return}
-if(mode!="team"||bonus){if(!auto)$("msg").textContent="👥 TAG is for Team Champion!";return}
-let other=teamP.find(x=>x!=P&&!x.dead);if(!other)return;
+if(!run||run.mode!="team"||bonus){if(!auto)$("msg").textContent="👥 TAG is for Team Champion!";return}
+let other=teamP.find(x=>x!=P&&!x.dead&&x.hp>0);if(!other){if(!auto)$("msg").textContent="👥 No partner left to tag!";return}
 P=swapPlaces(teamP,P,other,"#2ee6d6");P.tagBoost=.45;pending=null;
 $("msg").textContent="⇄ "+P.f.name+" tags in!";updateHud()}
 function endFight(won){if(over)return;over=true;pending=null;dashing=false;sfx("ko");$("msg").textContent=won?"K.O.! YOU WIN":"K.O.! YOU LOSE";
@@ -2008,7 +2065,7 @@ flyStarToPlayer(480,46,willComplete?"🕳️ BLACK HOLE TROPHY!":`🏆 ${rm=="so
 burst(240,150,"#c9a7ff",18,"star");burst(720,150,"#7ee7ff",18,"star")}
 else flyStarToPlayer(480,52,"+1 ★ Star Point!",.2,1.25)}
 setTimeout(()=>between(won,won?1:0),won&&run.step==6?2100:1600)}
-function aiUpdate(dt){if(!E||E.dead||over)return;E.think-=dt*1000;
+function aiUpdate(dt){if(!E||E.dead||over||E.dummy)return;E.think-=dt*1000;
 E.escapeCool=Math.max(0,(E.escapeCool||0)-dt);
 E.dodgeCool=Math.max(0,(E.dodgeCool||0)-dt);
 E.stepCool=Math.max(0,(E.stepCool||0)-dt);
@@ -2064,7 +2121,7 @@ else if(toward&&ad<242&&ad>112&&E.stepCool<=0&&Math.random()<dt*(.4+.85*aiCap)){
 E.stepCool=Math.max(.55,1.05-lv*.1);E.intent=away;E.backOffT=.3;E.vx+=away*300}}
 if(E.think<=0){let rage=(E.hp<E.maxHp*.3||P.hp<30)?.82:1;
 E.think=diff.react*rage*(0.65+Math.random()*.55);let r=Math.random(),r2=Math.random();
-if(mode=="team"&&E.hp<E.maxHp*.34&&teamE.some(x=>x!=E&&!x.dead)&&r<.65){E=swapPlaces(teamE,E,teamE.find(x=>x!=E&&!x.dead),"#ff8a8a");$("msg").textContent="⇄ "+E.f.name+" tags in!";return}
+if(run.mode=="team"&&E.hp<E.maxHp*.34&&teamE.some(x=>x!=E&&!x.dead)&&r<.65){E=swapPlaces(teamE,E,teamE.find(x=>x!=E&&!x.dead),"#ff8a8a");$("msg").textContent="⇄ "+E.f.name+" tags in!";return}
 if(cornered){
 /* Cornered rivals fight back — a counter, sweep, Power Strike or a
    Shield Burst to shove you off — or leap clean over you and break
@@ -2131,7 +2188,7 @@ E.block=E.blockT>0;E.lowBlock=E.block&&E.lowBlockT>0;
 if(E.block&&E.poseT<=0){E.pose="block";E.poseT=.1}}
 function phys(a,dt){if(a.y<430||a.vy<0){a.y+=a.vy*dt;a.vy+=1900*dt;if(a.y>=430){a.y=430;a.vy=0;if(a.poseT<=0)a.pose="idle"}}
 if(a.vx){a.x=Math.max(60,Math.min(900,a.x+a.vx*dt));a.vx*=Math.exp(-(a.y>=430?7:1.6)*dt);if(Math.abs(a.vx)<4)a.vx=0}
-a.cool-=dt;a.blockLock-=dt;a.tagBoost-=dt;
+a.cool-=dt;a.blockLock-=dt;a.tagBoost-=dt;a.tagGrace=Math.max(0,(a.tagGrace||0)-dt);
 if(a.poseT>0&&a.poseT<90){a.poseT-=dt;if(a.poseT<=0&&!a.dead)a.pose=a.block?"block":a.crouch?"crouch":"idle"}}
 /* Body space: the two fighters always keep a gap, so one sprite can
    never stand exactly on the other and hide the player. Attacks still
@@ -2178,7 +2235,7 @@ active.face=aface;active.bench=true;incoming.bench=false;active.shoulder=incomin
 active.block=false;active.crouch=false;incoming.block=false;incoming.crouch=false;
 if(!active.dead){active.pose="idle";active.poseT=0}
 if(incoming.poseT<=0)incoming.pose=incoming.y<425?"jump":"idle";
-active.swapT=incoming.swapT=REDUCED_MOTION?0:.38;
+active.swapT=incoming.swapT=REDUCED_MOTION?0:.38;incoming.tagGrace=.55;
 sfx("tag");addRing((ax+incoming.swapFrom.x)/2,300,color,1.15);
 burst((ax+incoming.swapFrom.x)/2,270,color,14,"star");
 addFloater("⇄ TAG!",(ax+incoming.swapFrom.x)/2,150,color,34);
@@ -2200,7 +2257,10 @@ else{sfx("count",countdown.step);$("msg").textContent=countdown.label+" · "+COU
 return}
 if(countdown){countdown.t+=dt;
 if(countdown.t>=COUNT_TIMES[3]){if($("msg").textContent.endsWith("· FIGHT!"))$("msg").textContent=countdown.label;countdown=null}}
-fightT-=dt;if(fightT<=0){fightT=0;endFight(P.hp/P.maxHp>=E.hp/E.maxHp);return}
+if(run.practice){fightT=99}else{fightT-=dt;if(fightT<=0){fightT=0;
+let pf=teamP.reduce((a,x)=>a+Math.max(0,x.hp),0)/teamP.reduce((a,x)=>a+x.maxHp,0);
+let ef=teamE.reduce((a,x)=>a+Math.max(0,x.hp),0)/teamE.reduce((a,x)=>a+x.maxHp,0);
+endFight(pf>=ef);return}}
 playerMove(dt);aiUpdate(dt);phys(P,dt);phys(E,dt);
 teamP.concat(teamE).forEach(a=>{if(a.bench)phys(a,dt)});
 followPartner(teamP,P,E,dt);followPartner(teamE,E,P,dt);
@@ -2223,29 +2283,32 @@ it.y+=it.vy*dt;it.rot+=it.spin*dt;it.x+=Math.sin(animT*3+it.phase)*(it.type=="st
 it.trail-=dt;if(it.trail<=0){it.trail=.07;
 particles.push({x:it.x+(Math.random()-.5)*16,y:it.y-14,vx:0,vy:-24,t:0,life:.42,color:it.type=="star"?"#ffe98a":"#ff7a8a",r:it.type=="star"?4.5:3.5,shape:it.type=="star"?"star":"dot",rot:Math.random()*6.283,vr:5,grav:0})}
 if(bonus.t>0&&Math.abs(it.x-P.x)<60&&it.y>P.y-230&&it.y<P.y){
-if(it.type=="star"){bonus.score++;bonus.streak=(bonus.streak||0)+1;
+if(it.type=="star"){bonus.score++;bonus.caught++;bonus.streak=(bonus.streak||0)+1;
 flyStarToPlayer(it.x,it.y,"+1 ★ star caught",0,1,true);
 $("msg").textContent="★ "+bonus.score;
 if(bonus.streak==3||bonus.streak==5||bonus.streak==8)addFloater("STAR STREAK ×"+bonus.streak+"!",480,120,"#ffe98a",34)}
-else{bonus.score=Math.max(0,bonus.score-2);bonus.streak=0;P.pose="hit";P.poseT=.3;shake=9;
+else{bonus.score=Math.max(0,bonus.score-2);bonus.shards++;bonus.streak=0;P.pose="hit";P.poseT=.3;shake=9;
 burst(it.x,it.y,"#ff3b57",16,"shard");addRing(P.x,P.y-150,"#ff3b57",1.1);
-addFloater("-2 ◆ shard hit",P.x,P.y-320,"#ff8a8a",20,{toScore:true});$("msg").textContent="◆ Ouch! "+bonus.score}
+addFloater("-2 ◆ shard penalty",P.x,P.y-320,"#ff8a8a",20,{toScore:true});$("msg").textContent="◆ Shard! −2 → score "+bonus.score}
 return false}
 if(it.y>=500){/* missed: a little splat on the floor */
 if(it.type=="star"){bonus.streak=0;burst(it.x,492,"#ffd84d",7,"star");addRing(it.x,492,"#ffd84d",.55)}
 else burst(it.x,492,"#ff3b57",7,"shard");return false}
 return true});
 $("timer").textContent=Math.max(0,Math.ceil(bonus.t));hudIcon($("pIcon"),P,1);hudIcon($("eIcon"),null,0);$("pName").textContent="▼ "+P.f.name;$("eName").textContent=bonus.kind=="bonus1"?"Axioms":"Gravity Drop";
-$("pHp").style.width="100%";$("eHp").style.width=Math.max(0,bonus.t/20*100)+"%";$("stageInfo").textContent="Score "+bonus.score+" / Goal 7";
+$("pHp").style.width="100%";$("eHp").style.width=Math.max(0,bonus.t/20*100)+"%";$("pHpNum").textContent="Bonus round";$("eHpNum").textContent=Math.max(0,Math.ceil(bonus.t))+"s left";$("pTeamHp").innerHTML="";$("eTeamHp").innerHTML="";$("stageInfo").textContent="Score "+bonus.score+" / Goal 7"+(bonus.kind=="bonus2"?" · ◆ = −2":"");
 if(bonus.score>=7&&!bonus.goalHit){bonus.goalHit=true;addFloater("🎯 GOAL CLEAR! ⭐ or 🔥 Fire Chest!",480,118,"#ffe98a",34);burst(P.x,P.y-260,"#ffd84d",22,"star")}$("pMeter").textContent=bonus.kind=="bonus1"?"Punch/kick crystals!":"Catch ★ · dodge ◆";
 /* let the last caught stars finish flying onto the player first */
-if(bonus.t<=0&&!bonus.done&&!(starAnims.length&&bonus.t>-1.15)){bonus.done=true;
-let pts=bonus.score>=12?3:bonus.score>=7?2:bonus.score>=3?1:0,note="Bonus score "+bonus.score;
+if(bonus.t<=0&&bonus.finalScore===null)bonus.finalScore=bonus.score;
+if(bonus.t<=0&&!bonus.done&&!(starAnims.length&&bonus.t>-1.15)){bonus.done=true;bonus.score=bonus.finalScore;
+let pts=bonus.score>=12?3:bonus.score>=7?2:bonus.score>=3?1:0;
+let note="Bonus score "+bonus.score+(bonus.kind=="bonus2"?" ("+bonus.caught+" ★ caught, "+bonus.shards+" ◆ shard"+(bonus.shards==1?"":"s")+" at −2)":"")+" — base "+pts+" ⭐ (3+→1, 7+→2, 12+→3)";
 if(bonus.score>=7){/* goal cleared: a ⭐ star or a random power boost — 12+ wins both */
 let boost=bonus.score>=12||Math.random()<.5,star=bonus.score>=12||!boost;
+if(boost&&run.mine.every(f=>["fight","range","speed"].every(k=>((build[f.id]||{})[k]||0)>=STAT_RAW_CAP))){boost=false;star=true}
 if(star){pts++;note+=" — 🎯 goal cleared: ⭐ bonus star!"}
-if(boost){let f=run.mine[Math.floor(Math.random()*run.mine.length)],
-k=["fight","range","speed"][Math.floor(Math.random()*3)];
+if(boost){let opts=[];run.mine.forEach(f=>["fight","range","speed"].forEach(k=>{if(((build[f.id]||{})[k]||0)<STAT_RAW_CAP)opts.push([f,k])}));
+let pick=opts[Math.floor(Math.random()*opts.length)],f=pick[0],k=pick[1];
 build[f.id]=build[f.id]||{};build[f.id][k]=(build[f.id][k]||0)+1;
 try{localStorage.setItem("axiomBreakBuild",JSON.stringify(build))}catch(e){}
 lastChest={fighter:f.name,stat:k,value:stats(f)[k],from:stats(f)[k]-1,color:f.color};
@@ -2276,10 +2339,20 @@ function hudIcon(el,fighter,hpFrac){if(!fighter){el.style.display="none";return}
 el.style.display="";let src="assets/"+fighter.f.id+"-portrait.webp";
 if(el.dataset.src!=src){el.dataset.src=src;el.src=src;el.style.borderColor=fighter.f.color}
 el.classList.toggle("down",hpFrac<=0);el.classList.toggle("low",hpFrac>0&&hpFrac<=.25)}
-function updateHud(){$("timer").textContent=Math.ceil(fightT);hudIcon($("pIcon"),P,P.hp/P.maxHp);hudIcon($("eIcon"),E,E.hp/E.maxHp);$("pName").textContent="▼ "+P.f.name+(mode=="team"?" ("+teamP.filter(x=>!x.dead).length+")":"");
-$("eName").textContent=E.f.name;$("pHp").style.width=Math.max(0,P.hp/P.maxHp*100)+"%";$("eHp").style.width=Math.max(0,E.hp/E.maxHp*100)+"%";
-$("pMeter").textContent=P.meter>=50?("✨ SPECIAL ready!"+(isTouch()?"":" Press A or J")):"Special "+Math.floor(P.meter)+" / 50";
-$("special").classList.toggle("notready",P.meter<50);updateBoost();$("stageInfo").textContent=`${arena[0]} · Fight ${ladderLevel()+1}/5 · ${difficulty}`}
+function teamHpHTML(team,active,rival){if(!run||run.mode!="team")return "";
+return team.map(x=>{let hp=Math.max(0,Math.ceil(x.hp)),frac=Math.max(0,Math.min(1,x.hp/x.maxHp));
+return `<div class="thp${rival?" rival":""}${x===active?" active":""}${x.dead?" dead":""}"><span>${x.dead?"✕":x===active?"▶":"⇄"} ${x.f.name}</span><span class="tbar"><span class="tfill" style="display:block;width:${frac*100}%"></span></span><span>${hp}/${x.maxHp} HP</span></div>`}).join("")}
+function updateHud(){if(!P||!E)return;$("timer").textContent=run&&run.practice?"∞":Math.ceil(fightT);
+hudIcon($("pIcon"),P,P.hp/P.maxHp);hudIcon($("eIcon"),E,E.hp/E.maxHp);
+$("pName").textContent="▼ YOU: "+P.f.name;$("eName").textContent="▼ RIVAL: "+E.f.name+(E.dummy?" (dummy)":"");
+$("pHp").style.width=Math.max(0,P.hp/P.maxHp*100)+"%";$("eHp").style.width=Math.max(0,E.hp/E.maxHp*100)+"%";
+$("pHpNum").textContent=Math.max(0,Math.ceil(P.hp))+" / "+P.maxHp+" HP";
+$("eHpNum").textContent=Math.max(0,Math.ceil(E.hp))+" / "+E.maxHp+" HP";
+$("pTeamHp").innerHTML=teamHpHTML(teamP,P,false);$("eTeamHp").innerHTML=teamHpHTML(teamE,E,true);
+let meter=Math.floor(P.meter);
+$("pMeter").textContent=meter>=50?("✨ SPECIAL ready ("+meter+"/50)!"+(isTouch()?"":" Press A or J")):"Special "+meter+" / 50 — not ready yet";
+$("special").classList.toggle("notready",meter<50);$("special").classList.toggle("ready",meter>=50);
+updateBoost();$("stageInfo").textContent=run.practice?"Practice · dummy rival":`${arena[0]} · Fight ${ladderLevel()+1}/5 · ${run.difficulty}`}
 let pendingPoints=0,lastChest=null;
 function between(won,points,note){cancelAnimationFrame(raf);clearInterval(hintTimer);
 let last=run.step==6;
@@ -2292,7 +2365,7 @@ if(won&&last){ultimateStar=run.mine.map(f=>f.name).join(" & ");
 if(!run.trophyAward)run.trophyAward=awardModeTrophy(run.mode||mode,ultimateStar,run.difficulty||difficulty,run.mine.map(f=>f.id));
 award=run.trophyAward;saveStar()}
 show("between");renderResultArt(won,won&&last,note);setShareResult(won,last,note,award);renderStarAward(pendingPoints,won&&last,award);renderChest(note&&note.includes("Fire Chest")?lastChest:null);if(!note||!note.includes("Fire Chest"))lastChest=null;
-$("betweenTitle").textContent=!won?"Defeated":last?(award&&award.completedNow?"🕳️ UNIVERSE BLACK HOLE TROPHY!":
+$("betweenTitle").textContent=note?(bonus&&bonus.score>=7?"⭐ Bonus Clear!":"Bonus Complete"):!won?"Defeated":last?(award&&award.completedNow?"🕳️ UNIVERSE BLACK HOLE TROPHY!":
 award&&!award.isNew?`🏆 ${(run.mode||mode)=="team"?"TEAM":"SOLO"} ${(award.difficulty||"").toUpperCase()} TROPHY WON AGAIN!`:
 `🏆 ${(run.mode||mode)=="team"?"TEAM":"SOLO"} ${award?(award.difficulty||"").toUpperCase()+" ":""}TROPHY COLLECTED!`):"Victory!";
 $("betweenText").innerHTML=(note?note+". ":"")+
@@ -2332,9 +2405,9 @@ function raPlanet(){return `<svg viewBox="0 0 180 150" aria-hidden="true"><defs>
 function renderResultArt(won,ultimate,note){let box=$("resultArt");if(!box||!run)return;
 let ar=arena||ARENAS[run.step%5],opp=run.opponents?run.opponents[run.step]:null;
 let mine=run.mine.map(f=>f.name).join(" & "),kind=ultimate?"champion":won?"victory":"defeat";
-let banner=ultimate?"👑 CHAMPION!":note?"⭐ BONUS CLEAR!":won?"★ VICTORY! ★":"DEFEATED";
+let banner=ultimate?"👑 CHAMPION!":note?(bonus&&bonus.score>=7?"⭐ BONUS CLEAR!":bonus&&bonus.score>=3?"⭐ BONUS POINTS!":"BONUS OVER"):won?"★ VICTORY! ★":"DEFEATED";
 let caption=ultimate?`${mine} — champions of the ${ar[0]}!`
-:note?`Bonus clear in the ${ar[0]} — starlight gathered! 🌿`
+:note?(bonus&&bonus.score>=7?`Bonus clear in the ${ar[0]} — starlight gathered! 🌿`:`Bonus finished in the ${ar[0]} — score ${bonus?bonus.score:0}, goal was 7.`)
 :won?`${mine} win${run.mine.length>1?"":"s"}${opp?" over "+opp.name:""} in the ${ar[0]}!`
 :`${mine} fell${opp?" to "+opp.name:""} in the ${ar[0]} — rest among the stars, then try again. 🌙`;
 let heroes=run.mine.map((f,i)=>won
@@ -2443,7 +2516,18 @@ if($("betweenTitle").textContent.includes("Defeated")||run.step==6){
 mode=run.mode||mode;difficulty=run.difficulty||difficulty;picks=run.mine.map(f=>f.id);startRun();return}
 run.step++;nextStep()};
 $("quitBtn").onclick=()=>show("title");$("pauseBtn").onclick=()=>{paused=!paused;$("pauseBtn").innerHTML=(paused?"▶ Resume":"❚❚ Pause")+"<small>(Enter)</small>";$("msg").textContent=paused?"Paused":""};
-$("restartBtn").onclick=()=>nextStep();
+function restartLimit(){return run&&run.step==6?1:2}
+function updateRestartBtn(){let b=$("restartBtn");if(!b||!run)return;
+if(run.practice){b.disabled=false;b.innerHTML="↻ Reset dummy<small>(R)</small>";return}
+let left=restartLimit()-((run.restarts||{})[run.step]||0);
+b.disabled=left<=0;b.innerHTML=left>0?`↻ Restart (${left} left)<small>(R)</small>`:"↻ No restarts left<small></small>"}
+function restartFight(){if(!run)return;
+if(run.practice){nextStep();return}
+run.restarts=run.restarts||{};let used=run.restarts[run.step]||0;
+if(used>=restartLimit()){$("msg").textContent=run.step==6?"🏆 Rival 5 restart already used — win it from here!":"↻ No restarts left this fight";updateRestartBtn();return}
+run.restarts[run.step]=used+1;nextStep()}
+$("restartBtn").onclick=restartFight;
+$("exitPractice").onclick=()=>{cancelAnimationFrame(raf);practice=false;if(run)run.practice=false;$("practicePanel").classList.add("hidden");show("title")};
 /* Where a fighter is DRAWN: their real spot, except mid-tag, when
    the sprite leaps along an arc from the spot they swapped out of
    to the spot they swapped into. */
@@ -2489,10 +2573,17 @@ for(let i=0;i<5;i++){let an=animT*5.2+i*1.257;ctx.font=(20+7*Math.sin(animT*7+i)
 ctx.globalAlpha=g;ctx.fillText("★",dx+Math.cos(an)*74,dy-h*.55+Math.sin(an)*h*.34)}
 ctx.restore()}
 ctx.save();ctx.translate(dx,dy);ctx.scale(a.face,1);
+if(a.ai&&teamP.some(x=>x.f.id==a.f.id)&&ctx.filter!==undefined)ctx.filter="hue-rotate(145deg) saturate(1.7) brightness(1.18)";
 if(bench&&a.dead)ctx.globalAlpha=.82;
 ctx.shadowColor=a.starGlow>0?"#ffd84d":a.f.color;ctx.shadowBlur=a.starGlow>0?34:bench?12:18;
 if(im.complete&&im.naturalWidth)ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();
-if(a===P)drawNameMarker(a,w,h,dx,dy)}
+if(a===P)drawNameMarker(a,w,h,dx,dy);
+if(a===E&&!bonus){ctx.save();ctx.font="900 14px Arial";ctx.textAlign="center";
+let lab=(teamP.some(x=>x.f.id==a.f.id)?"▼ RIVAL · MIRROR ":"▼ RIVAL ")+a.f.name.toUpperCase();
+let pw=ctx.measureText(lab).width+22,x=Math.max(pw/2+4,Math.min(956-pw/2,dx)),y=Math.max(24,dy-h-18);
+ctx.fillStyle="rgba(60,8,24,.88)";ctx.strokeStyle="#ff8a8a";ctx.lineWidth=2;
+ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-pw/2,y-13,pw,26,13);else ctx.rect(x-pw/2,y-13,pw,26);ctx.fill();ctx.stroke();
+ctx.fillStyle="#fff";ctx.textBaseline="middle";ctx.fillText(lab,x,y+1);ctx.restore()}}
 /* A waiting partner wears a small name tag with their health, so you
    can see who is ready behind each fighter — teal for yours at full
    opacity (tap Shift / TAG to swap with them), rose and faded back
@@ -2624,7 +2715,7 @@ else{ctx.fillStyle="#181838";ctx.fillRect(0,0,960,540)}
 ctx.fillStyle="#0003";ctx.fillRect(0,430,960,110);
 if(bonus){bonus.items.forEach(it=>it.type=="mono"?drawTarget(it):drawFalling(it));drawFighter(P)}
 else{let benches=teamP.concat(teamE).filter(a=>a.bench);benches.forEach(drawFighter);drawFighter(E);drawFighter(P);benches.forEach(drawBenchLabel);proj.forEach(p=>{ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=25;ctx.beginPath();ctx.arc(p.x,p.y,24,0,7);ctx.fill();ctx.shadowBlur=0});
-if(over){ctx.font="900 110px Arial";ctx.textAlign="center";ctx.fillStyle="#ff2438";ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.strokeText("K.O.",480-camDx,270);ctx.fillText("K.O.",480-camDx,270)}}
+if(over){ctx.font="900 84px Arial";ctx.textAlign="center";ctx.fillStyle="#ff2438";ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.strokeText("K.O.",480-camDx,150);ctx.fillText("K.O.",480-camDx,150)}}
 /* expanding rings where a star lands / a target shatters */
 rings.forEach(r=>{let u=r.t/.55;ctx.save();ctx.globalAlpha=Math.max(0,1-u);
 ctx.strokeStyle=r.color;ctx.lineWidth=6*(1-u)+1;ctx.shadowColor=r.color;ctx.shadowBlur=14;
