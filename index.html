@@ -96,6 +96,15 @@ canvas{width:100%;max-width:960px;aspect-ratio:16/9;background:#000;border:3px s
 #special{background:radial-gradient(circle at 35% 30%,#c79bff,#7b2ff7 70%)}
 #tag{margin:0;min-height:44px;padding:8px 22px;border-radius:999px;background:linear-gradient(180deg,#14a3ad,#0b7f86);font-size:14px;touch-action:none;box-shadow:0 4px 0 rgba(0,0,0,.45)}
 #controls button.pressed{filter:brightness(1.45);transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+/* ✓ Correct combo: the exact buttons you pressed together flash gold,
+   pop bigger, and wear a green ✓ badge for a second — so a keyboard
+   player can see their key set landed, not just the move happening */
+#controls button.combo-ok{position:relative;z-index:2;outline:4px solid #ffd84d;outline-offset:2px;animation:comboOk .95s ease both}
+#controls button.combo-ok::after{content:"✓";position:absolute;top:-10px;right:-10px;width:30px;height:30px;border-radius:50%;background:#22c55e;color:#fff;border:3px solid #fff;font-size:19px;font-weight:900;line-height:26px;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.55);animation:comboBadge .95s cubic-bezier(.2,.9,.3,1.4) both;pointer-events:none}
+@keyframes comboOk{0%{transform:scale(1);filter:brightness(1.7);box-shadow:0 0 0 0 rgba(255,216,77,.95),0 0 34px 10px rgba(255,216,77,.85)}35%{transform:scale(1.22);filter:brightness(1.55);box-shadow:0 0 0 10px rgba(255,216,77,.45),0 0 40px 14px rgba(255,216,77,.75)}70%{transform:scale(1.1);filter:brightness(1.35)}100%{transform:scale(1);filter:brightness(1.15);box-shadow:0 5px 0 rgba(0,0,0,.45),0 0 18px 4px rgba(255,216,77,.5)}}
+@keyframes comboBadge{0%{opacity:0;transform:scale(.2) rotate(-40deg)}30%{opacity:1;transform:scale(1.35) rotate(8deg)}55%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(.8)}}
+#hint.combo-done{color:#8affc1;font-weight:900;font-size:17.5px;text-shadow:0 0 14px rgba(34,197,94,.65)}
+@media(prefers-reduced-motion:reduce){#controls button.combo-ok,#controls button.combo-ok::after{animation:none}}
 .pad-mid{display:flex;flex-direction:column;align-items:center;gap:10px;flex:1 1 auto;min-width:64px}
 .pad-mid .pillwrap{display:flex;flex-direction:column;align-items:center;gap:2px}
 .pad-mid button{margin:0;min-height:40px;padding:6px 14px;border-radius:999px;background:#2b2b47;border:2px solid #554a8a;font-size:13px;transform:rotate(-18deg);touch-action:none}
@@ -194,6 +203,9 @@ button:disabled{opacity:.4;cursor:default;box-shadow:none}
 .diamond button small{font-size:calc(var(--btn)*.155);font-weight:700;opacity:.9}
 #special{font-size:calc(var(--btn)*.165);letter-spacing:0}
 #special.notready{filter:grayscale(.75) brightness(.65)}
+#special.denied{outline:4px solid #ff5a5a;outline-offset:2px;animation:specialDenied .55s ease}
+@keyframes specialDenied{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){#special.denied{animation:none}}
 #controls.bonus #block,#controls.bonus #special{opacity:.3}
 .pad-mid button{transform:none;font-size:14px;padding:8px 16px;white-space:nowrap;line-height:1.15}
 .pad-mid button small{display:block;font-size:11px;font-weight:700;letter-spacing:.5px;opacity:.85}
@@ -906,6 +918,25 @@ body.touch #settings .keysline{display:none}
 @media(max-width:640px) and (orientation:portrait){.hud-side{gap:6px}.hud-icon{width:40px;height:50px;border-width:2px;border-radius:11px}}
 @media(max-height:520px){.hud-icon{width:36px;height:44px;border-width:2px;border-radius:10px}}
 @media(prefers-reduced-motion:reduce){.hud-icon.low{animation:none}}
+/* Button sweep: no double-tap zoom / long-press callout on buttons,
+   fixed-height message + hint lines and one-line HUD labels so the
+   touch deck never shifts under your fingers mid-fight, and room at
+   the page foot so the title buttons clear the phone's bottom bar. */
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#wrap{padding-bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#msg{height:42px;display:flex;align-items:center;justify-content:center;line-height:1.05;overflow:hidden}
+#hint{height:24px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#pName,#eName,#pMeter,#stageInfo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vol-row{gap:5px;padding:7px 8px}
+.vol-row .vol-name{flex:0 1 68px;min-width:0}
+.vol-row .vol-pct{flex:0 0 38px}
+#settings .vol-row [data-set]{flex:0 0 50px}
+#settings .vol-row input[type=range]{flex:1 1 64px;min-width:44px}
+#controls.bonus #special{opacity:1}
+@media(max-height:950px){#msg{height:34px}}
+@media(max-width:640px) and (orientation:portrait){#msg{height:34px;font-size:19px}#hint{height:38px}#hud{min-height:66px}#stageInfo{white-space:normal}}
+@media(max-height:520px){#msg{height:26px}#hint{display:none}}
+@media(max-width:600px){.play-options .mode{padding-left:10px;padding-right:34px}.mode-name{font-size:14px}}
 </style></head><body class="loading">
 <div id="loader" role="status" aria-label="Loading Axiom Break">
 <div class="stars" aria-hidden="true"></div>
@@ -995,7 +1026,7 @@ setTimeout(finish,9000); /* failsafe: never hold the player hostage */
 <button id="toSelect">Choose Your Fighter</button>
 <div class="mode-row" role="group" aria-label="Game mode">
 <button data-mode="solo" class="mode sel" aria-pressed="true"><span class="mode-trophy" data-mode-trophy="solo" aria-hidden="true"></span><span class="mode-text"><span class="mode-name">Solo Champion</span><small>Just you — one fighter</small><small data-mode-trophy-status="solo"></small></span></button>
-<button data-mode="team" class="mode" aria-pressed="false"><span class="mode-trophy" data-mode-trophy="team" aria-hidden="true"></span><span class="mode-text"><span class="mode-name">Team Champion</span><small>2 fighters · swap with TAG</small><small data-mode-trophy-status="team"></small></span></button>
+<button data-mode="team" class="mode" aria-pressed="false"><span class="mode-trophy" data-mode-trophy="team" aria-hidden="true"></span><span class="mode-text"><span class="mode-name">Team Champion</span><small>2 fighters · partner follows behind you · TAG swaps places</small><small data-mode-trophy-status="team"></small></span></button>
 </div>
 <div id="diffs" role="group" aria-label="Difficulty"></div>
 <p class="small" id="diffNote">Chill — slow, gentle rivals. Relax and learn.</p>
@@ -1047,7 +1078,7 @@ setTimeout(finish,9000); /* failsafe: never hold the player hostage */
 <li><span class="keys"><span class="bigkey">◀</span><span class="bigkey">▶</span></span><div><b>Move</b></div></li>
 <li><span class="keys"><span class="bigkey">▲</span><span class="bigkey wide">Space</span></span><div><b>Jump</b></div></li>
 <li><span class="keys"><span class="bigkey">▼</span></span><div><b>Crouch</b></div></li>
-<li><span class="keys"><span class="bigkey wide">Shift</span></span><div><b>Tag</b><span>Team mode only.</span></div></li>
+<li><span class="keys"><span class="bigkey wide">Shift</span></span><div><b>Tag</b><span>Team mode: swap places and controls with your partner.</span></div></li>
 <li><span class="keys"><span class="bigkey wide">Enter</span></span><div><b>Confirm / pause</b></div></li>
 <li><span class="keys"><span class="bigkey">R</span></span><div><b>Restart fight</b></div></li>
 <li><span class="keys"><span class="bigkey wide">Esc</span></span><div><b>Settings</b></div></li>
@@ -1056,6 +1087,7 @@ setTimeout(finish,9000); /* failsafe: never hold the player hostage */
 
 <section class="ht-sec" id="ht-combos">
 <h3>⭐ Combo moves</h3>
+<p>Press the right set together and the game cheers you on: a big <strong>✓ COMBO!</strong> banner, stars, a happy chime, and the buttons you pressed flash gold with a <strong>✓</strong> badge.</p>
 <div class="ht-grid">
 <div class="ht-card"><h4>In the air</h4><ul>
 <li><b>Jump Kick / Jump Punch</b> — jump, then Kick or Punch.</li>
@@ -1103,6 +1135,8 @@ setTimeout(finish,9000); /* failsafe: never hold the player hostage */
 <p>🎯 <strong>Clear the goal (score 7+)</strong> and you also win a <strong>⭐ star or a 🔥 Fire Chest</strong> — the chest opens and gives a <strong>random power boost</strong>: +1 Fight, Range or Speed for your fighter, saved for good. Score <strong>12+</strong> and you win <strong>both</strong>!</p>
 </div>
 <div class="ht-card"><h4>👥 Team Champion</h4>
+<p><strong>All four fighters are in the arena.</strong> Your partner follows <strong>behind you</strong>, ready to tag in — and your rival’s partner follows behind them.</p>
+<p>Tap <span class="key">Shift</span> (or the <strong>TAG</strong> button) and the two of you <strong>swap places and controls</strong>: your partner leaps into your spot and you drop back behind them. Strike right after for a <strong>Tag Strike</strong>!</p>
 <p><strong>Tip:</strong> build your fighters up in Solo first, then bring your strongest pair into Team.</p>
 </div>
 </div>
@@ -1122,7 +1156,7 @@ setTimeout(finish,9000); /* failsafe: never hold the player hostage */
 
 <section id="game" class="hidden"><div id="hud"><div class="hud-side"><img id="pIcon" class="hud-icon" src="assets/axiom-portrait.webp" alt="" aria-hidden="true"><div class="hud-col"><div id="pName"></div><div class="bar"><div id="pHp" class="fill"></div></div><div class="small" id="pMeter"></div><div class="boostwrap"><span>BOOST</span><div class="boostbar"><div id="pBoost"></div></div></div></div></div><div id="timer">99</div><div class="hud-side"><div class="hud-col"><div id="eName"></div><div class="bar"><div id="eHp" class="fill"></div></div><div class="small" id="stageInfo"></div></div><img id="eIcon" class="hud-icon" src="assets/zenith-portrait.webp" alt="" aria-hidden="true"></div></div>
 <div id="msg"></div><canvas id="cv" width="960" height="540"></canvas>
-<p id="hint"></p>
+<p id="hint" aria-live="polite"></p>
 <div id="controls" aria-label="Game controller">
 <div class="pad-side"><div class="dpad" aria-label="Direction pad">
 <span class="blank"></span><button data-hold="jump" aria-label="Jump">▲</button><span class="blank"></span>
@@ -1133,7 +1167,7 @@ setTimeout(finish,9000); /* failsafe: never hold the player hostage */
 <button id="pauseBtn" aria-label="Pause, Enter key">❚❚ Pause<small>(Enter)</small></button>
 <button id="restartBtn" aria-label="Restart this fight, R key">↻ Restart<small>(R)</small></button>
 <button id="settingsBtn" aria-haspopup="dialog" aria-label="Controller settings, Escape key">⚙️ Settings<small>(Esc)</small></button></div>
-<div class="pad-side"><button id="tag" class="hidden" aria-label="Tag: swap fighter, Shift key">👥 TAG — swap fighter</button><div class="diamond" aria-label="Action buttons">
+<div class="pad-side"><button id="tag" class="hidden" aria-label="Tag: swap places and controls with your partner, Shift key">👥 TAG — swap places</button><div class="diamond" aria-label="Action buttons">
 <span class="blank"></span><button id="special" class="notready" aria-label="Special blast, needs meter 50, A or J key">SPECIAL<small>(A / J)</small></button><span class="blank"></span>
 <button id="block" aria-label="Block, hold to guard, S or K key">BLOCK<small>(S / K)</small></button><span class="blank"></span><button id="kick" aria-label="Kick, D or L key">KICK<small>(D / L)</small></button>
 <span class="blank"></span><button id="punch" aria-label="Punch, F or semicolon key">PUNCH<small>(F / ;)</small></button><span class="blank"></span>
@@ -1442,9 +1476,10 @@ addEventListener("keydown",()=>document.body.classList.remove("touch"),true);
 /* Teach one thing at a time: one short tip, then the next, then quiet */
 let hintTimer=null;
 function teachTips(list){clearInterval(hintTimer);let i=0,el=$("hint");
-el.textContent=list[0]||"";
+el.classList.remove("combo-done");el.textContent=list[0]||"";
 if(list.length<2)return;
-hintTimer=setInterval(()=>{i++;if(i>=list.length){clearInterval(hintTimer);el.textContent="";return}
+hintTimer=setInterval(()=>{i++;el.classList.remove("combo-done");
+if(i>=list.length){clearInterval(hintTimer);el.textContent="";return}
 el.textContent=list[i]},7000)}
 function stats(f){let b=build[f.id]||{};return{fight:f.fight+(b.fight||0),range:f.range+(b.range||0),speed:f.speed+(b.speed||0),bonus:(b.fight||0)+(b.range||0)+(b.speed||0)}}
 const DIFFNOTE={Chill:"Chill — gentle rivals who still dodge. Relax and learn.",Easy:"Easy — rivals step away and go easy on you.",Medium:"Medium — a fair fight. Rivals dodge and strike back.",Hard:"Hard — fast rivals who dodge, jump away and hit harder.",Expert:"Expert — the real challenge. They dodge almost everything. Good luck!"};
@@ -1472,7 +1507,7 @@ function show(id){["title","select","game","between"].forEach(s=>$(s).classList.
 /* every screen starts at its top — keeping the last screen's scroll
    position cropped the top of the next one out of the view */
 window.scrollTo(0,0)}
-function renderGrid(){picks=[];$("grid").innerHTML="";$("pickInfo").textContent=mode=="team"?"Tap TWO fighter cards — you can swap between them with TAG.":"Tap ONE fighter card for the ladder.";
+function renderGrid(){picks=[];$("grid").innerHTML="";$("pickInfo").textContent=mode=="team"?"Tap TWO fighter cards — your partner follows behind you, and TAG swaps your places.":"Tap ONE fighter card for the ladder.";
 FIGHTERS.forEach(f=>{let s=stats(f),d=document.createElement("button");d.className="card";d.dataset.fighter=f.id;d.innerHTML=`<img src="assets/${f.id}-idle.webp" alt=""><b style="color:${f.color}">${f.name}</b><span class="small"><span class="stat-line">${f.sex} · ${f.power}</span><span class="stat-line"><span class="stat-val" data-stat="fight">Fight ${s.fight}</span> · <span class="stat-val" data-stat="range">Range ${s.range}</span></span><span class="stat-line"><span class="stat-val" data-stat="speed">Speed ${s.speed}</span>${s.bonus?` · Built +${s.bonus}`:""}</span></span>`;
 d.onclick=()=>{let need=mode=="team"?2:1;if(picks.includes(f.id))picks=picks.filter(x=>x!=f.id);else{if(picks.length>=need)picks.shift();picks.push(f.id)}document.querySelectorAll(".card").forEach((c,i)=>c.classList.toggle("sel",picks.includes(FIGHTERS[i].id)));$("startRun").disabled=picks.length!=need;$("pickInfo").textContent=picks.length<need?`Picked ${picks.length} of ${need} — tap ${need-picks.length} more`:"Ready! Press Start Champion Run below ↓";renderSpendSelect()};$("grid").appendChild(d)});$("startRun").disabled=true;renderSpendSelect()}
 function renderSpendSelect(){let box=$("spendSelect");if(!box)return;
@@ -1483,6 +1518,7 @@ return ["fight","range","speed"].map(k=>`<button data-spend="${f.id}:${k}">${cho
 box.querySelectorAll("[data-spend]").forEach(b=>b.onclick=()=>{let[id,k]=b.dataset.spend.split(":"),
 f=FIGHTERS.find(x=>x.id==id),before=stats(f)[k];
 if(spendPoint(f,k)){renderGridKeepPicks();
+let again=box.querySelector(`[data-spend="${id}:${k}"]`);if(again)again.focus();
 $("pickInfo").textContent=`${BOOST_INFO[k].icon} ${f.name} +1 ${BOOST_INFO[k].label}: ${before} ➜ ${stats(f)[k]} — ${BOOST_INFO[k].what.toLowerCase()}, saved ✓`+
 (picks.length==(mode=="team"?2:1)?" Press Start Champion Run below ↓":"")}})}
 function renderGridKeepPicks(){let keep=picks.slice();renderGrid();picks=keep;
@@ -1497,6 +1533,7 @@ let run=null,keys={},hold={},paused=false,lastT=0,raf=null;
 let btnHeld={},pressAt={},pending=null,lastAtk=null,prevJump=false,lastDir=1;
 let boost=100,dashing=false,dashDir=0,boostLock=false,lastTap={dir:0,t:0};
 let floaters=[],particles=[],starAnims=[],rings=[],animT=0,shake=0;
+let comboBanner=null,comboHintTimer=null;
 $("startRun").onclick=startRun;
 function shuffled(a){return a.sort(()=>Math.random()-.5)}
 function startRun(){let mine=picks.map(id=>FIGHTERS.find(f=>f.id==id));let pool=shuffled(FIGHTERS.filter(f=>!picks.includes(f.id)).slice());
@@ -1506,10 +1543,29 @@ track("axiom-play-"+mode+"-"+difficulty.toLowerCase());nextStep()}
 function nextStep(){show("game");paused=false;$("pauseBtn").innerHTML="❚❚ Pause<small>(Enter)</small>";let kind=SEQ[run.step];
 if(kind.startsWith("bonus"))startBonus(kind);else startFight(kind=="last")}
 function makeFighter(f,x,ai){let s=stats(f),rd=ai?rivalDiff():null;
-return{f,s,x,y:430,vy:0,vx:0,hp:rd?rd.hp:100,maxHp:rd?rd.hp:100,meter:rd?rd.meter:30,pose:"idle",poseT:0,cool:0,ai,face:ai?-1:1,block:false,lowBlock:false,crouch:false,blockLock:0,blockT:0,lowBlockT:0,tagBoost:0,dead:false,think:0,cornerHits:0,cornerT:0,escapeCool:0,dodgeCool:0,stepCool:0,backOffT:0,punishT:0,seenAtk:0}}
-function resetBoost(){boost=100;dashing=false;boostLock=false;pending=null;lastAtk=null;prevJump=false;floaters=[];particles=[];starAnims=[];rings=[];shake=0;updateBoost()}
+return{f,s,x,y:430,vy:0,vx:0,hp:rd?rd.hp:100,maxHp:rd?rd.hp:100,meter:rd?rd.meter:30,pose:"idle",poseT:0,cool:0,ai,face:ai?-1:1,block:false,lowBlock:false,crouch:false,blockLock:0,blockT:0,lowBlockT:0,tagBoost:0,dead:false,bench:false,shoulder:false,swapT:0,swapFrom:null,swapArc:86,think:0,cornerHits:0,cornerT:0,escapeCool:0,dodgeCool:0,stepCool:0,backOffT:0,punishT:0,seenAtk:0}}
+function resetBoost(){boost=100;dashing=false;boostLock=false;pending=null;lastAtk=null;prevJump=false;floaters=[];particles=[];starAnims=[];rings=[];shake=0;comboBanner=null;
+document.querySelectorAll("#controls .combo-ok").forEach(b=>b.classList.remove("combo-ok"));updateBoost()}
 function updateBoost(){let b=$("pBoost");if(!b)return;b.style.width=Math.max(0,Math.min(100,boost))+"%";b.classList.toggle("empty",boostLock||boost<=1)}
 function addFloater(text,x,y,color,size){floaters.push({text,x,y,color:color||"#ffd84d",size:size||30,t:0})}
+/* ✓ You did the right set! A correct combo gets a big banner across
+   the arena, a burst of stars on your fighter, a happy chime, the
+   exact buttons you pressed flashing gold with a ✓ badge, and the
+   tip line confirming it — impossible to miss on keyboard or touch. */
+function celebrateCombo(name,btns){
+comboBanner={text:"✓ COMBO! "+name,t:0};
+if(P){burst(P.x,P.y-250,"#ffd84d",20,"star");burst(P.x,P.y-250,"#8affc1",10,"dot");
+addRing(P.x,P.y-180,"#ffd84d",1.35)}
+sfx("combo");
+(btns||[]).forEach(k=>{let el=$(k)||document.querySelector('[data-hold="'+k+'"]');
+if(!el)return;el.classList.remove("combo-ok");void el.offsetWidth;
+el.classList.add("combo-ok");clearTimeout(el._comboT);
+el._comboT=setTimeout(()=>el.classList.remove("combo-ok"),1000)});
+let hint=$("hint"),prev=hint.classList.contains("combo-done")?(hint.dataset.prev||""):hint.textContent;
+hint.dataset.prev=prev;hint.textContent="✓ Yes! Combo — "+name+" ⭐";
+hint.classList.add("combo-done");clearTimeout(comboHintTimer);
+comboHintTimer=setTimeout(()=>{hint.classList.remove("combo-done");
+if(hint.textContent.startsWith("✓ Yes!"))hint.textContent=hint.dataset.prev||""},1900)}
 /* ⭐ Star-giving animation: a star spins in an arc from where it was won,
    lands on the player with a burst of sparkles and a golden glow, and
    only then counts as added — "+1 ★" pops as it arrives. */
@@ -1527,11 +1583,15 @@ return true})}
 let P=null,E=null,teamP=[],teamE=[],proj=[],fightT=99,arena=null,over=false,bonus=null;
 const imgCache={};function img(src){if(!imgCache[src]){let i=new Image();i.src=src;imgCache[src]=i}return imgCache[src]}
 function startFight(last){bonus=null;over=false;fightT=99;proj=[];arena=ARENAS[run.step%5];
-teamP=run.mine.map((f,i)=>makeFighter(f,220,false));teamE=[makeFighter(run.opponents[run.step],740,true)];
-if(mode=="team"){let pool=FIGHTERS.filter(f=>f.id!=teamE[0].f.id);teamE.push(makeFighter(pool[Math.floor(Math.random()*pool.length)],740,true))}
-P=teamP[0];E=teamE[0];hudIcon($("pIcon"),P,1);hudIcon($("eIcon"),E,1);resetBoost();$("controls").classList.remove("bonus");$("tag").classList.toggle("hidden",mode!="team");
+teamP=run.mine.map((f,i)=>makeFighter(f,i?88:220,false));teamE=[makeFighter(run.opponents[run.step],740,true)];
+if(mode=="team"){let pool=FIGHTERS.filter(f=>f.id!=teamE[0].f.id);teamE.push(makeFighter(pool[Math.floor(Math.random()*pool.length)],872,true))}
+P=teamP[0];E=teamE[0];
+/* Team mode shows ALL FOUR fighters: each partner waits on the back
+   plane behind their fighter, following them, ready to tag in. */
+teamP.forEach(a=>a.bench=a!==P);teamE.forEach(a=>a.bench=a!==E);
+teamP.concat(teamE).forEach(a=>{img(`assets/${a.f.id}-idle.webp`);img(`assets/${a.f.id}-walk.webp`)});hudIcon($("pIcon"),P,1);hudIcon($("eIcon"),E,1);resetBoost();$("controls").classList.remove("bonus");$("tag").classList.toggle("hidden",mode!="team");
 let T=isTouch(),step=run.step;
-teachTips(step==0?(T?["⭐ The gold ▼ "+P.f.name+" arrow is you!","Move with ◀ ▶ — tap PUNCH when you are close!","Hold BLOCK when your rival attacks.","Try KICK too — you have got this! ⭐"]
+let tips=(step==0?(T?["⭐ The gold ▼ "+P.f.name+" arrow is you!","Move with ◀ ▶ — tap PUNCH when you are close!","Hold BLOCK when your rival attacks.","Try KICK too — you have got this! ⭐"]
 :["⭐ The gold ▼ "+P.f.name+" arrow is you!","◀ ▶ move — press F or ; to punch when close!","Hold S or K to block.","Try D or L to kick — you have got this! ⭐"])
 :step==1?(T?["Jump with ▲, then tap KICK in the air!","Hold BLOCK, then tap PUNCH for a counter."]
 :["Jump (Space), then kick in the air!","Hold block, then punch for a counter strike."])
@@ -1539,13 +1599,15 @@ teachTips(step==0?(T?["⭐ The gold ▼ "+P.f.name+" arrow is you!","Move with �
 :["Special ready at meter 50 — A or J for a blast! ⭐","Double-tap ◀ or ▶ to dash (boost refills)."])
 :step==4?(T?["PUNCH + KICK together = Power Strike!","▼ + KICK sweeps low.","Cornered rivals fight back — block or back off!"]
 :["Punch + Kick together = Power Strike!","▼ + Kick sweeps low.","Cornered rivals fight back — block or back off!"])
-:(mode=="team"?(T?["TAG swaps your fighter — strike right after!","When SPECIAL lights up, tap it! ⭐"]
-:["Shift tags your fighter in — strike right after!","Special ready at meter 50 — A or J! ⭐"])
-:(T?["When SPECIAL lights up, tap it! ⭐","Hold BLOCK, then tap PUNCH for a counter."]
+:(mode=="team"?(T?["TAG swaps places with your partner — strike right after!","When SPECIAL lights up, tap it! ⭐"]
+:["Shift swaps places with your partner — strike right after!","Special ready at meter 50 — A or J! ⭐"])
+ :(T?["When SPECIAL lights up, tap it! ⭐","Hold BLOCK, then tap PUNCH for a counter."]
 :["Special ready at meter 50 — A or J! ⭐","Hold block, then punch for a counter."])));
+if(mode=="team")tips.splice(1,0,isTouch()?"👥 Your partner follows behind you — TAG swaps your places!":"👥 Your partner follows behind you — tap Shift to swap places!");
+teachTips(tips);
 let lv=ladderLevel();
 $("msg").textContent=(last?"🏆 LAST FIGHT":"⚔️ FIGHT "+(lv+1)+"/5")+" · Rival "+"★".repeat(lv+1)+"☆".repeat(4-lv);sfx("fight");loop()}
-function startBonus(kind){P=makeFighter(run.mine[0],480,false);E=null;hudIcon($("pIcon"),P,1);hudIcon($("eIcon"),null,0);bonus={kind,t:20,score:0,items:[],spawn:0};arena=ARENAS[run.step%5];resetBoost();
+function startBonus(kind){P=makeFighter(run.mine[0],480,false);E=null;teamP=[P];teamE=[];hudIcon($("pIcon"),P,1);hudIcon($("eIcon"),null,0);bonus={kind,t:20,score:0,items:[],spawn:0};arena=ARENAS[run.step%5];resetBoost();
 $("controls").classList.add("bonus");$("tag").classList.add("hidden");
 teachTips(kind=="bonus1"
 ?["🎯 Score 7+ to clear the bonus!","Move under a crystal, then "+(isTouch()?"tap PUNCH or KICK!":"punch (F / ;) or kick (D / L)!")]
@@ -1554,6 +1616,8 @@ $("msg").textContent=kind=="bonus1"?"BONUS: Shatter the Axioms!":"BONUS: Gravity
 function loop(){cancelAnimationFrame(raf);lastT=performance.now();raf=requestAnimationFrame(tick)}
 function tick(t){let dt=Math.min(.033,(t-lastT)/1000);lastT=t;if(!paused){animT+=dt;bonus?updateBonus(dt):updateFight(dt);
 updateStarAnims(dt);if(P&&P.starGlow>0)P.starGlow-=dt;shake=Math.max(0,shake-dt*26);
+if(comboBanner){comboBanner.t+=dt;if(comboBanner.t>1.3)comboBanner=null}
+teamP.concat(teamE).forEach(a=>{if(a.swapT>0)a.swapT=Math.max(0,a.swapT-dt)});
 rings=rings.filter(r=>{r.t+=dt;return r.t<.55});
 floaters=floaters.filter(f=>{f.t+=dt;f.y-=46*dt;return f.t<.95});
 particles=particles.filter(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.grav||0)*dt;p.rot=(p.rot||0)+(p.vr||0)*dt;return p.t<p.life});
@@ -1654,6 +1718,10 @@ else if(name=="block"){tone("square",240*r,180,.09,.09);
 tone("triangle",720*r,540,.07,.08);noiseHit(.06,.15,"bandpass",2400*r,1700,1.4)}
 else if(name=="jump")noiseHit(.16,.06,"bandpass",500*r,1400,1.2);
 else if(name=="dash")noiseHit(.22,.13,"bandpass",600*r,2200,1.1);
+else if(name=="combo"){/* happy rising chime: you pressed the right set */
+[784,988,1319].forEach((f,i)=>{tone("triangle",f,f*.995,.22,.09,i*.065);
+tone("square",f*2,f*2*.995,.16,.03,i*.065)});
+noiseHit(.3,.05,"bandpass",2400,5200,1.1)}
 else if(name=="tag"){noiseHit(.18,.15,"bandpass",900*r,2400,1.1);
 tone("triangle",520*r,880,.14,.06,.02)}
 else if(name=="shatter"){tone("triangle",1560*r,1180,.18,.11);
@@ -1673,6 +1741,7 @@ noiseHit(.03,.045,"highpass",3000,5200,1)}
 else if(name=="select"){[523,784].forEach((f,i)=>{
 tone("square",f*r,f*r*.995,.13,.05,i*.07);
 tone("triangle",f*2*r,f*2*r*.995,.11,.025,i*.07)})}
+else if(name=="denied"){tone("square",170*r,115,.16,.09);tone("square",150*r,100,.18,.09,.13)}
 else if(name=="back"){tone("square",520*r,340,.11,.045);
 tone("triangle",1040*r,680,.09,.02,.01)}
 else if(name=="powerup"){/* rising jingle — speed climbs fastest and
@@ -1765,7 +1834,7 @@ function attack(a,foe,type,variant,opts){opts=opts||{};
 if(a.dead||over||(a.cool>0&&!opts.ignoreCool))return false;
 let air=a.y<425,spd=10/(a.s.speed+4);
 if(type=="special"){
-if(a.meter<50){if(!a.ai)$("msg").textContent="Special needs 50 meter!";return false}
+if(a.meter<50){if(!a.ai)specialNotReady();return false}
 a.meter-=50;a.pose="special";a.poseT=.5;a.cool=a.ai?.8*rivalDiff().cool:.8;sfx("special",variant);
 let dmg=(4+a.s.fight*.55)*(a.ai?rivalDiff().dmg:1);
 if(variant=="shield"){for(let i=0;i<18;i++){let an=i/18*6.283;
@@ -1798,28 +1867,44 @@ return true}
    held (jump, crouch, block, a direction, dashing) flavours the move.
    Presses during cooldown are buffered briefly, so a button pressed a
    moment early still activates its move. */
+/* Pressing A / SPECIAL before the meter is ready used to look like
+   nothing happened. Now it always answers: a floater over your
+   fighter, the message line, the SPECIAL button shaking red, a
+   denied buzz and a little vibration — with your meter count. */
+let deniedAt=0;
+function specialNotReady(){let now=performance.now();if(now-deniedAt<450)return;deniedAt=now;
+let have=Math.floor(P?P.meter:0);
+$("msg").textContent="⭐ SPECIAL needs 50 — you have "+have;
+if(P)addFloater("SPECIAL "+have+"/50 ⭐",P.x,P.y-352,"#ff8a8a",28);
+let b=$("special");b.classList.remove("denied");void b.offsetWidth;b.classList.add("denied");
+clearTimeout(b._deniedT);b._deniedT=setTimeout(()=>b.classList.remove("denied"),650);
+sfx("denied");buzz()}
 function playerAttack(type,opts){opts=opts||{};
 if(bonus){bonusAttack(type);return}
-if(!P||!E||over||paused)return;
+if(!P||!E||over||P.dead)return;
+if(paused){$("msg").textContent="⏸ Paused — Enter to resume";return}
+if(type=="special"&&P.meter<50){specialNotReady();return}
 if(P.cool>0&&!opts.ignoreCool){pending={type,t:performance.now()};return}
 let air=P.y<425,crouch=!!input("crouch")&&!air,
-block=!!input("block")&&!air&&P.blockLock<=0,dir=dirInput(),variant=null,name="";
-if(type=="power"){variant="power";name="POWER STRIKE!"}
+block=!!input("block")&&!air&&P.blockLock<=0,dir=dirInput(),variant=null,name="",comboBtns=[];
+if(type=="power"){variant="power";name="POWER STRIKE!";comboBtns=["punch","kick"]}
 else if(type=="special"){variant=air?"air":crouch?"low":block?"shield":null;
-name=variant=="air"?"AIR SPECIAL!":variant=="low"?"LOW SPECIAL!":variant=="shield"?"SHIELD BURST!":""}
-else if(air){variant="jump";name=type=="kick"?"JUMP KICK!":"JUMP PUNCH!"}
-else if(crouch){variant=type=="kick"?"sweep":"low";name=type=="kick"?"SWEEP KICK!":"LOW PUNCH!"}
-else if(block){variant="counter";name="COUNTER!"}
-else if(dashing&&dashDir==P.face){variant="dash";name="DASH STRIKE!"}
+name=variant=="air"?"AIR SPECIAL!":variant=="low"?"LOW SPECIAL!":variant=="shield"?"SHIELD BURST!":"";
+comboBtns=variant=="air"?["jump","special"]:variant=="low"?["crouch","special"]:variant=="shield"?["block","special"]:[]}
+else if(air){variant="jump";name=type=="kick"?"JUMP KICK!":"JUMP PUNCH!";comboBtns=["jump",type]}
+else if(crouch){variant=type=="kick"?"sweep":"low";name=type=="kick"?"SWEEP KICK!":"LOW PUNCH!";comboBtns=["crouch",type]}
+else if(block){variant="counter";name="COUNTER!";comboBtns=["block",type]}
+else if(dashing&&dashDir==P.face){variant="dash";name="DASH STRIKE!";comboBtns=[dashDir<0?"left":"right",type]}
 else if(dir&&dir==P.face)variant="lunge";
 else if(dir)variant="retreat";
 let dmgMul=opts.dmgMul||1;
 if(variant=="jump"&&dashing)dmgMul*=1.2;
-if(P.tagBoost>0&&type!="special"){dmgMul*=1.3;P.tagBoost=0;name="TAG STRIKE!"}
+if(P.tagBoost>0&&type!="special"){dmgMul*=1.3;P.tagBoost=0;name="TAG STRIKE!";comboBtns=["tag",type]}
 if(attack(P,E,type=="power"?"kick":type,variant,{ignoreCool:opts.ignoreCool,dmgMul})){
 lastAtk={type,t:performance.now()};
+if(type=="special"&&!name)addFloater("⭐ SPECIAL!",P.x,P.y-352,"#c79bff",30);
 if(variant=="counter")P.blockLock=Math.max(P.blockLock,.3);
-if(name)addFloater(name,P.x,P.y-330)}}
+if(name)celebrateCombo(name,comboBtns)}}
 /* Punch + Kick pressed together (or one held, the other tapped) is the
    Power Strike. If the first strike just landed, the second press
    upgrades it straight away instead of being swallowed by cooldown. */
@@ -1859,11 +1944,22 @@ if(from.ai&&v.block){from.backOffT=Math.max(from.backOffT||0,.3);
 from.think=Math.min(from.think,360)}
 v.vx+=from.face*push;if(v.hp<=0)ko(v)}
 function ko(v){v.dead=true;v.pose="knockdown";v.poseT=99;
-if(v==P&&teamP.some(x=>!x.dead)){sfx("down");setTimeout(()=>tag(true),700);return}
-if(v==E&&teamE.some(x=>!x.dead)){sfx("down");setTimeout(()=>{E=teamE.find(x=>!x.dead);E.x=740;sfx("tag");$("msg").textContent=E.f.name+" tags in!"},700);return}
+if(v==P&&teamP.some(x=>!x.dead)){let team=teamP,fallen=v;sfx("down");
+setTimeout(()=>{if(team===teamP&&P===fallen)tag(true)},700);return}
+if(v==E&&teamE.some(x=>!x.dead)){let team=teamE,fallen=v;sfx("down");
+setTimeout(()=>{if(team!==teamE||E!==fallen||over||bonus)return;
+E=swapPlaces(teamE,E,teamE.find(x=>!x.dead),"#ff8a8a");
+$("msg").textContent="⇄ "+E.f.name+" tags in!"},700);return}
 endFight(v==E)}
-function tag(auto){if(mode!="team"||over||bonus)return;let other=teamP.find(x=>x!=P&&!x.dead);if(!other)return;
-other.x=P.x;other.y=P.y;other.vy=P.vy;other.face=P.face;P=other;P.tagBoost=.45;sfx("tag");$("msg").textContent=P.f.name+" tags in!"}
+/* 👥 TAG (Shift / TAG button): you and the partner following behind
+   you SWAP PLACES and controls — they leap into your exact spot and
+   take over, you drop back into theirs and follow behind them. */
+function tag(auto){if(over||!P)return;
+if(paused&&!auto){$("msg").textContent="⏸ Paused — Enter to resume";return}
+if(mode!="team"||bonus){if(!auto)$("msg").textContent="👥 TAG is for Team Champion!";return}
+let other=teamP.find(x=>x!=P&&!x.dead);if(!other)return;
+P=swapPlaces(teamP,P,other,"#2ee6d6");P.tagBoost=.45;pending=null;
+$("msg").textContent="⇄ "+P.f.name+" tags in!";updateHud()}
 function endFight(won){if(over)return;over=true;pending=null;dashing=false;sfx("ko");$("msg").textContent=won?"K.O.! YOU WIN":"K.O.! YOU LOSE";
 if(won){P.pose="victory";P.poseT=99;run.wins++;
 /* the star you just earned flies down and is added to your fighter */
@@ -1931,7 +2027,7 @@ else if(toward&&ad<242&&ad>112&&E.stepCool<=0&&Math.random()<dt*(.4+.85*aiCap)){
 E.stepCool=Math.max(.55,1.05-lv*.1);E.intent=away;E.backOffT=.3;E.vx+=away*300}}
 if(E.think<=0){let rage=(E.hp<E.maxHp*.3||P.hp<30)?.82:1;
 E.think=diff.react*rage*(0.65+Math.random()*.55);let r=Math.random(),r2=Math.random();
-if(mode=="team"&&E.hp<E.maxHp*.34&&teamE.some(x=>x!=E&&!x.dead)&&r<.65){let o=teamE.find(x=>x!=E&&!x.dead);o.x=E.x;E=o;sfx("tag");$("msg").textContent=E.f.name+" tags in!";return}
+if(mode=="team"&&E.hp<E.maxHp*.34&&teamE.some(x=>x!=E&&!x.dead)&&r<.65){E=swapPlaces(teamE,E,teamE.find(x=>x!=E&&!x.dead),"#ff8a8a");$("msg").textContent="⇄ "+E.f.name+" tags in!";return}
 if(cornered){
 /* Cornered rivals fight back — a counter, sweep, Power Strike or a
    Shield Burst to shove you off — or leap clean over you and break
@@ -2009,11 +2105,55 @@ let min=(P.y<375||E.y<375)?36:96,d=E.x-P.x;if(Math.abs(d)>=min)return;
 let dir=d==0?(P.face||1):Math.sign(d),push=(min-Math.abs(d))/2;
 P.x=Math.max(60,Math.min(900,P.x-dir*push));E.x=Math.max(60,Math.min(900,E.x+dir*push));
 d=E.x-P.x;if(Math.abs(d)<min){if(P.x<=60)E.x=Math.min(900,P.x+min*dir);else if(E.x>=900)P.x=Math.max(60,E.x-min*dir)}}
+function partnerOf(team,active){return team.find(x=>x!==active)||null}
+/* Where the waiting partner stands: behind their fighter, on the side
+   away from the rival, clamped inside the arena. */
+function benchSpot(active,foe){let dir=Math.sign(foe.x-active.x)||active.face||1;
+return Math.max(56,Math.min(904,active.x-dir*132))}
+/* The partner trails their fighter like a tag-team shadow: a spring
+   follow, so they lag a little on a dash, hurry to catch up, walk
+   while they move and settle into a ready idle behind you. They stay
+   grounded (your jumps are yours) and always face the rival. A
+   knocked-out partner stays fallen where they were tagged out. */
+function followPartner(team,active,foe,dt){let b=partnerOf(team,active);if(!b)return;
+b.bench=true;active.bench=false;
+if(b.dead){b.pose="knockdown";return}
+let dir=Math.sign(foe.x-active.x)||active.face||1,behind=benchSpot(active,foe);
+if(b.shoulder){if(Math.abs(behind-active.x)>92)b.shoulder=false}
+else if(Math.abs(behind-active.x)<64)b.shoulder=true;
+let spot=b.shoulder?Math.max(56,Math.min(904,active.x+dir*68)):behind;
+let dx=spot-b.x;
+b.x+=Math.max(-640*dt,Math.min(640*dt,dx*Math.min(1,dt*7)));
+b.y=430;b.vy=0;b.vx=0;b.block=false;b.crouch=false;
+b.face=Math.sign(foe.x-b.x)||active.face;
+if(b.swapT<=0){b.pose=Math.abs(dx)>14?"walk":"idle";b.poseT=0}}
+/* Swap the two fighters' exact positions (and, for the player, who
+   the controls drive). Gameplay positions change at once so the new
+   fighter answers the controls immediately, while the sprites leap
+   past each other along an arc to their new spots. */
+function swapPlaces(team,active,incoming,color){
+let ax=active.x,ay=active.y,avy=active.vy,avx=active.vx,aface=active.face;
+active.swapFrom=visualPos(active);incoming.swapFrom=visualPos(incoming);
+active.swapArc=active.dead?16:86;incoming.swapArc=86;
+active.x=incoming.x;active.y=430;active.vy=0;active.vx=0;
+incoming.x=ax;incoming.y=ay;incoming.vy=avy;incoming.vx=avx;incoming.face=aface;
+active.face=aface;active.bench=true;incoming.bench=false;active.shoulder=incoming.shoulder=false;
+active.block=false;active.crouch=false;incoming.block=false;incoming.crouch=false;
+if(!active.dead){active.pose="idle";active.poseT=0}
+if(incoming.poseT<=0)incoming.pose=incoming.y<425?"jump":"idle";
+active.swapT=incoming.swapT=REDUCED_MOTION?0:.38;
+sfx("tag");addRing((ax+incoming.swapFrom.x)/2,300,color,1.15);
+burst((ax+incoming.swapFrom.x)/2,270,color,14,"star");
+addFloater("⇄ TAG!",(ax+incoming.swapFrom.x)/2,150,color,34);
+return incoming}
 function updateFight(dt){if(over){pending=null;return}fightT-=dt;if(fightT<=0){fightT=0;endFight(P.hp/P.maxHp>=E.hp/E.maxHp);return}
-playerMove(dt);aiUpdate(dt);phys(P,dt);phys(E,dt);separateFighters();
+playerMove(dt);aiUpdate(dt);phys(P,dt);phys(E,dt);
+teamP.concat(teamE).forEach(a=>{if(a.bench)phys(a,dt)});
+followPartner(teamP,P,E,dt);followPartner(teamE,E,P,dt);
+separateFighters();
 proj=proj.filter(p=>{p.x+=p.vx*dt;p.y+=(p.vy||0)*dt;let foe=p.from==P?E:P;
 if(Math.abs(p.x-foe.x)<55&&p.y>foe.y-310&&p.y<foe.y+10){hit(foe,p.dmg,p.from,220);return false}return p.x>0&&p.x<960});
-if(pending){if(performance.now()-pending.t>300)pending=null;
+if(pending){if(performance.now()-pending.t>700)pending=null;
 else if(P.cool<=0){let t=pending.type;pending=null;playerAttack(t)}}
 P.face=E.x>=P.x?1:-1;E.face=P.x>=E.x?1:-1;updateHud()}
 function updateBonus(dt){bonus.t-=dt;bonus.spawn-=dt;
@@ -2041,9 +2181,9 @@ if(it.y>=500){/* missed: a little splat on the floor */
 if(it.type=="star"){bonus.streak=0;burst(it.x,492,"#ffd84d",7,"star");addRing(it.x,492,"#ffd84d",.55)}
 else burst(it.x,492,"#ff3b57",7,"shard");return false}
 return true});
-$("timer").textContent=Math.max(0,Math.ceil(bonus.t));hudIcon($("pIcon"),P,1);hudIcon($("eIcon"),null,0);$("pName").textContent="▼ "+P.f.name;$("eName").textContent=bonus.kind=="bonus1"?"Shatter the Axioms":"Gravity Drop";
+$("timer").textContent=Math.max(0,Math.ceil(bonus.t));hudIcon($("pIcon"),P,1);hudIcon($("eIcon"),null,0);$("pName").textContent="▼ "+P.f.name;$("eName").textContent=bonus.kind=="bonus1"?"Axioms":"Gravity Drop";
 $("pHp").style.width="100%";$("eHp").style.width=Math.max(0,bonus.t/20*100)+"%";$("stageInfo").textContent="Score "+bonus.score+" / Goal 7";
-if(bonus.score>=7&&!bonus.goalHit){bonus.goalHit=true;addFloater("🎯 GOAL CLEAR! ⭐ or 🔥 Fire Chest!",480,118,"#ffe98a",34);burst(P.x,P.y-260,"#ffd84d",22,"star")}$("pMeter").textContent=bonus.kind=="bonus1"?"Punch or kick the crystals!":"Catch ★ · dodge ◆";
+if(bonus.score>=7&&!bonus.goalHit){bonus.goalHit=true;addFloater("🎯 GOAL CLEAR! ⭐ or 🔥 Fire Chest!",480,118,"#ffe98a",34);burst(P.x,P.y-260,"#ffd84d",22,"star")}$("pMeter").textContent=bonus.kind=="bonus1"?"Punch/kick crystals!":"Catch ★ · dodge ◆";
 /* let the last caught stars finish flying onto the player first */
 if(bonus.t<=0&&!bonus.done&&!(starAnims.length&&bonus.t>-1.15)){bonus.done=true;
 let pts=bonus.score>=12?3:bonus.score>=7?2:bonus.score>=3?1:0,note="Bonus score "+bonus.score;
@@ -2059,6 +2199,7 @@ note+=(star?" Plus a":" — 🎯 goal cleared:")+" 🔥 Fire Chest opened — ra
 between(true,pts,note)}}
 function bonusAttack(type){if(!bonus)return;
 P.pose=type=="kick"?"kick":"punch";P.poseT=.3;sfx(type=="power"?"power":type);
+if(type=="power")celebrateCombo("POWER STRIKE!",["punch","kick"]);
 if(bonus.kind!="bonus1"){/* star bonus: a cheerful swing while you catch */
 for(let i=0;i<6;i++)particles.push({x:P.x+P.face*(52+i*13),y:P.y-(type=="kick"?95:175)+(i-2.5)*13,vx:P.face*170,vy:(i-2.5)*34,t:0,life:.26,color:"#ffe98a",r:4,shape:"star",rot:Math.random()*6.283,vr:7,grav:0});
 return}
@@ -2073,8 +2214,7 @@ burst(it.x,it.y,"#a06bff",20,"shard");burst(it.x,it.y,"#e6dcff",8,"dot");
 addRing(it.x,it.y,"#c9a7ff",1.25);flyStarToPlayer(it.x,it.y,"+1 ★",i*.16)});
 shake=Math.max(shake,4);
 $("msg").textContent="💥 Shattered! "+bonus.score;
-addFloater(type=="kick"?"KICK!":"PUNCH!",P.x,P.y-330,"#cdbfff",24);
-if(type=="power")addFloater("POWER STRIKE!",P.x,P.y-368,"#ffd84d",26)}}
+if(type!="power")addFloater(type=="kick"?"KICK!":"PUNCH!",P.x,P.y-330,"#cdbfff",24)}}
 /* Corner portrait by each health bar — swaps with the fighter on TAG,
    pulses red when nearly down, greys out at KO. Pass no fighter (bonus
    rounds have no rival) to hide that side's icon. */
@@ -2082,10 +2222,10 @@ function hudIcon(el,fighter,hpFrac){if(!fighter){el.style.display="none";return}
 el.style.display="";let src="assets/"+fighter.f.id+"-portrait.webp";
 if(el.dataset.src!=src){el.dataset.src=src;el.src=src;el.style.borderColor=fighter.f.color}
 el.classList.toggle("down",hpFrac<=0);el.classList.toggle("low",hpFrac>0&&hpFrac<=.25)}
-function updateHud(){$("timer").textContent=Math.ceil(fightT);hudIcon($("pIcon"),P,P.hp/P.maxHp);hudIcon($("eIcon"),E,E.hp/E.maxHp);$("pName").textContent="▼ "+P.f.name+(mode=="team"?" ("+teamP.filter(x=>!x.dead).length+" left)":"");
+function updateHud(){$("timer").textContent=Math.ceil(fightT);hudIcon($("pIcon"),P,P.hp/P.maxHp);hudIcon($("eIcon"),E,E.hp/E.maxHp);$("pName").textContent="▼ "+P.f.name+(mode=="team"?" ("+teamP.filter(x=>!x.dead).length+")":"");
 $("eName").textContent=E.f.name;$("pHp").style.width=Math.max(0,P.hp/P.maxHp*100)+"%";$("eHp").style.width=Math.max(0,E.hp/E.maxHp*100)+"%";
 $("pMeter").textContent=P.meter>=50?("✨ SPECIAL ready!"+(isTouch()?"":" Press A or J")):"Special "+Math.floor(P.meter)+" / 50";
-$("special").classList.toggle("notready",P.meter<50);updateBoost();$("stageInfo").textContent=`${arena[0]} · Fight ${ladderLevel()+1}/5 · ${difficulty} · Rival ${"★".repeat(ladderLevel()+1)}`}
+$("special").classList.toggle("notready",P.meter<50);updateBoost();$("stageInfo").textContent=`${arena[0]} · Fight ${ladderLevel()+1}/5 · ${difficulty}`}
 let pendingPoints=0,lastChest=null;
 function between(won,points,note){cancelAnimationFrame(raf);clearInterval(hintTimer);
 let last=run.step==6;
@@ -2239,32 +2379,73 @@ return ["fight","range","speed"].map(k=>`<button data-build="${f.id}:${k}">${run
 document.querySelectorAll("[data-build]").forEach(b=>b.onclick=()=>{let[id,k]=b.dataset.build.split(":");
 let f=FIGHTERS.find(x=>x.id==id),before=stats(f)[k];
 if(spendPoint(f,k)){renderBuild();
+let again=document.querySelector(`[data-build="${id}:${k}"]`);if(again)again.focus();
 $("betweenText").innerHTML=`${BOOST_INFO[k].icon} <b>${f.name} +1 ${BOOST_INFO[k].label}: ${before} ➜ ${stats(f)[k]}</b> — ${BOOST_INFO[k].what.toLowerCase()}, built up and saved! ✓ Saved Star Points bank: <b>${starBank}</b>.`+
 (starBank>0?" Spend more, or keep them saved for next time.":"")}})}
-$("nextBtn").onclick=()=>{if($("betweenTitle").textContent.includes("Defeated")||run.step==6){
+$("nextBtn").onclick=()=>{if(visibleSection()!="between")return;
+if($("betweenTitle").textContent.includes("Defeated")||run.step==6){
 /* Play Again is a rematch, not a trip back to the title: same
    fighter(s), mode and difficulty, a fresh ladder from step 1. */
 mode=run.mode||mode;difficulty=run.difficulty||difficulty;picks=run.mine.map(f=>f.id);startRun();return}
 run.step++;nextStep()};
 $("quitBtn").onclick=()=>show("title");$("pauseBtn").onclick=()=>{paused=!paused;$("pauseBtn").innerHTML=(paused?"▶ Resume":"❚❚ Pause")+"<small>(Enter)</small>";$("msg").textContent=paused?"Paused":""};
 $("restartBtn").onclick=()=>nextStep();
+/* Where a fighter is DRAWN: their real spot, except mid-tag, when
+   the sprite leaps along an arc from the spot they swapped out of
+   to the spot they swapped into. */
+function visualPos(a){let x=a.x,y=a.y;
+if(a.swapT>0&&a.swapFrom){let u=1-a.swapT/.38,e=u*u*(3-2*u);
+x=a.swapFrom.x+(a.x-a.swapFrom.x)*e;
+y=a.swapFrom.y+(a.y-a.swapFrom.y)*e-Math.sin(u*Math.PI)*(a.swapArc||86)}
+return{x,y}}
 function drawFighter(a){let im=img(`assets/${a.f.id}-${a.pose}.webp`);if(!im.complete||!im.naturalWidth)im=img(`assets/${a.f.id}-idle.webp`);
 /* sprites are cut to one scale (idle fighter = 400px tall, feet at the bottom),
-   so every pose draws at the same scale — no stretching, crouch stays low */
-let s=.75;if(im.naturalWidth*s>400)s=400/im.naturalWidth;
+   so every pose draws at the same scale — no stretching, crouch stays low.
+   A waiting partner stands on the back plane: a little smaller, feet
+   a little higher, drawn behind the two fighters in front. */
+let bench=!!a.bench&&!bonus,vp=visualPos(a);
+let bob=bench&&!a.dead&&a.pose=="idle"&&!REDUCED_MOTION?Math.sin(animT*3.4+(a.ai?1.7:0))*3:0;
+let dx=vp.x,dy=vp.y+(bench?-12+bob:0);
+let s=.75;if(im.naturalWidth*s>400)s=400/im.naturalWidth;if(bench)s*=.84;
 let w=im.naturalWidth*s,h=im.naturalHeight*s;
-ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(a.x,438,Math.max(34,w*.3),12,0,0,7);ctx.fill();
+ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(dx,bench?434:438,Math.max(34,w*.3),12,0,0,7);ctx.fill();
+if(bench){ctx.save();ctx.globalAlpha=a.dead?.35:.6;
+ctx.strokeStyle=a.dead?"#9b8fc9":a.ai?"#ff8a8a":"#2ee6d6";ctx.lineWidth=3.5;
+ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=10;
+ctx.beginPath();ctx.ellipse(dx,436,Math.max(44,w*.38),11,0,0,7);ctx.stroke();ctx.restore()}
 /* golden glow + orbiting stars for a moment after a star lands on you */
 if(a.starGlow>0){let g=Math.min(1,a.starGlow/.75);
 ctx.save();ctx.globalAlpha=.55*g;ctx.fillStyle="#ffd84d";ctx.shadowColor="#ffb03a";ctx.shadowBlur=46;
-ctx.beginPath();ctx.ellipse(a.x,a.y-h*.48,Math.max(58,w*.42),h*.52,0,0,7);ctx.fill();ctx.restore();
+ctx.beginPath();ctx.ellipse(dx,dy-h*.48,Math.max(58,w*.42),h*.52,0,0,7);ctx.fill();ctx.restore();
 ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#ffe98a";ctx.shadowColor="#ffb03a";ctx.shadowBlur=14;
 for(let i=0;i<5;i++){let an=animT*5.2+i*1.257;ctx.font=(20+7*Math.sin(animT*7+i))+"px Arial";
-ctx.globalAlpha=g;ctx.fillText("★",a.x+Math.cos(an)*74,a.y-h*.55+Math.sin(an)*h*.34)}
+ctx.globalAlpha=g;ctx.fillText("★",dx+Math.cos(an)*74,dy-h*.55+Math.sin(an)*h*.34)}
 ctx.restore()}
-ctx.save();ctx.translate(a.x,a.y);ctx.scale(a.face,1);ctx.shadowColor=a.starGlow>0?"#ffd84d":a.f.color;ctx.shadowBlur=a.starGlow>0?34:18;
+ctx.save();ctx.translate(dx,dy);ctx.scale(a.face,1);
+if(bench&&a.dead)ctx.globalAlpha=.82;
+ctx.shadowColor=a.starGlow>0?"#ffd84d":a.f.color;ctx.shadowBlur=a.starGlow>0?34:bench?12:18;
 if(im.complete&&im.naturalWidth)ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();
-if(a===P)drawNameMarker(a,w,h)}
+if(a===P)drawNameMarker(a,w,h,dx,dy)}
+/* A waiting partner wears a small name tag with their health, so you
+   can see who is ready behind each fighter — teal for yours (tap
+   Shift / TAG to swap with them), rose for your rival's. Drawn after
+   the front fighters so the tag is never hidden behind a sprite. */
+function drawBenchLabel(a){if(!a.bench||bonus)return;let vp=visualPos(a);
+let label=(a.dead?"✕ ":"⇄ ")+a.f.name.toUpperCase();
+ctx.save();ctx.font="900 14px Arial";
+let pw=Math.ceil(ctx.measureText(label).width)+22;
+let x=Math.max(camCrop+pw/2+6-camDx,Math.min(960-camCrop-pw/2-6-camDx,vp.x)),y=a.dead?vp.y-196:vp.y-306;
+ctx.globalAlpha=.94;ctx.fillStyle="rgba(10,12,34,.82)";
+ctx.strokeStyle=a.dead?"#9b8fc9":a.ai?"#ff8a8a":"#2ee6d6";ctx.lineWidth=2.5;
+ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-pw/2,y-13,pw,26,13);else ctx.rect(x-pw/2,y-13,pw,26);
+ctx.fill();ctx.stroke();
+ctx.fillStyle=a.dead?"#c9c2e8":"#fff";ctx.textAlign="center";ctx.textBaseline="middle";
+ctx.fillText(label,x,y+1);
+let bw=76,frac=Math.max(0,Math.min(1,a.hp/a.maxHp));
+ctx.fillStyle="rgba(10,12,34,.85)";ctx.fillRect(x-bw/2,y+17,bw,8);
+ctx.fillStyle=frac>.5?"#7ee787":frac>.25?"#ffd84d":"#ff5a5a";
+if(frac>0)ctx.fillRect(x-bw/2+1,y+18,(bw-2)*frac,6);
+ctx.restore()}
 /* ⭐ ▼ name marker: a bobbing gold arrow + your fighter's NAME over
    YOUR fighter only,
    plus a soft gold ring at their feet, so you can always tell yourself
@@ -2273,22 +2454,22 @@ if(a===P)drawNameMarker(a,w,h)}
    (top of the current sprite) and clamps to the top of the arena on a
    high jump so it never flies off-screen. */
 const REDUCED_MOTION=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-function drawNameMarker(a,w,h){
+function drawNameMarker(a,w,h,dx,dy){dx=dx==null?a.x:dx;dy=dy==null?a.y:dy;
 let bob=REDUCED_MOTION?0:Math.sin(animT*4.2)*5;
 let pulse=REDUCED_MOTION?.6:.5+.22*Math.sin(animT*4.2);
 /* soft ring on the ground under your feet (stays put while you jump) */
 ctx.save();ctx.globalAlpha=pulse;ctx.strokeStyle="#ffd84d";ctx.lineWidth=4;
 ctx.shadowColor="#ffb03a";ctx.shadowBlur=12;
-ctx.beginPath();ctx.ellipse(a.x,440,Math.max(50,w*.4),13,0,0,7);ctx.stroke();
+ctx.beginPath();ctx.ellipse(dx,440,Math.max(50,w*.4),13,0,0,7);ctx.stroke();
 ctx.globalAlpha=pulse*.45;ctx.fillStyle="#ffd84d";
-ctx.beginPath();ctx.ellipse(a.x,440,Math.max(50,w*.4),13,0,0,7);ctx.fill();ctx.restore();
+ctx.beginPath();ctx.ellipse(dx,440,Math.max(50,w*.4),13,0,0,7);ctx.fill();ctx.restore();
 /* arrow tip just above the head, clamped inside the arena; the pill
    grows to fit the fighter's name (longest is STILLPOINT), and the
    clamp keeps the whole pill on-screen near the arena edges */
 let label="★ "+a.f.name.toUpperCase();
 ctx.font="900 "+(label.length>10?16:19)+"px Arial";
 let pillW=Math.ceil(ctx.measureText(label).width)+30;
-let tipY=Math.max(66,a.y-h-12+bob),x=Math.max(pillW/2+6,Math.min(960-pillW/2-6,a.x));
+let tipY=Math.max(66,dy-h-12+bob),x=Math.max(camCrop+pillW/2+6-camDx,Math.min(960-camCrop-pillW/2-6-camDx,dx));
 ctx.save();ctx.translate(x,tipY);
 ctx.shadowColor="#ffb03a";ctx.shadowBlur=16;
 /* gold pill label */
@@ -2357,13 +2538,15 @@ else{ctx.shadowColor="#ff3b57";ctx.shadowBlur=20;ctx.fillStyle="#ff3b57";
 ctx.font="50px Arial";ctx.fillText("◆",0,2);ctx.shadowBlur=0;ctx.fillStyle="#5c0a18";
 ctx.font="22px Arial";ctx.fillText("◆",0,2)}
 ctx.restore()}
-let camDx=0;
+let camDx=0,camCrop=0;
 function draw(){ctx.save();if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
 /* Portrait phones show a taller crop of the arena; slide the scene so
    the fighters stay in view instead of cropping whoever is at an edge */
-let camTarget=0;
-if(P&&window.matchMedia&&matchMedia("(max-width:640px) and (orientation:portrait)").matches){
-let mid=bonus||!E?P.x:(P.x+E.x)/2;camTarget=Math.max(-88,Math.min(88,480-mid))}
+let camTarget=0;camCrop=0;
+if(P&&window.matchMedia&&matchMedia("(max-width:640px) and (orientation:portrait)").matches){camCrop=88;
+let xs=bonus||!E?[P.x]:teamP.concat(teamE).map(a=>a.x);
+let mid=(Math.min.apply(null,xs)+Math.max.apply(null,xs))/2;
+camTarget=Math.max(-88,Math.min(88,480-mid))}
 camDx+=(camTarget-camDx)*.08;if(Math.abs(camDx)>.1)ctx.translate(camDx,0);
 let bg=img("assets/"+arena[1]+".webp");
 if(bg.complete&&bg.naturalWidth){/* cover-fit the arena: crop, never stretch */
@@ -2372,7 +2555,7 @@ ctx.drawImage(bg,(bg.naturalWidth-sw)/2,(bg.naturalHeight-sh)*.35,sw,sh,0,0,960,
 else{ctx.fillStyle="#181838";ctx.fillRect(0,0,960,540)}
 ctx.fillStyle="#0003";ctx.fillRect(0,430,960,110);
 if(bonus){bonus.items.forEach(it=>it.type=="mono"?drawTarget(it):drawFalling(it));drawFighter(P)}
-else{drawFighter(E);drawFighter(P);proj.forEach(p=>{ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=25;ctx.beginPath();ctx.arc(p.x,p.y,24,0,7);ctx.fill();ctx.shadowBlur=0});
+else{let benches=teamP.concat(teamE).filter(a=>a.bench);benches.forEach(drawFighter);drawFighter(E);drawFighter(P);benches.forEach(drawBenchLabel);proj.forEach(p=>{ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=25;ctx.beginPath();ctx.arc(p.x,p.y,24,0,7);ctx.fill();ctx.shadowBlur=0});
 if(over){ctx.font="900 110px Arial";ctx.textAlign="center";ctx.fillStyle="#ff2438";ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.strokeText("K.O.",480-camDx,270);ctx.fillText("K.O.",480-camDx,270)}}
 /* expanding rings where a star lands / a target shatters */
 rings.forEach(r=>{let u=r.t/.55;ctx.save();ctx.globalAlpha=Math.max(0,1-u);
@@ -2393,8 +2576,27 @@ ctx.fillStyle="#ffd84d";ctx.font="62px Arial";ctx.fillText("★",0,2);
 ctx.shadowBlur=0;ctx.fillStyle="#fff6cf";ctx.font="28px Arial";ctx.fillText("★",0,2);ctx.restore()});
 floaters.forEach(f=>{ctx.globalAlpha=f.t<.55?1:Math.max(0,1-(f.t-.55)/.4);
 ctx.font="900 "+f.size+"px Arial";ctx.textAlign="center";ctx.lineWidth=5;ctx.strokeStyle="#14142b";
-let fx=Math.max(84,Math.min(876,f.x));
-ctx.strokeText(f.text,fx,f.y);ctx.fillStyle=f.color;ctx.fillText(f.text,fx,f.y)});ctx.globalAlpha=1;ctx.restore()}
+let ftw=ctx.measureText(f.text).width;
+let fx=Math.max(camCrop+ftw/2+8-camDx,Math.min(960-camCrop-ftw/2-8-camDx,f.x));
+ctx.strokeText(f.text,fx,f.y);ctx.fillStyle=f.color;ctx.fillText(f.text,fx,f.y)});ctx.globalAlpha=1;
+/* ✓ COMBO banner: pops in big at the top of the arena, holds, fades.
+   Centred on the visible crop so portrait phones never clip it. */
+if(comboBanner){let t=comboBanner.t,
+pop=t<.2?(.55+.45*(1-Math.pow(1-t/.2,3))+.14*Math.sin(t/.2*Math.PI)):1,
+alpha=t>1?Math.max(0,1-(t-1)/.3):1;
+ctx.save();ctx.globalAlpha=alpha;ctx.translate(480-camDx,88);ctx.scale(pop,pop);
+ctx.font="900 46px Arial";let tw=ctx.measureText(comboBanner.text).width;
+if(tw>640){ctx.font="900 "+Math.floor(46*640/tw)+"px Arial";tw=ctx.measureText(comboBanner.text).width}
+let bw=tw+64,bh=72;
+ctx.shadowColor="#ffb03a";ctx.shadowBlur=28;
+ctx.fillStyle="rgba(20,16,48,.92)";ctx.strokeStyle="#ffd84d";ctx.lineWidth=4;
+ctx.beginPath();ctx.roundRect(-bw/2,-bh/2,bw,bh,36);ctx.fill();ctx.stroke();
+ctx.shadowBlur=0;ctx.textAlign="center";ctx.textBaseline="middle";
+ctx.fillStyle="#8affc1";ctx.fillText("✓",-tw/2+ctx.measureText("✓").width/2,3);
+ctx.fillStyle="#ffe98a";let rest=comboBanner.text.slice(1);
+ctx.fillText(rest,ctx.measureText("✓").width/2+2,3);
+ctx.restore()}
+ctx.restore()}
 /* Fight/special moves sit on the letter keys, consolidated on each side:
    left hand A special, S block, D kick, F punch — right hand J special, K block, L kick, ; punch (reversed the same way).
    Arrow keys move/jump/crouch for both hands. Space jumps, Shift tags,
@@ -2411,13 +2613,23 @@ let cols=cards.length?cards.filter(c=>c.offsetTop==cards[0].offsetTop).length:1;
 step=(e.code=="ArrowDown"?1:-1)*(document.activeElement.classList&&document.activeElement.classList.contains("card")?cols:1)}
 let n=i<0?(step>0?0:btns.length-1):Math.max(0,Math.min(btns.length-1,i+step));
 btns[n].focus()}
+let codeHeld={};
 addEventListener("keydown",e=>{
 if(document.getElementById("loader"))return;
+if(e.ctrlKey||e.metaKey||e.altKey)return; /* browser shortcuts are not game keys */
 if(!$("settings").classList.contains("hidden")){
 if(e.code=="Escape")closeSettingsPanel();
 else if(e.code=="Enter"&&e.target.tagName!="BUTTON")closeSettingsPanel();
+else if((e.code=="ArrowDown"||e.code=="ArrowUp"||e.code=="PageDown"||e.code=="PageUp")&&e.target.type!="range"){
+e.preventDefault();let box=document.querySelector("#settings .box");
+box.scrollTop+=(e.code=="ArrowDown"?120:e.code=="ArrowUp"?-120:e.code=="PageDown"?420:-420)}
 return}
-if(document.querySelector(".sheet:not(.hidden)"))return; /* a sheet is open: its buttons confirm themselves */
+let openSheetEl=document.querySelector(".sheet:not(.hidden)");
+if(openSheetEl){ /* a sheet is open: its buttons confirm themselves, arrows scroll it */
+if(e.code=="ArrowDown"||e.code=="ArrowUp"||e.code=="PageDown"||e.code=="PageUp"){
+e.preventDefault();let body=openSheetEl.querySelector(".sheet-body");
+if(body)body.scrollTop+=(e.code=="ArrowDown"?120:e.code=="ArrowUp"?-120:e.code=="PageDown"?420:-420)}
+return}
 let sec=visibleSection();
 if(e.code=="KeyM"&&!e.repeat){let anyOn=ctl.sound!="off"||ctl.music!="off";
 ctl.sound=ctl.music=anyOn?"off":"on";applyControls();
@@ -2435,8 +2647,8 @@ else if(sec=="between")$("nextBtn").click();
 else if(sec=="game")$("pauseBtn").click();
 return}
 if(sec!="game"){if(e.code.startsWith("Arrow"))menuArrows(e);return}
-if(KEYMAP[e.code]){keys[KEYMAP[e.code]]=true;e.preventDefault()}
-if(e.repeat)return;
+if(KEYMAP[e.code]){codeHeld[e.code]=true;keys[KEYMAP[e.code]]=true;e.preventDefault()}
+if(e.repeat){if(e.code=="KeyA"||e.code=="KeyJ")playerAttack("special");return}
 if(e.code=="ArrowLeft")tapDirection(-1);
 else if(e.code=="ArrowRight")tapDirection(1);
 else if(e.code=="KeyF"||e.code=="Semicolon")pressAttack("punch");
@@ -2445,11 +2657,16 @@ else if(e.code=="KeyA"||e.code=="KeyJ")pressAttack("special");
 else if(e.code=="ShiftLeft"||e.code=="ShiftRight")tag();
 else if(e.code=="KeyR")$("restartBtn").click();
 else if(e.code=="Escape")openSettingsPanel()});
-addEventListener("keyup",e=>{if(KEYMAP[e.code])keys[KEYMAP[e.code]]=false;
+addEventListener("keyup",e=>{if(KEYMAP[e.code]){delete codeHeld[e.code];
+keys[KEYMAP[e.code]]=Object.keys(codeHeld).some(c=>KEYMAP[c]==KEYMAP[e.code])}
 if(e.code=="KeyF"||e.code=="Semicolon")releaseAttack("punch");
 else if(e.code=="KeyD"||e.code=="KeyL")releaseAttack("kick");
 else if(e.code=="KeyA"||e.code=="KeyJ")releaseAttack("special")});
-addEventListener("blur",()=>{keys={};hold={};btnHeld={};pending=null;dashing=false;prevJump=false});
+function clearInputs(){keys={};codeHeld={};hold={};btnHeld={};pending=null;dashing=false;prevJump=false;
+clearInterval(specialHold);specialHold=null;
+document.querySelectorAll("#controls .pressed").forEach(b=>b.classList.remove("pressed"))}
+addEventListener("blur",clearInputs);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)clearInputs()});
 /* Controller settings: hand layout, size, see-through, vibration, show/hide */
 let ctl={hand:"right",size:"m",opacity:100,vibrate:"on",music:"on",musicVol:55,sound:"on",sfxVol:80,show:"show"};
 try{Object.assign(ctl,JSON.parse(localStorage.getItem("axiomBreakControls")||"{}"))}catch(e){}
@@ -2517,7 +2734,10 @@ pressable(b,()=>{hold[k]=true;if(k=="left")tapDirection(-1);else if(k=="right")t
 ()=>hold[k]=false)});
 pressable($("punch"),()=>pressAttack("punch"),()=>releaseAttack("punch"));
 pressable($("kick"),()=>pressAttack("kick"),()=>releaseAttack("kick"));
-pressable($("special"),()=>pressAttack("special"),()=>releaseAttack("special"));
+let specialHold=null;
+pressable($("special"),()=>{pressAttack("special");clearInterval(specialHold);
+specialHold=setInterval(()=>playerAttack("special"),180)},
+()=>{releaseAttack("special");clearInterval(specialHold);specialHold=null});
 pressable($("tag"),()=>tag());
 pressable($("block"),()=>hold.block=true,()=>hold.block=false);
 ["pauseBtn","restartBtn","settingsBtn"].forEach(id=>{let b=$(id);
@@ -2742,8 +2962,9 @@ document.body.appendChild(a);a.click();a.remove();
 setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 $("openShareTitle").onclick=e=>{setShareTitle();openShare(e.currentTarget)};
 $("shareResult").onclick=e=>openShare(e.currentTarget);
-$("shareNow").onclick=async()=>{
-let blob=shareBlob||await shareReady,c=shareCtx;
+let shareWorking=false;
+$("shareNow").onclick=async()=>{if(shareWorking)return;shareWorking=true;
+try{let blob=shareBlob||await shareReady,c=shareCtx;
 try{
 if(blob&&navigator.canShare){
 let file=new File([blob],c.file,{type:"image/png"});
@@ -2762,7 +2983,7 @@ shareStatus(ok?"Sharing is not available here, so the words are copied — save 
 }catch(e){if(e&&e.name=="AbortError")shareStatus("");
 else{let ok=await copyShareWords();
 shareStatus(ok?"That share did not go through, so the words are copied instead — save the picture and paste both into your post."
-:"That share did not go through — save the picture and copy the words below.",ok)}}};
+:"That share did not go through — save the picture and copy the words below.",ok)}}}finally{shareWorking=false}};
 $("shareCopyImg").onclick=async()=>{
 let blob=shareBlob||await shareReady;
 if(!blob){shareStatus("The picture is not ready yet — try Save picture.",false);return}
@@ -2793,8 +3014,8 @@ $("shareCopyText").onclick=async()=>{
 let ok=await copyShareWords();
 shareStatus(ok?"Words copied! Paste them with your picture 📝"
 :"Copying is not allowed here — press and hold the words below to copy them.",ok)};
-window.__axiom={FIGHTERS,SEQ,KEYMAP,get run(){return run},get P(){return P},get E(){return E},get bonus(){return bonus},startRun,attack,tag,between,
-pressAttack,releaseAttack,tapDirection,get boost(){return boost},get dashing(){return dashing},get floaters(){return floaters},
+window.__axiom={FIGHTERS,SEQ,KEYMAP,get run(){return run},get P(){return P},get E(){return E},get teamP(){return teamP},get teamE(){return teamE},get bonus(){return bonus},startRun,attack,tag,between,
+pressAttack,releaseAttack,tapDirection,celebrateCombo,get comboBanner(){return comboBanner},get boost(){return boost},get dashing(){return dashing},get floaters(){return floaters},
 get starAnims(){return starAnims},get rings(){return rings},flyStarToPlayer,renderStarAward,renderResultArt,bonusAttack,
 get controls(){return ctl},applyControls,get starBank(){return starBank},get starTotal(){return starTotal},get ultimateStar(){return ultimateStar},earnPoints,spendPoint,
 get trophies(){return trophies},trophySVG,awardModeTrophy,renderTrophies,TROPHIES,
