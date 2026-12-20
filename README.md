@@ -44,7 +44,7 @@ Play: https://emilycartoons.itch.io/axiom-break · https://gamejolt.com/games/ax
 
 ## Harder fighters + fighter icons update
 - Rival fighters are harder now: they jump, dodge, and strike back.
-- New fighter icons and a YOU marker so you can spot your fighter fast.
+- New fighter icons and a character name marker so you can spot your fighter fast.
 - The itch.io page keeps its fighting GIF cover (no banner).
 
 
