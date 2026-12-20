@@ -50,3 +50,14 @@ Play: https://emilycartoons.itch.io/axiom-break · https://gamejolt.com/games/ax
 
 
 
+
+## Team partners + combo celebration update
+- Team partners update for Team Champion: tag between your two fighters.
+- Combo celebration when combo attacks land.
+- Button fixes for fight and menu buttons.
+- Live on itch.io and GameJolt (0.14.0).
+
+
+
+
+
