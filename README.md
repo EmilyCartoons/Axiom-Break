@@ -67,3 +67,10 @@ Play: https://emilycartoons.itch.io/axiom-break · https://gamejolt.com/games/ax
 - New 3-2-1 FIGHT countdown with beeps, a ding, and a breakaway start.
 - Also includes team partners, combo celebration, and button fixes.
 - Live on itch.io and GameJolt (0.15.0).
+
+## Subtle combo + rival name + points float update
+- Subtler combo celebration that does not cover the fight.
+- Rival name shown in the fight.
+- Points float up when you score.
+- Also includes left start, 3-2-1 FIGHT countdown, team partners, and button fixes.
+- Live on itch.io and GameJolt (0.16.0).
