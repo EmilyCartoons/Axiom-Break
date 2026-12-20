@@ -887,6 +887,25 @@ body.touch #settings .keysline{display:none}
 #grid .card.boost-flash,[data-build].boost-flash,[data-spend].boost-flash{animation:boostFlash 1.15s ease both}
 @keyframes boostFlash{0%{box-shadow:0 0 0 0 rgba(255,216,77,.95)}45%{box-shadow:0 0 0 6px rgba(255,216,77,.55),0 0 26px rgba(255,216,77,.9)}100%{box-shadow:0 0 0 0 rgba(255,216,77,0)}}
 @media(prefers-reduced-motion:reduce){.boost-card,.boost-fighter,.boost-title,.boost-new,.boost-arrow,.stat-val.boost-flash,#grid .card.boost-flash,[data-build].boost-flash,[data-spend].boost-flash{animation:none}.boost-ring,.boost-spark{display:none}}
+/* Fighter icons in the corners by the health bars: your fighter's
+   portrait at the far left, your rival's at the far right (flipped to
+   face inwards), each framed in that fighter's colour. The frame
+   pulses red when that fighter is nearly down and greys out at KO.
+   Sized to sit inside the height the name + bars already take, so the
+   arena keeps its size. */
+.hud-side{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.hud-col{flex:1;min-width:0}
+.hud-icon{flex:0 0 auto;width:54px;height:64px;object-fit:cover;object-position:50% 6%;border:3px solid #9b86ff;border-radius:14px;background:radial-gradient(ellipse 90% 80% at 50% 110%,#3a2566,#14142b 75%);box-shadow:0 4px 12px rgba(0,0,0,.55)}
+#eIcon{transform:scaleX(-1)}
+/* Your side wears the same gold as the ▼ name marker over your fighter */
+#pIcon{box-shadow:0 0 0 2px #ffd84d,0 0 14px rgba(255,176,58,.75),0 4px 12px rgba(0,0,0,.55)}
+#pName{color:#ffe98a;font-weight:900}
+.hud-icon.down{filter:grayscale(.85) brightness(.55)}
+.hud-icon.low{border-color:#ff5a5a!important;animation:hudLow .7s ease-in-out infinite alternate}
+@keyframes hudLow{from{box-shadow:0 0 4px rgba(255,60,60,.35)}to{box-shadow:0 0 16px rgba(255,60,60,.95)}}
+@media(max-width:640px) and (orientation:portrait){.hud-side{gap:6px}.hud-icon{width:40px;height:50px;border-width:2px;border-radius:11px}}
+@media(max-height:520px){.hud-icon{width:36px;height:44px;border-width:2px;border-radius:10px}}
+@media(prefers-reduced-motion:reduce){.hud-icon.low{animation:none}}
 </style></head><body class="loading">
 <div id="loader" role="status" aria-label="Loading Axiom Break">
 <div class="stars" aria-hidden="true"></div>
@@ -1003,6 +1022,7 @@ setTimeout(finish,9000); /* failsafe: never hold the player hostage */
 
 <section class="ht-sec" id="ht-fight">
 <h3>🥊 Fight buttons</h3>
+<p>⭐ The gold <strong>▼ arrow with your fighter’s name</strong> floats over <strong>your</strong> fighter — follow it if you lose track. Your health bar and picture are on the left, in gold.</p>
 <p>Either hand works — both sides do the same moves.</p>
 <div class="hands">
 <div class="hand"><h3>✋ Left hand</h3><ul class="ht-keys">
@@ -1070,6 +1090,7 @@ setTimeout(finish,9000); /* failsafe: never hold the player hostage */
 <div class="ht-card"><h4>The ladder</h4>
 <p><strong>5 fights</strong> and <strong>2 bonus rounds</strong> on the way to the trophy.</p>
 <p><strong>Every rival is stronger than the last</strong> — more health, faster, hitting harder — and the <strong>final rival guards the trophy</strong>.</p>
+<p>Rivals <strong>jump and step away from your attacks</strong>, then strike back if you miss. Bait a dodge, then hit them as they land!</p>
 <p>Corner a rival and they <strong>fight back or break out</strong>, so keep moving!</p>
 <p>Lose and the run ends — but <strong>everything you earned stays yours</strong>.</p>
 </div>
@@ -1099,7 +1120,7 @@ setTimeout(finish,9000); /* failsafe: never hold the player hostage */
 <section id="select" class="hidden"><h1>Choose Your Fighter</h1><div class="starbank" id="starBankSelect" aria-live="polite"></div><div id="spendSelect"></div><p id="pickInfo" class="sub"></p><div id="grid" class="grid"></div>
 <div class="select-actions"><button id="startRun" disabled>Start Champion Run</button><button id="backTitle">Back</button></div></section>
 
-<section id="game" class="hidden"><div id="hud"><div style="flex:1"><div id="pName"></div><div class="bar"><div id="pHp" class="fill"></div></div><div class="small" id="pMeter"></div><div class="boostwrap"><span>BOOST</span><div class="boostbar"><div id="pBoost"></div></div></div></div><div id="timer">99</div><div style="flex:1"><div id="eName"></div><div class="bar"><div id="eHp" class="fill"></div></div><div class="small" id="stageInfo"></div></div></div>
+<section id="game" class="hidden"><div id="hud"><div class="hud-side"><img id="pIcon" class="hud-icon" src="assets/axiom-portrait.webp" alt="" aria-hidden="true"><div class="hud-col"><div id="pName"></div><div class="bar"><div id="pHp" class="fill"></div></div><div class="small" id="pMeter"></div><div class="boostwrap"><span>BOOST</span><div class="boostbar"><div id="pBoost"></div></div></div></div></div><div id="timer">99</div><div class="hud-side"><div class="hud-col"><div id="eName"></div><div class="bar"><div id="eHp" class="fill"></div></div><div class="small" id="stageInfo"></div></div><img id="eIcon" class="hud-icon" src="assets/zenith-portrait.webp" alt="" aria-hidden="true"></div></div>
 <div id="msg"></div><canvas id="cv" width="960" height="540"></canvas>
 <p id="hint"></p>
 <div id="controls" aria-label="Game controller">
@@ -1175,22 +1196,27 @@ const BASE=[["axiom","Axiom","Void","♀",9,9,6,"#a06bff","Nullis"],["umbra","Um
 const FIGHTERS=[];BASE.forEach(b=>{FIGHTERS.push({id:b[0],name:b[1],power:b[2],sex:b[3],fight:b[4],range:b[5],speed:b[6],color:b[7],corrupt:false});
 FIGHTERS.push({id:"corrupted-"+b[0],name:b[8],power:b[2],sex:b[3],fight:b[4]+1,range:b[5],speed:b[6]-1,color:"#ff3b57",corrupt:true});});
 const ARENAS=[["Void Rooftop","arena-void-rooftop"],["Eclipse Desert","arena-eclipse-desert"],["Moon Temple","arena-moon-temple"],["Drowned City","arena-drowned-city"],["Clock Tower","arena-clock-tower"]];
-/* dmg = how hard rivals hit (player hits at 1x). Raised in every mode
-   Dec 19, 2026 — each mode now hits about like the next one used to. */
-const DIFF={Chill:{ai:.3,dmg:.62,react:1150},Easy:{ai:.48,dmg:.82,react:880},Medium:{ai:.68,dmg:1.05,react:660},Hard:{ai:.9,dmg:1.28,react:470},Expert:{ai:1.15,dmg:1.55,react:320}};
+/* dmg = how hard rivals hit (player hits at 1x). Raised again
+   Dec 19, 2026: rivals now react much faster and think far more
+   often in every mode, so they attack, block, jump and step away
+   from your moves instead of standing there. Damage rises most on
+   the gentler modes; at the top the challenge comes from rivals
+   actually landing hits and dodging yours. */
+const DIFF={Chill:{ai:.42,dmg:.68,react:950},Easy:{ai:.62,dmg:.88,react:740},Medium:{ai:.85,dmg:1.08,react:560},Hard:{ai:1.08,dmg:1.3,react:410},Expert:{ai:1.35,dmg:1.52,react:285}};
 /* ⚔️ The climb to the trophy: every rival is stronger than the last.
    Fight 1 is a warm-up; by the final fight (5/5) the rival guarding
    the trophy has far more health, hits much harder, reacts and moves
-   faster, attacks more often, starts with a fuller meter and breaks
-   out of corners far more readily. These multiply the difficulty
-   above, so Chill stays gentle and Expert stays fearsome — but on
-   every difficulty the ladder clearly ramps up. */
+   faster, attacks more often, starts with a fuller meter, dodges and
+   jumps away from your attacks far more readily, and breaks out of
+   corners sooner. These multiply the difficulty above, so Chill
+   stays the gentle way in and Expert stays fearsome — but on every
+   difficulty the ladder clearly ramps up. */
 const LADDER=[
-{hp:90, dmg:.85,ai:.72,react:1.3, speed:.88,meter:10,block:.7, escape:.25,cool:1.1, meterGain:.85},
-{hp:97, dmg:.96,ai:.88,react:1.12,speed:.96,meter:20,block:.85,escape:.38,cool:1.02,meterGain:.95},
-{hp:105,dmg:1.09,ai:1.05,react:.95,speed:1.04,meter:32,block:1,  escape:.52,cool:.95, meterGain:1.05},
-{hp:115,dmg:1.24,ai:1.24,react:.8, speed:1.13,meter:46,block:1.15,escape:.66,cool:.88,meterGain:1.15},
-{hp:124,dmg:1.38,ai:1.38,react:.66,speed:1.22,meter:62,block:1.3,escape:.82,cool:.8, meterGain:1.3}];
+{hp:94, dmg:.88,ai:.8, react:1.22,speed:.94,meter:16,block:.85,escape:.35,cool:1.04,meterGain:.95},
+{hp:102,dmg:.99,ai:.97,react:1.05,speed:1.02,meter:28,block:1,  escape:.5, cool:.97, meterGain:1.05},
+{hp:112,dmg:1.12,ai:1.14,react:.9, speed:1.1, meter:42,block:1.15,escape:.66,cool:.9, meterGain:1.18},
+{hp:122,dmg:1.27,ai:1.34,react:.76,speed:1.19,meter:58,block:1.32,escape:.82,cool:.83,meterGain:1.3},
+{hp:132,dmg:1.42,ai:1.52,react:.62,speed:1.3, meter:76,block:1.5, escape:.95,cool:.75,meterGain:1.45}];
 /* run steps 0,1,3,4,6 are fights 1-5 (2 and 5 are bonus rounds) */
 function ladderLevel(){if(!run)return 0;return[0,1,2,2,3,4,4][run.step]||0}
 function rivalDiff(){let base=DIFF[(run&&run.difficulty)||difficulty]||DIFF.Medium,L=LADDER[ladderLevel()];
@@ -1421,7 +1447,7 @@ if(list.length<2)return;
 hintTimer=setInterval(()=>{i++;if(i>=list.length){clearInterval(hintTimer);el.textContent="";return}
 el.textContent=list[i]},7000)}
 function stats(f){let b=build[f.id]||{};return{fight:f.fight+(b.fight||0),range:f.range+(b.range||0),speed:f.speed+(b.speed||0),bonus:(b.fight||0)+(b.range||0)+(b.speed||0)}}
-const DIFFNOTE={Chill:"Chill — slow, gentle rivals. Relax and learn.",Easy:"Easy — rivals go easy on you.",Medium:"Medium — a fair fight.",Hard:"Hard — fast rivals who hit harder.",Expert:"Expert — the real challenge. Good luck!"};
+const DIFFNOTE={Chill:"Chill — gentle rivals who still dodge. Relax and learn.",Easy:"Easy — rivals step away and go easy on you.",Medium:"Medium — a fair fight. Rivals dodge and strike back.",Hard:"Hard — fast rivals who dodge, jump away and hit harder.",Expert:"Expert — the real challenge. They dodge almost everything. Good luck!"};
 function updateDiffNote(){let t=trophyRecord(mode,difficulty);
 $("diffNote").textContent=DIFFNOTE[difficulty]+" Each rival is stronger than the last."+(t?
 ` ★ ${mode=="solo"?"Solo":"Team"} ${difficulty} trophy won by ${t.by}.`:
@@ -1480,7 +1506,7 @@ track("axiom-play-"+mode+"-"+difficulty.toLowerCase());nextStep()}
 function nextStep(){show("game");paused=false;$("pauseBtn").innerHTML="❚❚ Pause<small>(Enter)</small>";let kind=SEQ[run.step];
 if(kind.startsWith("bonus"))startBonus(kind);else startFight(kind=="last")}
 function makeFighter(f,x,ai){let s=stats(f),rd=ai?rivalDiff():null;
-return{f,s,x,y:430,vy:0,vx:0,hp:rd?rd.hp:100,maxHp:rd?rd.hp:100,meter:rd?rd.meter:30,pose:"idle",poseT:0,cool:0,ai,face:ai?-1:1,block:false,lowBlock:false,crouch:false,blockLock:0,blockT:0,tagBoost:0,dead:false,think:0,cornerHits:0,cornerT:0,escapeCool:0}}
+return{f,s,x,y:430,vy:0,vx:0,hp:rd?rd.hp:100,maxHp:rd?rd.hp:100,meter:rd?rd.meter:30,pose:"idle",poseT:0,cool:0,ai,face:ai?-1:1,block:false,lowBlock:false,crouch:false,blockLock:0,blockT:0,lowBlockT:0,tagBoost:0,dead:false,think:0,cornerHits:0,cornerT:0,escapeCool:0,dodgeCool:0,stepCool:0,backOffT:0,punishT:0,seenAtk:0}}
 function resetBoost(){boost=100;dashing=false;boostLock=false;pending=null;lastAtk=null;prevJump=false;floaters=[];particles=[];starAnims=[];rings=[];shake=0;updateBoost()}
 function updateBoost(){let b=$("pBoost");if(!b)return;b.style.width=Math.max(0,Math.min(100,boost))+"%";b.classList.toggle("empty",boostLock||boost<=1)}
 function addFloater(text,x,y,color,size){floaters.push({text,x,y,color:color||"#ffd84d",size:size||30,t:0})}
@@ -1503,10 +1529,10 @@ const imgCache={};function img(src){if(!imgCache[src]){let i=new Image();i.src=s
 function startFight(last){bonus=null;over=false;fightT=99;proj=[];arena=ARENAS[run.step%5];
 teamP=run.mine.map((f,i)=>makeFighter(f,220,false));teamE=[makeFighter(run.opponents[run.step],740,true)];
 if(mode=="team"){let pool=FIGHTERS.filter(f=>f.id!=teamE[0].f.id);teamE.push(makeFighter(pool[Math.floor(Math.random()*pool.length)],740,true))}
-P=teamP[0];E=teamE[0];resetBoost();$("controls").classList.remove("bonus");$("tag").classList.toggle("hidden",mode!="team");
+P=teamP[0];E=teamE[0];hudIcon($("pIcon"),P,1);hudIcon($("eIcon"),E,1);resetBoost();$("controls").classList.remove("bonus");$("tag").classList.toggle("hidden",mode!="team");
 let T=isTouch(),step=run.step;
-teachTips(step==0?(T?["Move with ◀ ▶ — tap PUNCH when you are close!","Hold BLOCK when your rival attacks.","Try KICK too — you have got this! ⭐"]
-:["◀ ▶ move — press F or ; to punch when close!","Hold S or K to block.","Try D or L to kick — you have got this! ⭐"])
+teachTips(step==0?(T?["⭐ The gold ▼ "+P.f.name+" arrow is you!","Move with ◀ ▶ — tap PUNCH when you are close!","Hold BLOCK when your rival attacks.","Try KICK too — you have got this! ⭐"]
+:["⭐ The gold ▼ "+P.f.name+" arrow is you!","◀ ▶ move — press F or ; to punch when close!","Hold S or K to block.","Try D or L to kick — you have got this! ⭐"])
 :step==1?(T?["Jump with ▲, then tap KICK in the air!","Hold BLOCK, then tap PUNCH for a counter."]
 :["Jump (Space), then kick in the air!","Hold block, then punch for a counter strike."])
 :step==3?(T?["When SPECIAL lights up, tap it for a blast! ⭐","Double-tap ◀ or ▶ to dash."]
@@ -1519,7 +1545,7 @@ teachTips(step==0?(T?["Move with ◀ ▶ — tap PUNCH when you are close!","Hol
 :["Special ready at meter 50 — A or J! ⭐","Hold block, then punch for a counter."])));
 let lv=ladderLevel();
 $("msg").textContent=(last?"🏆 LAST FIGHT":"⚔️ FIGHT "+(lv+1)+"/5")+" · Rival "+"★".repeat(lv+1)+"☆".repeat(4-lv);sfx("fight");loop()}
-function startBonus(kind){P=makeFighter(run.mine[0],480,false);E=null;bonus={kind,t:20,score:0,items:[],spawn:0};arena=ARENAS[run.step%5];resetBoost();
+function startBonus(kind){P=makeFighter(run.mine[0],480,false);E=null;hudIcon($("pIcon"),P,1);hudIcon($("eIcon"),null,0);bonus={kind,t:20,score:0,items:[],spawn:0};arena=ARENAS[run.step%5];resetBoost();
 $("controls").classList.add("bonus");$("tag").classList.add("hidden");
 teachTips(kind=="bonus1"
 ?["🎯 Score 7+ to clear the bonus!","Move under a crystal, then "+(isTouch()?"tap PUNCH or KICK!":"punch (F / ;) or kick (D / L)!")]
@@ -1822,6 +1848,15 @@ let intoWall=(v.x<165&&from.face<0)||(v.x>795&&from.face>0);
 if(intoWall)from.vx-=from.face*Math.min(340,push*.75);
 if(v.ai&&intoWall&&!v.dead){v.cornerHits=(v.cornerHits||0)+1;v.cornerT=2.5;
 v.think=Math.min(v.think,v.cornerHits>=2?70:180)}
+/* Rivals learn inside the fight: hit one and it backs off and thinks
+   sooner instead of eating the next blow; let one hit you and it
+   presses in for a follow-up; block one and it steps away rather
+   than mashing into your guard. */
+if(v.ai&&!v.block&&!v.dead){v.think=Math.min(v.think,rivalDiff().react*.45);
+v.backOffT=Math.max(v.backOffT||0,.24)}
+if(from.ai&&!v.block)from.think=Math.min(from.think,Math.max(150,300-rivalDiff().level*30));
+if(from.ai&&v.block){from.backOffT=Math.max(from.backOffT||0,.3);
+from.think=Math.min(from.think,360)}
 v.vx+=from.face*push;if(v.hp<=0)ko(v)}
 function ko(v){v.dead=true;v.pose="knockdown";v.poseT=99;
 if(v==P&&teamP.some(x=>!x.dead)){sfx("down");setTimeout(()=>tag(true),700);return}
@@ -1842,13 +1877,61 @@ else flyStarToPlayer(480,52,"+1 ★ Star Point!",.2,1.25)}
 setTimeout(()=>between(won,won?1:0),won&&run.step==6?2100:1600)}
 function aiUpdate(dt){if(!E||E.dead||over)return;E.think-=dt*1000;
 E.escapeCool=Math.max(0,(E.escapeCool||0)-dt);
+E.dodgeCool=Math.max(0,(E.dodgeCool||0)-dt);
+E.stepCool=Math.max(0,(E.stepCool||0)-dt);
+E.backOffT=Math.max(0,(E.backOffT||0)-dt);
+E.punishT=Math.max(0,(E.punishT||0)-dt);
+E.lowBlockT=Math.max(0,(E.lowBlockT||0)-dt);
 if(E.cornerT>0){E.cornerT-=dt;if(E.cornerT<=0)E.cornerHits=0}
-let d=P.x-E.x,ad=Math.abs(d),dir=Math.sign(d)||1,diff=rivalDiff(),lv=diff.level;
-let cornered=(E.x<175||E.x>785)&&ad<250&&E.y>=425,escapeDir=E.x<480?1:-1;
-if(E.y<425&&ad<150&&E.cool<=0&&Math.random()<dt*2.4*Math.min(1.3,diff.ai))attack(E,P,"kick","jump");
-E.blockT-=dt;E.block=E.blockT>0;E.lowBlock=false;
-if(E.think<=0){E.think=diff.react*(0.7+Math.random()*.6);let r=Math.random(),r2=Math.random();
-if(mode=="team"&&E.hp<E.maxHp*.28&&teamE.some(x=>x!=E&&!x.dead)&&r<.5){let o=teamE.find(x=>x!=E&&!x.dead);o.x=E.x;E=o;sfx("tag");$("msg").textContent=E.f.name+" tags in!";return}
+let d=P.x-E.x,ad=Math.abs(d),dir=Math.sign(d)||1,away=-dir,diff=rivalDiff(),lv=diff.level;
+let aiCap=Math.min(1.35,diff.ai),grounded=E.y>=425;
+let cornered=(E.x<175||E.x>785)&&ad<250&&grounded,escapeDir=E.x<480?1:-1;
+if(E.y<425&&ad<170&&E.cool<=0&&Math.random()<dt*(2.2+2.4*aiCap))attack(E,P,"kick","jump");
+E.blockT-=dt;E.block=E.blockT>0;E.lowBlock=E.block&&E.lowBlockT>0;
+/* 🏃 Rivals move away from your moves now: they jump back, backstep,
+   leap clean over you, or guard — then come back in and punish the
+   whiff. Better rivals (and later ladder fights) do it far more
+   often, but a short dodge cooldown means baiting one out and
+   striking as they land still works. */
+let dodgeChance=Math.min(.8,.16+diff.ai*.3+lv*.04);
+function evade(punish){if(!grounded||E.dodgeCool>0)return false;
+let roll=Math.random();
+E.dodgeCool=Math.max(.85,1.7-diff.ai*.45-lv*.07);
+E.blockT=0;E.lowBlockT=0;E.block=false;E.lowBlock=false;
+if(punish)E.punishT=.65;
+E.think=Math.min(E.think,diff.react*.55);
+if(cornered){jump(E,800);E.vx=escapeDir*(560+lv*35);E.intent=escapeDir;
+E.escapeCool=Math.max(E.escapeCool,2.6-lv*.3);E.cornerHits=0;
+addFloater("BREAKS OUT!",E.x,E.y-330,"#ff8a8a",28);return true}
+if(roll<.34+lv*.05){jump(E,770);E.vx=away*(390+lv*30);E.intent=away;
+addFloater("DODGES!",E.x,E.y-330,"#7ee7ff",25)}
+else if(roll<.62+lv*.04){E.vx=away*580;E.intent=away;E.backOffT=.34;
+if(Math.random()<.55)addFloater("DODGES!",E.x,E.y-330,"#7ee7ff",25)}
+else if(ad<205&&roll<.82){jump(E,800);E.vx=dir*(520+lv*25);E.intent=dir;
+addFloater("LEAPS OVER!",E.x,E.y-330,"#7ee7ff",25)}
+else{E.blockT=.45+.07*lv;if(P.crouch)E.lowBlockT=E.blockT;E.intent=away}
+return true}
+let stunned=E.pose=="hit"&&E.poseT>.12;
+if((stunned||!grounded)&&lastAtk)E.seenAtk=lastAtk.t;
+if(!stunned&&grounded){
+let shot=proj.find(p=>p.from==P&&!p.aiSeen&&Math.sign(p.vx)==Math.sign(E.x-p.x)&&Math.abs(E.x-p.x)<370&&p.y>E.y-330&&p.y<E.y+10);
+if(shot){shot.aiSeen=true;
+if(Math.random()<dodgeChance+.12)evade(false);
+else if(Math.random()<.78){E.blockT=.5;E.intent=away}}
+else if(lastAtk&&lastAtk.t!=E.seenAtk){E.seenAtk=lastAtk.t;
+if(ad<315){if(Math.random()<dodgeChance)evade(true);
+else if(Math.random()<.55+.3*aiCap){E.blockT=.42+.07*lv;
+if(P.crouch)E.lowBlockT=E.blockT;E.intent=away}}}
+let toward=dirInput()==away;
+if(dashing&&dashDir==away&&ad<375&&Math.random()<dt*(1.4+2.2*aiCap))evade(true);
+else if(P.y<390&&ad<305&&(toward||P.vx*away>60)){
+if(ad<195&&E.cool<=0&&lv>=1&&Math.random()<dt*(1.6+2*aiCap))attack(E,P,"kick","counter");
+else if(Math.random()<dt*(1.1+1.9*aiCap))evade(false)}
+else if(toward&&ad<242&&ad>112&&E.stepCool<=0&&Math.random()<dt*(.4+.85*aiCap)){
+E.stepCool=Math.max(.55,1.05-lv*.1);E.intent=away;E.backOffT=.3;E.vx+=away*300}}
+if(E.think<=0){let rage=(E.hp<E.maxHp*.3||P.hp<30)?.82:1;
+E.think=diff.react*rage*(0.65+Math.random()*.55);let r=Math.random(),r2=Math.random();
+if(mode=="team"&&E.hp<E.maxHp*.34&&teamE.some(x=>x!=E&&!x.dead)&&r<.65){let o=teamE.find(x=>x!=E&&!x.dead);o.x=E.x;E=o;sfx("tag");$("msg").textContent=E.f.name+" tags in!";return}
 if(cornered){
 /* Cornered rivals fight back — a counter, sweep, Power Strike or a
    Shield Burst to shove you off — or leap clean over you and break
@@ -1856,32 +1939,62 @@ if(cornered){
    up the ladder you are, the sooner and harder they answer. Only
    sometimes do they just block and weather it. */
 let pressed=Math.min(.3,(E.cornerHits||0)*.1);
-let fightBack=Math.min(.92,.48+lv*.09+pressed+Math.min(.12,diff.ai*.07));
-if((E.cornerHits||0)>=3&&E.escapeCool<=0&&r2<.3){/* pinned too long: break out */
-jump(E,790);E.vx=escapeDir*(540+lv*35);E.escapeCool=3.2-lv*.35;E.cornerHits=0;E.blockT=0;E.intent=escapeDir;
+let fightBack=Math.min(.95,.56+lv*.08+pressed+Math.min(.14,diff.ai*.08));
+if((E.cornerHits||0)>=2&&E.escapeCool<=0&&r2<.38){/* pinned: break out */
+jump(E,800);E.vx=escapeDir*(560+lv*35);E.escapeCool=3-lv*.35;E.cornerHits=0;E.blockT=0;E.intent=escapeDir;
 addFloater("BREAKS OUT!",E.x,E.y-330,"#ff8a8a",28)}
 else if(r<fightBack){E.intent=escapeDir;
-if(E.cool>0)E.blockT=.3+.07*lv;/* still recovering: guard, then answer next beat */
+if(E.cool>0)E.blockT=.32+.07*lv;/* still recovering: guard, then answer next beat */
 else{E.cornerHits=0;
-if(E.meter>=50&&r2<.3+lv*.05){attack(E,P,"special","shield");addFloater("FIGHTS BACK!",E.x,E.y-330,"#ff8a8a",28)}
-else if(lv>=2&&r2<.52){attack(E,P,"kick","power");addFloater("FIGHTS BACK!",E.x,E.y-330,"#ff8a8a",28)}
-else if(r2<.76)attack(E,P,"kick","sweep");
-else attack(E,P,r2<.88?"punch":"kick","counter")}}
+if(E.meter>=50&&r2<.34+lv*.05){attack(E,P,"special","shield");addFloater("FIGHTS BACK!",E.x,E.y-330,"#ff8a8a",28)}
+else if(lv>=1&&r2<.58){attack(E,P,"kick","power");addFloater("FIGHTS BACK!",E.x,E.y-330,"#ff8a8a",28)}
+else if(r2<.8)attack(E,P,"kick","sweep");
+else attack(E,P,r2<.9?"punch":"kick","counter")}}
 else if(E.escapeCool<=0&&r<fightBack+(1-fightBack)*diff.escape){
-jump(E,790);E.vx=escapeDir*(540+lv*35);E.escapeCool=3.2-lv*.35;E.cornerHits=0;E.blockT=0;E.intent=escapeDir;
+jump(E,800);E.vx=escapeDir*(560+lv*35);E.escapeCool=3-lv*.35;E.cornerHits=0;E.blockT=0;E.intent=escapeDir;
 addFloater("BREAKS OUT!",E.x,E.y-330,"#ff8a8a",28)}
-else{E.intent=escapeDir;E.blockT=.35+.09*lv}}
+else{E.intent=escapeDir;E.blockT=.38+.09*lv}}
+else if(E.punishT>0&&ad<395&&E.cool<=0&&grounded){
+/* You swung and missed, or dashed in — they come straight back. */
+E.punishT=0;E.backOffT=0;E.intent=dir;
+if(lv>=3&&ad<225&&r2<.4)attack(E,P,"kick","power");
+else attack(E,P,r2<.5?"punch":"kick","lunge")}
 else if(ad>150){E.intent=dir;
-if(r<.12*diff.ai)jump(E);
-else if(E.meter>=50&&r<.12*diff.ai+.3*diff.ai)attack(E,P,"special",E.y<425?"air":null);
-else if(lv>=2&&ad<330&&E.cool<=0&&r<.12*diff.ai+.3*diff.ai+.1+lv*.03)attack(E,P,"punch","lunge")}
-else{let aiCap=Math.min(1.3,diff.ai);
-E.intent=r<Math.max(.04,.28-lv*.05)?-dir:0;
-if(r<.4*aiCap)attack(E,P,"punch",lv>=3&&r2<.25?"counter":null);
-else if(r<.66*aiCap)attack(E,P,"kick",lv>=2&&r2<.2?"sweep":lv>=4&&r2<.32?"power":null);
-else if(r<Math.min(.92,.66*aiCap+Math.max(.08,.34-diff.ai*.16)*diff.block))E.blockT=.4+.07*lv;
-else if(E.meter>=50)attack(E,P,"special")}}
+let jumpIn=.07+.15*aiCap,
+specialAt=jumpIn+(E.meter>=50?.16+.26*aiCap:0),
+lungeAt=specialAt+(ad<375?.1+lv*.035+.07*aiCap:0);
+if(!grounded&&E.meter>=50&&r<.4)attack(E,P,"special","air");
+else if(grounded&&r<jumpIn){jump(E,760);E.vx=dir*(250+lv*35);
+if(E.meter>=50&&r2<.42)E.think=Math.min(E.think,130)}
+else if(r<specialAt)attack(E,P,"special",E.y<425?"air":r2<.42?"low":null);
+else if(r<lungeAt&&E.cool<=0)attack(E,P,r2<.5?"punch":"kick","lunge");
+else if(ad>270&&ad<545&&r2<.3+.25*aiCap)E.vx=dir*(500+lv*30);
+else if(ad<288&&r2>.85){E.intent=away;E.backOffT=.3}}
+else if(E.cool>0){
+/* Still recovering from their own attack: step away or guard
+   instead of standing in range waiting to be hit. */
+if(r<.58){E.intent=away;E.backOffT=.3;E.vx+=away*260}
+else{E.blockT=.38+.07*lv;if(P.crouch)E.lowBlockT=E.blockT;E.intent=away}}
+else{let pPunch=.24+.24*aiCap+(rage<1?.05:0),
+pKick=pPunch+.18+.12*aiCap,
+pBlock=pKick+Math.max(.05,.2-diff.ai*.07)*diff.block;
+E.intent=0;
+if(P.block&&r<.45+.3*aiCap){
+/* Holding BLOCK is no longer a safe wall: sweeps, Power Strikes
+   and Shield Bursts come out to break the guard. */
+if(E.meter>=50&&r2<.3)attack(E,P,"special","shield");
+else if(r2<.65)attack(E,P,"kick","sweep");
+else attack(E,P,"kick",lv>=2?"power":"sweep");
+E.intent=away;E.backOffT=.25}
+else if(r<pPunch)attack(E,P,"punch",lv>=2&&r2<.3?"counter":r2>.88?"retreat":null);
+else if(r<pKick)attack(E,P,"kick",P.y<425?"counter":lv>=1&&r2<.28?"sweep":lv>=3&&r2<.45?"power":null);
+else if(r<pBlock){E.blockT=.42+.08*lv;if(P.crouch)E.lowBlockT=E.blockT;E.intent=away}
+else if(E.meter>=50)attack(E,P,"special",ad<195&&r2<.5?"shield":null);
+else{attack(E,P,"punch","retreat");E.intent=away}
+if(E.cool>0&&r2<.32+lv*.05){E.intent=away;E.backOffT=.28}}}
+if(E.backOffT>0&&grounded)E.intent=cornered?escapeDir:away;
 if(E.intent)moveFighter(E,E.intent,dt,diff.speed);
+E.block=E.blockT>0;E.lowBlock=E.block&&E.lowBlockT>0;
 if(E.block&&E.poseT<=0){E.pose="block";E.poseT=.1}}
 function phys(a,dt){if(a.y<430||a.vy<0){a.y+=a.vy*dt;a.vy+=1900*dt;if(a.y>=430){a.y=430;a.vy=0;if(a.poseT<=0)a.pose="idle"}}
 if(a.vx){a.x=Math.max(60,Math.min(900,a.x+a.vx*dt));a.vx*=Math.exp(-(a.y>=430?7:1.6)*dt);if(Math.abs(a.vx)<4)a.vx=0}
@@ -1928,7 +2041,7 @@ if(it.y>=500){/* missed: a little splat on the floor */
 if(it.type=="star"){bonus.streak=0;burst(it.x,492,"#ffd84d",7,"star");addRing(it.x,492,"#ffd84d",.55)}
 else burst(it.x,492,"#ff3b57",7,"shard");return false}
 return true});
-$("timer").textContent=Math.max(0,Math.ceil(bonus.t));$("pName").textContent=P.f.name;$("eName").textContent=bonus.kind=="bonus1"?"Shatter the Axioms":"Gravity Drop";
+$("timer").textContent=Math.max(0,Math.ceil(bonus.t));hudIcon($("pIcon"),P,1);hudIcon($("eIcon"),null,0);$("pName").textContent="▼ "+P.f.name;$("eName").textContent=bonus.kind=="bonus1"?"Shatter the Axioms":"Gravity Drop";
 $("pHp").style.width="100%";$("eHp").style.width=Math.max(0,bonus.t/20*100)+"%";$("stageInfo").textContent="Score "+bonus.score+" / Goal 7";
 if(bonus.score>=7&&!bonus.goalHit){bonus.goalHit=true;addFloater("🎯 GOAL CLEAR! ⭐ or 🔥 Fire Chest!",480,118,"#ffe98a",34);burst(P.x,P.y-260,"#ffd84d",22,"star")}$("pMeter").textContent=bonus.kind=="bonus1"?"Punch or kick the crystals!":"Catch ★ · dodge ◆";
 /* let the last caught stars finish flying onto the player first */
@@ -1962,7 +2075,14 @@ shake=Math.max(shake,4);
 $("msg").textContent="💥 Shattered! "+bonus.score;
 addFloater(type=="kick"?"KICK!":"PUNCH!",P.x,P.y-330,"#cdbfff",24);
 if(type=="power")addFloater("POWER STRIKE!",P.x,P.y-368,"#ffd84d",26)}}
-function updateHud(){$("timer").textContent=Math.ceil(fightT);$("pName").textContent=P.f.name+(mode=="team"?" ("+teamP.filter(x=>!x.dead).length+" left)":"");
+/* Corner portrait by each health bar — swaps with the fighter on TAG,
+   pulses red when nearly down, greys out at KO. Pass no fighter (bonus
+   rounds have no rival) to hide that side's icon. */
+function hudIcon(el,fighter,hpFrac){if(!fighter){el.style.display="none";return}
+el.style.display="";let src="assets/"+fighter.f.id+"-portrait.webp";
+if(el.dataset.src!=src){el.dataset.src=src;el.src=src;el.style.borderColor=fighter.f.color}
+el.classList.toggle("down",hpFrac<=0);el.classList.toggle("low",hpFrac>0&&hpFrac<=.25)}
+function updateHud(){$("timer").textContent=Math.ceil(fightT);hudIcon($("pIcon"),P,P.hp/P.maxHp);hudIcon($("eIcon"),E,E.hp/E.maxHp);$("pName").textContent="▼ "+P.f.name+(mode=="team"?" ("+teamP.filter(x=>!x.dead).length+" left)":"");
 $("eName").textContent=E.f.name;$("pHp").style.width=Math.max(0,P.hp/P.maxHp*100)+"%";$("eHp").style.width=Math.max(0,E.hp/E.maxHp*100)+"%";
 $("pMeter").textContent=P.meter>=50?("✨ SPECIAL ready!"+(isTouch()?"":" Press A or J")):"Special "+Math.floor(P.meter)+" / 50";
 $("special").classList.toggle("notready",P.meter<50);updateBoost();$("stageInfo").textContent=`${arena[0]} · Fight ${ladderLevel()+1}/5 · ${difficulty} · Rival ${"★".repeat(ladderLevel()+1)}`}
@@ -2143,7 +2263,47 @@ for(let i=0;i<5;i++){let an=animT*5.2+i*1.257;ctx.font=(20+7*Math.sin(animT*7+i)
 ctx.globalAlpha=g;ctx.fillText("★",a.x+Math.cos(an)*74,a.y-h*.55+Math.sin(an)*h*.34)}
 ctx.restore()}
 ctx.save();ctx.translate(a.x,a.y);ctx.scale(a.face,1);ctx.shadowColor=a.starGlow>0?"#ffd84d":a.f.color;ctx.shadowBlur=a.starGlow>0?34:18;
-if(im.complete&&im.naturalWidth)ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()}
+if(im.complete&&im.naturalWidth)ctx.drawImage(im,-w/2,-h,w,h);ctx.restore();
+if(a===P)drawNameMarker(a,w,h)}
+/* ⭐ ▼ name marker: a bobbing gold arrow + your fighter's NAME over
+   YOUR fighter only,
+   plus a soft gold ring at their feet, so you can always tell yourself
+   from the rival — even mid-jump, crouched, knocked down, or after a
+   TAG swaps who you are controlling. It follows the fighter's head
+   (top of the current sprite) and clamps to the top of the arena on a
+   high jump so it never flies off-screen. */
+const REDUCED_MOTION=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function drawNameMarker(a,w,h){
+let bob=REDUCED_MOTION?0:Math.sin(animT*4.2)*5;
+let pulse=REDUCED_MOTION?.6:.5+.22*Math.sin(animT*4.2);
+/* soft ring on the ground under your feet (stays put while you jump) */
+ctx.save();ctx.globalAlpha=pulse;ctx.strokeStyle="#ffd84d";ctx.lineWidth=4;
+ctx.shadowColor="#ffb03a";ctx.shadowBlur=12;
+ctx.beginPath();ctx.ellipse(a.x,440,Math.max(50,w*.4),13,0,0,7);ctx.stroke();
+ctx.globalAlpha=pulse*.45;ctx.fillStyle="#ffd84d";
+ctx.beginPath();ctx.ellipse(a.x,440,Math.max(50,w*.4),13,0,0,7);ctx.fill();ctx.restore();
+/* arrow tip just above the head, clamped inside the arena; the pill
+   grows to fit the fighter's name (longest is STILLPOINT), and the
+   clamp keeps the whole pill on-screen near the arena edges */
+let label="★ "+a.f.name.toUpperCase();
+ctx.font="900 "+(label.length>10?16:19)+"px Arial";
+let pillW=Math.ceil(ctx.measureText(label).width)+30;
+let tipY=Math.max(66,a.y-h-12+bob),x=Math.max(pillW/2+6,Math.min(960-pillW/2-6,a.x));
+ctx.save();ctx.translate(x,tipY);
+ctx.shadowColor="#ffb03a";ctx.shadowBlur=16;
+/* gold pill label */
+let grad=ctx.createLinearGradient(0,-62,0,-30);
+grad.addColorStop(0,"#ffe98a");grad.addColorStop(1,"#ff9a3d");
+ctx.fillStyle=grad;ctx.strokeStyle="#fff6cf";ctx.lineWidth=3;
+ctx.beginPath();
+if(ctx.roundRect)ctx.roundRect(-pillW/2,-62,pillW,32,16);else ctx.rect(-pillW/2,-62,pillW,32);
+ctx.fill();ctx.stroke();
+/* down arrow under the pill, pointing at your head */
+ctx.beginPath();ctx.moveTo(-15,-28);ctx.lineTo(15,-28);ctx.lineTo(0,0);ctx.closePath();
+ctx.fillStyle="#ffd84d";ctx.fill();ctx.stroke();
+ctx.shadowBlur=0;ctx.fillStyle="#3a1c00";
+ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,0,-45);
+ctx.restore()}
 /* Bonus-round sprite target: a floating axiom-crystal character with a
    spinning target ring. It watches you, waves its little arms, and its
    ring turns gold (with a "!") when you are close enough to punch/kick it. */
